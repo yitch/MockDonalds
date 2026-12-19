@@ -90,3 +90,47 @@ for(let i=0;i<3;i++){
 }
 assert(!act(day,1,{op:'next'},now).ok);
 console.log('PASS simultaneous invite redemption and shared shift rollover');
+
+// Counter jobs require a claimed ticket and the right appliance.
+const kitchens=create(now);
+join(kitchens,now);
+const get=(i)=>snapshot(kitchens,i,now);
+for(let round=0;round<3;round++)for(const type of Object.keys(Q.counters)){
+ const i=round%2;
+ const ticket=get(i).q.jobs.find(j=>j.type===type&&!j.closed);
+ const job=ticket.id;
+ const command=choice=>({op:'cook',job,choice});
+ assert.equal(act(kitchens,i,command(0),now).ok,false);
+ execute(kitchens,i,{op:'claim',job});
+ assert.equal(act(kitchens,1-i,command(0),now).ok,false);
+ const path=Q.route(get(i).s,E,ticket.target);
+ if(path.length)assert.equal(act(kitchens,i,command(0),now).ok,false);
+ for(const [x,y] of path){
+  const p=get(i).s.p;execute(kitchens,i,{op:'step',x:x-p.x,y:y-p.y});
+ }
+ const before=get(i).points;
+ const current=()=>Q.activeJob(get(i).q);
+ const steps=Q.recipe(ticket).steps;
+ for(let idx=0;idx<steps.length;idx++){
+  const t=steps[idx];
+  assert.equal(current().prep.index,idx);
+  if(t.ms){
+   execute(kitchens,i,command(0));execute(kitchens,i,command(0));
+   assert.equal(current().prep.index,idx);
+   execute(kitchens,i,command(0));now+=t.ms;execute(kitchens,i,command(0));
+   assert.equal(current().prep.index,idx);
+   execute(kitchens,i,command(0));now+=Math.floor(t.ms*.7);
+  }else if(t.choices.length>1){
+   execute(kitchens,i,command(t.choices.findIndex(k=>k!==t.label)));
+   assert.equal(current().prep.index,idx);
+  }
+  execute(kitchens,i,command(t.choices.indexOf(t.label)));
+ }
+ assert.equal(current().closed,true);
+ assert(get(i).points>before);
+ assert.equal(get(1-i).s.score,get(i).s.score);
+ assert.equal(act(kitchens,i,command(0),now).ok,false);
+ assert.equal(get(i).q.jobs.filter(j=>j.type===type&&!j.closed).length,1);
+}
+assert.equal(kitchens.q.completed,12);
+console.log('PASS 12 kitchen orders, both players, early and late stops, wrong ingredients, service, replay and scoring');

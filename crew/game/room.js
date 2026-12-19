@@ -56,7 +56,7 @@ export function snapshot(room,i,now){
   const copy=structuredClone(room);attach(copy,i);
   const {s,q,players}=copy,a=players[i],b=players[1-i];
   const other=b?{p:b.p,replaceable:!b.seen,online:!!b.seen&&now-b.seen<16000,job:q.jobs.find(j=>j.id===b.active&&!j.closed)?.target||null,points:b.points}:null;
-  return {s,q,me:i,other,seq:a.seq,points:a.points};
+  return {s,q,serverNow:now,me:i,other,seq:a.seq,points:a.points};
 }
 export function act(room,i,cmd,now){
   const {s,q,players}=room,a=players[i];attach(room,i);
@@ -74,6 +74,7 @@ export function act(room,i,cmd,now){
       j.owner=i;ok=true;msg='Job accepted.';
     }
   }else if(!q.started)msg='Choose a job first.';
+  else if(cmd.op==='cook'&&old?.owner===i&&old.id===cmd.job)ok=Q.cook(q,s,cmd.job,cmd.choice,now);
   else if(cmd.op==='step')ok=E.move(s,cmd.x,cmd.y);
   else if(cmd.op==='rest'&&s.p.energy<99)ok=E.rest(s);
   else if(cmd.op==='equip'&&s.p.hands[cmd.hand])ok=E.equip(s,s.p.hands[cmd.hand],cmd.hand);

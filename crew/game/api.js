@@ -21,6 +21,7 @@ function valid(b){
   const fields=(...keys)=>exact(b,'op','room','seq',...keys);
   switch(b.op){
     case 'step':return fields('x','y')&&Number.isInteger(b.x)&&Number.isInteger(b.y)&&Math.abs(b.x)+Math.abs(b.y)===1;
+    case 'cook':return fields('job','choice')&&num(b.job)&&Number.isInteger(b.choice)&&b.choice>=0&&b.choice<7;
     case 'claim':return fields('job')&&num(b.job);
     case 'use':return fields('job','kind','station','item')&&num(b.job)&&[b.kind,b.station,b.item].every(v=>typeof v==='string'&&/^[a-zA-Z]{0,30}$/.test(v));
     case 'equip':return fields('hand')&&(b.hand===0||b.hand===1);
