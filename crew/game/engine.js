@@ -7,7 +7,7 @@ const tools=['blue','green','red','liner','bag','mop','trayDirty','trayEmpty','n
 const itemNames={blue:'Blue cloth',green:'Green cloth',red:'Red cloth',liner:'Bin liner',bag:'Full rubbish bag',mop:'Mop',trayDirty:'Dirty tray',trayEmpty:'Empty tray',none:'Empty hands'};
 const taskLabels={clear:'Picked up dirty tray',emptyTray:'Emptied tray into bin',returnTray:'Returned empty tray',parkTray:'Parked dirty tray',retrieveTray:'Retrieved dirty tray',wipe:'Wipe surface',toilet:'Clean restroom',remove:'Remove full liner',replace:'Fit fresh liner',dispose:'Dispose of waste',wash:'Wash hands',collect:'Collect equipment',rest:'Take a breather',mop:'Mop floor',inside:'Clean service shelf'};
 const profiles=[{name:'Nurul',height:155,skin:'#a56e48',shirt:'#e9ba36',hair:'#332923',style:'tucked'},{name:'Arun',height:183,skin:'#835337',shirt:'#343b40',hair:'#302723',style:'loose'},{name:'Wei Jie',height:171,skin:'#e0ae84',shirt:'#bf4a40',hair:'#3b3029',style:'tucked'},{name:'Siti',height:164,skin:'#bf855b',shirt:'#343b40',hair:'#35302b',style:'loose'},{name:'Priya',height:176,skin:'#975b40',shirt:'#e9ba36',hair:'#322725',style:'tucked'},{name:'Hafiz',height:190,skin:'#b47c52',shirt:'#bf4a40',hair:'#332c27',style:'loose'}];
-function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.24',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:2,green:2,red:2,liner:5,mop:0},staged:{stock:{},cart:{mop:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'stock',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
+function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.25',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:2,green:2,red:2,liner:5,mop:0},staged:{stock:{},cart:{mop:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'stock',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
 const site=id=>fixtures.find(f=>f.id===id);const adjacent=(s,id)=>{let f=site(id);return f&&distanceTo(f,s.p.x,s.p.y)<=1;};
 function emit(s,type,detail){s.events.push({seq:s.events.length+1,sim_seconds:+s.t.toFixed(3),actor_kind:'human',type,...detail});}
 function advance(s,seconds,cost=0){if(s.done)return;seconds=Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));s.t+=seconds;s.p.energy=Math.max(0,s.p.energy-cost);const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);s.satisfaction=Math.max(0,Math.min(100,s.satisfaction+(target-s.satisfaction)*Math.min(1,seconds/35)));for(const guest of s.customers)guest.satisfaction=Math.max(0,Math.min(100,guest.satisfaction+(target-guest.satisfaction)*Math.min(1,seconds/25)));while(s.nextArrival<=s.t){const i=s.arrival,preferred=['t3','t4','t1','t2'];const target=[...preferred.slice(i%4),...preferred.slice(0,i%4)].find(id=>s.tables[id]===0&&!s.claims?.includes(id)&&!s.customers.some(c=>c.table===id));if(!target){s.nextArrival=s.t+5;break;}s.arrival++;s.customers.push({id:i+1,name:['Nurul','Arun','Wei Jie','Siti','Priya','Hafiz'][i%6],table:target,satisfaction:s.satisfaction,leave:s.nextArrival+25+(i%3)*5});emit(s,'npc_arrival',{actor_kind:'npc',customer:i+1,table:target});s.nextArrival+=20+(i%4)*5;}for(const c of s.customers.filter(c=>c.leave<=s.t)){s.tables[c.table]=2;if(c.id%3===0)s.spill=1;if(c.id%4===0)s.toilet=1;emit(s,'npc_departure',{actor_kind:'npc',customer:c.id,table:c.table});}s.customers=s.customers.filter(c=>c.leave>s.t);if(s.t>=s.day||s.t>=s.shift){s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});}}
@@ -156,7 +156,49 @@ export const Q=(()=>{
  }
  function open(q,s){return q.jobs.filter(j=>!j.closed).sort((a,b)=>a.due-b.due||a.id-b.id);}
  function activeJob(q){return q.jobs.find(j=>j.id===q.active?.jobId)||null;}
+ // Pending jobs live on their original tickets. Keep deadlines, prep and scores attached.
+ function line(q,seat=0){
+  return q.jobs.filter(j=>!j.closed&&j.queuedBy===seat).sort((a,b)=>a.queuePos-b.queuePos);
+ }
+ function reserved(j,seat){
+  return j.owner!=null&&j.owner!==seat||j.queuedBy!=null&&j.queuedBy!==seat;
+ }
+ function availableTables(q,s){
+  return open(q,s).filter(j=>j.type==='table'&&j.owner==null&&j.queuedBy==null&&
+   j.id!==q.active?.jobId&&s.tables[j.target]&&!s.customers.some(c=>c.table===j.target));
+ }
+ function unqueue(q,id,seat=0){
+  const j=line(q,seat).find(t=>t.id===id);
+  if(!j)return false;
+  delete j.queuedBy;delete j.queuePos;return true;
+ }
+ function startQueued(q,s,id,seat){
+  if(!select(q,s,id))return false;
+  if(seat!=null)activeJob(q).owner=seat;
+  return true;
+ }
+ function addJob(q,s,id,seat){
+  const j=q.jobs.find(t=>t.id===id);
+  if(s.done||!j||j.closed||j.owner!=null||j.queuedBy!=null||q.active?.jobId===id)return false;
+  if(!q.active||q.active.done)return startQueued(q,s,id,seat);
+  const last=line(q,seat).at(-1);
+  j.queuedBy=seat??0;j.queuePos=(last?.queuePos||0)+1;
+  return true;
+ }
+ function stackTables(q,s,seat){
+  let added=0;
+  for(const j of availableTables(q,s))if(addJob(q,s,j.id,seat))added++;
+  return added;
+ }
+ function takeNext(q,s,seat){
+  if(s.done||!q.active?.done)return false;
+  for(const j of line(q,seat)){
+   if(startQueued(q,s,j.id,seat))return true;
+  }
+  return false;
+ }
  function select(q,s,id){sync(q,s);const j=q.jobs.find(j=>j.id===id&&!j.closed);if(!j)return false;if(q.active&&!q.active.done&&q.active.jobId!==id&&(s.tray.source||s.p.inv.bag))return false;if(q.active?.jobId===id&&!q.active.done)return true;
+  delete j.queuedBy;delete j.queuePos;
   const prior=activeJob(q);
   if(prior&&prior!==j&&prior.prep&&prior.prep.start!=null){
    prior.prep.start=null;prior.prep.failed=false;prior.prep.note='';
@@ -233,5 +275,5 @@ export const Q=(()=>{
  }
  function resolve(q,s){const o=objective(q,s);if(o?.kind!=="resolve")return false;const a=q.active;a.step++;a.cursor=s.events.length;if(a.step===templates[a.type].steps.length){a.done=true;q.completed++;q.history.push({type:a.type,target:a.target,sim_seconds:s.t,resolvedByState:true});finish(q,s,a);}return true;}
  function route(s,E,target){if(!target)return [];const f=E.fixtures.find(f=>f.id===target);if(!f)return [];const queue=[[s.p.x,s.p.y,[]]],seen=new Set([s.p.x+","+s.p.y]);for(let i=0;i<queue.length;i++){const [x,y,path]=queue[i];if(E.distanceTo(f,x,y)<=1)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=nx+","+ny;if(!seen.has(key)&&E.valid(s,nx,ny)){seen.add(key);queue.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
- return {signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
+ return {line,reserved,unqueue,addJob,stackTables,takeNext,availableTables,signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
 })();

@@ -37,6 +37,7 @@ function save(room,i){
 }
 export function release(room,i){
   const {s,q,players}=room,a=players[i];if(!a)return;
+  for(const j of Q.line(q,i))Q.unqueue(q,j.id,i);
   for(const j of q.jobs)if(j.owner===i&&!j.closed){delete j.owner;
    if(j.prep){j.prep.start=null;j.prep.failed=false;j.prep.note=''}
    if(!j.quest.step)j.quest=null}
@@ -95,9 +96,14 @@ export function act(room,i,cmd,now){
   if(s.done){
     if(cmd.op==='next'&&E.nextShift(s)){ok=true;room.clock=now}
     else msg='This shift has finished.';
+  }else if(cmd.op==='queue'||cmd.op==='unqueue'||cmd.op==='tables'){
+    if(cmd.op==='tables')ok=Q.stackTables(q,s,i)>0;
+    else if(cmd.op==='queue')ok=Q.addJob(q,s,cmd.job,i);
+    else ok=Q.unqueue(q,cmd.job,i);
+    if(!ok)msg='Job unavailable. Check the updated list.';
   }else if(cmd.op==='claim'){
     const j=q.jobs.find(j=>j.id===cmd.job&&!j.closed);
-    if(!j||j.owner!=null&&j.owner!==i)msg='That job is already taken or finished.';
+    if(!j||Q.reserved(j,i))msg='That job is already taken or finished.';
     else if(old&&!old.closed&&old!==j&&(old.quest.step>0||s.tray.source||s.p.inv.bag))msg='Finish your current task first.';
     else if(Q.select(q,s,cmd.job)){
       if(old&&old!==j&&!old.closed)delete old.owner;
@@ -124,7 +130,7 @@ export function act(room,i,cmd,now){
     else if(o.kind==='resolve')ok=Q.resolve(q,s);
   }
   if(ok){
-    Q.update(q,s);Q.sync(q,s);
+    Q.update(q,s);Q.sync(q,s);Q.takeNext(q,s,i);
     const gain=s.score-before;a.points+=gain;
     if(gain)msg='Job complete! +'+gain+' team points';
     a.last=now;

@@ -222,3 +222,59 @@ console.log('PASS lid order, per-player injuries, energy floor, cold overflow, e
  assert.equal(state.s.steps,1);
  console.log('PASS free walking in both seats, collisions, shared start and server-owned costs');
 }
+
+// Stacks belong to the cook, and a pending ticket does not start a second timer.
+{
+ const room=create(now);join(room,now);
+ const state=(seat=0)=>snapshot(room,seat,now);
+ const pending=seat=>Q.line(state(seat).q,seat).map(j=>j.id);
+ execute(room,0,{op:'tables'});
+ assert.equal(state().q.active.target,'t1');assert.deepEqual(pending(0),[2]);
+ assert(!act(room,1,{op:'claim',job:2},now).ok);
+ assert(!act(room,0,{op:'queue',job:2},now).ok);
+ assert(!act(room,1,{op:'unqueue',job:2},now).ok);
+ execute(room,0,{op:'queue',job:3});
+ const coffee=room.q.jobs.find(j=>j.type==='hot').id;
+ execute(room,0,{op:'queue',job:coffee});
+ assert.deepEqual(pending(0),[2,3,coffee]);
+ assert(!room.q.jobs.find(j=>j.id===coffee).prep);
+ let visited=[];
+ for(let step=0;step<350;step++){
+  const v=state(),id=v.q.active.jobId;
+  if(visited.at(-1)!==id){
+   // Check each table at handoff. New customers can dirty it again during the next job.
+   if(id===2)assert.equal(v.s.tables.t1,0);
+   if(id===3){assert.equal(v.s.tables.t2,0);assert.equal(v.s.p.equipped,'blue')}
+   visited.push(id);
+  }
+  if(id===coffee)break;
+  if(!doStep(room,0))break;
+ }
+ assert.deepEqual(visited,[1,2,3,coffee]);
+ assert.equal(state().q.completed,3);assert.equal(room.s.score,room.players[0].points);
+ assert.deepEqual(state().q.history.map(h=>h.target),['t1','t2','spill']);
+ assert.equal(Q.activeJob(state().q).due,state().s.t+85);
+ assert.equal(Q.activeJob(state().q).owner,0);
+ assert.deepEqual(pending(0),[]);
+ console.log('PASS two tables, mop and coffee in order with separate scoring and deferred kitchen timer');
+}
+{
+ now+=3700000;
+ const host=await send({op:'create'}),guest=await send({op:'join',invite:host.invite}),room=host.room;
+ const cmd=(op,job,seq,seat=host)=>{now+=400;return send({op,job,seq,room},seat.token)};
+ assert((await cmd('tables',undefined,1)).ok);
+ assert(!(await cmd('queue',2,1,guest)).ok);
+ assert(!(await cmd('unqueue',2,2,guest)).ok);
+ assert((await cmd('unqueue',2,2)).ok);
+ assert((await cmd('claim',2,3,guest)).ok);
+ assert((await cmd('queue',3,3)).ok);
+ assert(!(await cmd('claim',3,4,guest)).ok);
+ assert((await cmd('queue',6,5,guest)).ok);
+ const q=(await send({op:'poll',room},host.token)).q;
+ assert.deepEqual(Q.line(q,0).map(j=>j.id),[3]);assert.deepEqual(Q.line(q,1).map(j=>j.id),[6]);
+ await send({op:'queue',room,job:4,seq:4,owner:1},host.token,{},400);
+ await send({op:'queue',room,job:3,seq:3},host.token,{},409);
+ now+=46000;
+ assert((await cmd('claim',3,6,guest)).ok);
+ console.log('PASS independent co-op queues, removals, seat checks, replay protection and disconnect release');
+}
