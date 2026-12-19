@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Q} from './engine.js';
 import {create,join,tick,act,snapshot,release} from './room.js';
 const bytes=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -13,6 +14,8 @@ const id=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
 const num=n=>Number.isSafeInteger(n)&&n>0&&n<1e7;
 const gear=['blue','green','red','mop','liner'];
 function valid(b){
+  if(exact(b,'op','nick'))return b.op==='create'&&Q.nameOK(b.nick);
+  if(exact(b,'op','invite','nick'))return b.op==='join'&&id(b.invite)&&Q.nameOK(b.nick);
   if(exact(b,'op'))return b.op==='create';
   if(exact(b,'op','invite'))return b.op==='join'&&id(b.invite);
   if(!id(b?.room))return false;
@@ -20,6 +23,8 @@ function valid(b){
   if(!num(b.seq))return false;
   const fields=(...keys)=>exact(b,'op','room','seq',...keys);
   switch(b.op){
+    case 'rename':return fields('nick')&&Q.nameOK(b.nick);
+    case 'say':return fields('code')&&Number.isInteger(b.code)&&b.code>=0&&b.code<Q.signals.length;
     case 'step':return fields('x','y')&&Number.isInteger(b.x)&&Number.isInteger(b.y)&&Math.abs(b.x)+Math.abs(b.y)===1;
     case 'cook':return fields('job','choice')&&num(b.job)&&Number.isInteger(b.choice)&&b.choice>=0&&b.choice<7;
     case 'claim':return fields('job')&&num(b.job);
@@ -65,7 +70,7 @@ export async function api(req,db,now=Date.now()){
     const token=random(32),hash=await digest(token);
     if(b.op==='create'){
       if(!await quota(db,'global-create',80,now,60000))return busy();
-      const room=random(16),invite=random(16),world=create(now);
+      const room=random(16),invite=random(16),world=create(now,b.nick);
       const res=await db.batch([
         query('DELETE FROM quotas WHERE until<=?',now),
         query('DELETE FROM rooms WHERE expires<=?',now),
@@ -78,7 +83,7 @@ export async function api(req,db,now=Date.now()){
     for(let n=0;n<4;n++){
       const row=await query('SELECT id,state,rev FROM rooms WHERE invite=? AND expires>? AND guest IS NULL',invite,now).first();
       if(!row)return denied();
-      const room=JSON.parse(row.state);tick(room,now);join(room,now);
+      const room=JSON.parse(row.state);tick(room,now);join(room,now,b.nick);
       const res=await query('UPDATE rooms SET guest=?,invite=NULL,state=?,rev=rev+1 WHERE id=? AND rev=? AND invite=? AND guest IS NULL AND expires>?',hash,JSON.stringify(room),row.id,row.rev,invite,now).run();
       if(res.meta.changes)return reply({room:row.id,token,...snapshot(room,1,now)});
     }

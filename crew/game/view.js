@@ -340,6 +340,137 @@ function drawPeopleMeters(){
 worldBar(10*T+16,2*T-5,s.satisfaction,'#51c779',29);for(const guest of s.customers){const f=E.fixtures.find(f=>f.id===guest.table);worldBar(f.x*T+16,(f.y-1)*T-5,guest.satisfaction,guest.satisfaction<45?'#e13b31':'#51c779',29);}}
 
 // Draw under the local player only. No tint over the other people or the HUD.
+// The nametags and bubbles live in screen space, so they stay readable when zooming.
+const social=$('social'),nickInput=$('nickname'),anonymous='YOU';
+const textMeter=document.createElement('canvas').getContext('2d');
+const multiplayer=!!$('lobby');
+let savedNick='',localSpeech=null,lastHeard=0,speechWake;
+if(!multiplayer)try{const n=localStorage.getItem('mock-solo-name');if(Q.nameOK(n))savedNick=n}catch{}
+function displayNick(){return multiplayer?s.p.nick||'':savedNick}
+function labelWidth(n,size){
+ textMeter.font='800 '+size+'px Arial,sans-serif';
+ return Math.ceil(textMeter.measureText(n).width+size*.03*Array.from(n).length+3);
+}
+function openSocial(event){
+ nickInput.value=displayNick();$('nameError').textContent='';
+ social.showModal();
+ if(event.currentTarget.id!=='talk')nickInput.focus();
+}
+$('dismiss').onclick=()=>social.close();
+social.onclick=e=>{if(e.target===social){const r=social.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)social.close()}};
+for(const id of ['talk','editName','menuName'])$(id).onclick=openSocial;
+const cleanNick=v=>v.normalize('NFC').trim().replace(/ +/g,' ');
+const invalidName='Use up to 12 characters, starting with a letter or number.';
+$('nameForm').onsubmit=async e=>{
+ e.preventDefault();
+ const nick=cleanNick(nickInput.value);
+ if(!Q.nameOK(nick)){$('nameError').textContent=invalidName;return}
+ if(multiplayer){
+  $('keepName').disabled=true;
+  const ok=await enqueue({op:'rename',nick});$('keepName').disabled=false;
+  if(!ok){$('nameError').textContent='Could not save your name. Please retry.';return}
+ }else{
+  savedNick=nick;
+  try{if(nick)localStorage.setItem('mock-solo-name',nick);else localStorage.removeItem('mock-solo-name')}catch{}
+ }
+ social.close();updateCamera();
+};
+Q.signals.forEach(([emoji,label],code)=>{
+ const button=document.createElement('button'),face=document.createElement('span');
+ button.type='button';face.className='emojiFace';face.textContent=emoji;face.setAttribute('aria-hidden','true');
+ button.append(face,label);button.onclick=()=>{
+  social.close();
+  $('jobBoard').open=false;document.documentElement.dataset.menu='closed';$('mobileMenu').setAttribute('aria-expanded','false');
+  if(multiplayer)enqueue({op:'say',code});
+  else{localSpeech={code,until:Date.now()+Q.sayMs};updateCamera()}
+ };
+ $('signalGrid').append(button);
+});
+function socialOverlay(x,y,scale,w,h){
+ const now=Date.now()+(multiplayer?serverDelta:0),mate=multiplayer&&partner?.online?partner:null;
+ const nick=displayNick(),name=nick||anonymous;
+ $('yourName').textContent=name;
+ $('nameLabel').textContent=nick?'Edit name · '+nick:'Set your name';
+ const tag=$('youTag').style;
+ const occupied=[],pad=3;
+ const block=(x,y,w,h)=>occupied.push([x,y,w,h]);
+ // Prefer open floor. Nameplates, player sprites and the objective always have priority.
+ const signs=E.fixtures.map(f=>{
+  const width=Math.max(26,(f.w||1)*32-6)*scale;
+  return [x+(f.x+(f.w||1)/2-s.p.x-.5)*32*scale-width/2,y+((f.y-s.p.y)*32+4)*scale,width,13*scale];
+ });
+ function best(options,width,height){
+  const score=([l,t])=>signs.reduce((sum,[i,j,u,v])=>sum+
+    Math.max(0,Math.min(i+u,l+width)-Math.max(i,l))*Math.max(0,Math.min(j+v,t+height)-Math.max(j,t)),0);
+  return options.filter(o=>free(o,width,height)).sort((a,b)=>score(a)-score(b))[0];
+ }
+ const free=([l,t],a,b)=>l>=pad&&t>=pad&&l+a<=w-pad&&t+b<=h-pad&&
+   occupied.every(([i,j,u,v])=>l+a+2<i||l>i+u+2||t+b+2<j||t>j+v+2);
+ const own=[parseFloat(tag.left),parseFloat(tag.top),parseFloat(tag.width),parseFloat(tag.height)];
+ block(...own);
+ if(goalBox)block(x+goalBox.l*scale,y+goalBox.t*scale,(goalBox.r-goalBox.l)*scale,(goalBox.b-goalBox.t)*scale);
+ const radius=scale*17;
+ block(x-radius,y-radius,radius*2,radius*2);
+ block($('viewToggle').classList.contains('away')?0:w-51,h-51,51,51);
+ const mateEl=$('mateTag'),notice=$('mateSignal');
+ let mateRect=null;
+ mateEl.hidden=true;$('mateBubble').hidden=true;notice.hidden=true;
+ if(mate){
+  const p=mate.p,stacked=p.x===s.p.x&&p.y===s.p.y;
+  const mx=x+((p.x-s.p.x)*32+(stacked?(p.x<15?17:-17):0))*scale,my=y+(p.y-s.p.y)*32*scale;
+  if(mx>=0&&mx<=w&&my>=0&&my<=h){
+   const text=p.nick||p.name,tw=Math.min(w-8,155,labelWidth(text,13)+16),th=24;
+   const left=Math.min(w-tw-4,Math.max(4,mx-tw/2));
+   const choices=[[left,my-radius-th-7],[left,my+radius+8],[mx+radius+8,my-12],[mx-radius-tw-8,my-12],
+    [left,own[1]-th-7],[left,own[1]+own[3]+7]];
+   const pos=best(choices,tw,th);
+   if(pos){
+    mateEl.hidden=false;mateEl.textContent=text;
+    Object.assign(mateEl.style,{left:pos[0]+'px',top:pos[1]+'px',width:tw+'px',height:th+'px'});
+    mateRect=[...pos,tw,th];block(...mateRect);
+   }
+   block(mx-radius,my-radius,2*radius,2*radius);
+  }
+ }
+ clearTimeout(speechWake);let next=Infinity;
+ function bubble(id,anchor,speech,thought){
+  const el=$(id),say=speech?.until>now;
+  el.hidden=true;
+  if(say)next=Math.min(next,speech.until-now);
+  if(!anchor)return false;
+  const [l,t,a,b]=anchor,mid=l+a/2;
+  const small=scale<.95,bw=small?32:42,bh=small?28:36;
+  const above=Math.max(4,Math.min(w-bw-4,mid-bw/2)),side=Math.max(4,Math.min(h-bh-4,t+b/2-bh/2));
+  const options=[[above,t-bh-13,'up'],[l+a+13,side,'right'],[l-bw-13,side,'left'],[above,t+b+13,'down']];
+  const place=best(options,bw,bh);
+  Object.assign(el.style,{width:bw+'px',height:bh+'px',fontSize:(small?18:23)+'px'});
+  if(!place)return false;
+  const [emoji,meaning]=say?Q.signals[speech.code]:thought;
+  el.dataset.kind=say?'say':'think';el.dataset.dir=place[2];el.hidden=false;
+  if(el.firstElementChild.textContent!==emoji)el.firstElementChild.textContent=emoji;
+  el.setAttribute('aria-label',(say?'Says ':'Thinking about ')+meaning);
+  el.style.left=place[0]+'px';el.style.top=place[1]+'px';block(place[0],place[1],bw,bh);return true;
+ }
+ const ownSpeech=multiplayer?s.p.speech:localSpeech;
+ const mine=()=>bubble('myBubble',own,ownSpeech,Q.thought(s.p,quests.active,Q.objective(quests,s)));
+ const mateFirst=!(ownSpeech?.until>now)&&mate?.p.speech?.until>now;
+ if(!mateFirst)mine();
+ if(mate){
+  const msg=mate.p.speech,shown=bubble('mateBubble',mateRect,msg,mate.thought||['🤔','Jobs']);
+  if(msg?.until>now){
+   const who=mate.p.nick||mate.p.name,[emoji,meaning]=Q.signals[msg.code];
+   if(msg.until!==lastHeard){lastHeard=msg.until;$('announce').textContent=who+' · '+meaning}
+   if(counter.open||!shown||$('jobBoard').open){
+    notice.textContent=who+'  '+emoji;notice.hidden=false;
+    const host=counter.open?$('scene'):$('viewport');
+    if(notice.parentNode!==host)host.append(notice);
+   }
+  }
+ }
+ if(mateFirst)mine();
+ if(Number.isFinite(next))speechWake=setTimeout(updateCamera,next+30);
+}
+
 function lightFloor(){
  const x=s.p.x*T+16,y=s.p.y*T+21;
  const warm=c.createRadialGradient(x,y,5,x,y,38);
@@ -370,7 +501,8 @@ function placePlayerTag(x,y,scale,w,h){
  const tag=$('youTag'),size=Math.max(12,Math.min(16,Math.round(10*scale)));
  const item=carriedItem(s.p),caption=$('carriedItem');
  if(caption.textContent!==item)caption.textContent=item;
- const tw=Math.ceil(2.4*size+13+(item?item.length*size*.53+19:0)),th=size+14;
+ const nick=displayNick();
+ const tw=Math.min(w-8,Math.ceil((nick?labelWidth(nick,size):2.4*size)+13+(item?labelWidth(item,size*.94)+20:0))),th=size+14;
  const offset=(s.p.hands.some(Boolean)?25:18)*scale+8;
  const above=[Math.max(3,Math.min(w-tw-3,x-tw/2)),y-17*scale-th-8,'above'];
  const top=Math.max(3,Math.min(h-th-4,y-th/2));
@@ -380,7 +512,12 @@ function placePlayerTag(x,y,scale,w,h){
  const fits=([a,b])=>a>=3&&b>=3&&a+tw<=w-3&&b+th<=h-4;
  const clear=([a,b])=>!goalBox||a+tw<x+goalBox.l*scale||a>x+goalBox.r*scale||
      b+th<y+goalBox.t*scale||b>y+goalBox.b*scale;
- const [a,b,side]=options.find(o=>fits(o)&&clear(o))||options.find(fits)||above;
+ const avoidMate=([l,t])=>{
+  if(!multiplayer||!partner?.online)return true;
+  const px=x+(partner.p.x-s.p.x)*32*scale,py=y+(partner.p.y-s.p.y)*32*scale;
+  return l+tw<px-16*scale||l>px+16*scale||t+th<py-16*scale||t>py+16*scale;
+ };
+ const [a,b,side]=options.find(o=>fits(o)&&clear(o)&&avoidMate(o))||options.find(o=>fits(o)&&clear(o))||options.find(fits)||above;
  tag.dataset.side=side;
  tag.style.setProperty('--tip-x',Math.max(7,Math.min(tw-11,x-a-2))+'px');
  tag.style.setProperty('--tip-y',Math.max(7,Math.min(th-11,y-b-2))+'px');
@@ -431,7 +568,7 @@ const coarse=matchMedia('(any-pointer: coarse)');controlMode(coarse.matches||nav
 const map=$('map'),inputSurface=$('viewport');let gesture=null,walkToken=0,skipMapClick=false;$('mapImage').addEventListener('error',()=>{document.documentElement.dataset.mapFallback='canvas';});$('mapImage').addEventListener('load',()=>{document.documentElement.dataset.mapFallback='image';});
 function fittedMapRect(width,height,left=0,top=0){const scale=Math.min(width/(E.WIDTH*32),height/(E.HEIGHT*32)),w=E.WIDTH*32*scale,h=E.HEIGHT*32*scale;return {width:w,height:h,left:left+(width-w)/2,top:top+(height-h)/2,scale};}
 let mapFocus=false;
-function updateCamera(){const img=$('mapImage'),vp=$('viewport');$('edgeMarker').hidden=true;const w=vp.clientWidth,h=vp.clientHeight;if(w>0&&h>0){const r=fittedMapRect(w,h),scale=r.scale*(mapFocus?1.75:1),mw=E.WIDTH*32*scale,mh=E.HEIGHT*32*scale,px=(s.p.x+.5)*32*scale,py=(s.p.y+.5)*32*scale;const left=mw<=w?(w-mw)/2:Math.max(w-mw,Math.min(0,w/2-px)),top=mh<=h?(h-mh)/2:Math.max(h-mh,Math.min(0,h/2-py));placePlayerTag(left+px,top+py,scale,w,h);Object.assign(img.style,{width:mw+'px',height:mh+'px',left:left+'px',top:top+'px'});for(const [k,v] of Object.entries({width:mw,height:mh,left,top}))vp.style.setProperty('--map-'+k,v+'px');}try{const frame=map.toDataURL('image/png');if(frame.length<100)throw Error('Empty frame');if(img.getAttribute('src')!==frame)img.src=frame;}catch(e){document.documentElement.dataset.mapFallback='canvas';}}
+function updateCamera(){const img=$('mapImage'),vp=$('viewport');$('edgeMarker').hidden=true;const w=vp.clientWidth,h=vp.clientHeight;if(w>0&&h>0){const r=fittedMapRect(w,h),scale=r.scale*(mapFocus?1.75:1),mw=E.WIDTH*32*scale,mh=E.HEIGHT*32*scale,px=(s.p.x+.5)*32*scale,py=(s.p.y+.5)*32*scale;const left=mw<=w?(w-mw)/2:Math.max(w-mw,Math.min(0,w/2-px)),top=mh<=h?(h-mh)/2:Math.max(h-mh,Math.min(0,h/2-py));placePlayerTag(left+px,top+py,scale,w,h);socialOverlay(left+px,top+py,scale,w,h);Object.assign(img.style,{width:mw+'px',height:mh+'px',left:left+'px',top:top+'px'});for(const [k,v] of Object.entries({width:mw,height:mh,left,top}))vp.style.setProperty('--map-'+k,v+'px');}try{const frame=map.toDataURL('image/png');if(frame.length<100)throw Error('Empty frame');if(img.getAttribute('src')!==frame)img.src=frame;}catch(e){document.documentElement.dataset.mapFallback='canvas';}}
 // A canvas fitted with object-fit:contain has letterboxed margins. Convert touches using the actual drawing, not the outer element.
 function mapContentRect(){const surface=layoutMode==='mobile'&&document.documentElement.dataset.mapFallback!=='canvas'?$('mapImage'):map,b=surface.getBoundingClientRect();return {width:b.width,height:b.height,left:b.left,top:b.top};}
 function desktopRoute(x,y,station){const queue=[[s.p.x,s.p.y,[]]],seen=new Set([s.p.x+','+s.p.y]);for(let i=0;i<queue.length;i++){const [a,b,path]=queue[i];if(station?E.distanceTo(station,a,b)<=1:a===x&&b===y)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,k=nx+','+ny;if(!seen.has(k)&&E.valid(s,nx,ny)){seen.add(k);queue.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
@@ -703,7 +840,7 @@ function drawPartner(){
  if(p.x===s.p.x&&p.y===s.p.y)c.translate(x<480?17:-17,0);
  sprite(x,y,p.skin,p.shirt,p.hair,p.dir,Math.round(23+(p.height-150)/5),p.style);
  if(p.equipped!=='none')equipmentArt(p.equipped,x+27,y+18,.95,true,0);
- mapLabel(p.name,x+16,Math.max(11,y-2),'#00594d','#fff',10);
+ // Both names use the same camera transform as their speech bubbles.
  c.restore()
 }
 function saveSession(){try{if(session)sessionStorage.setItem(key,JSON.stringify(session));else sessionStorage.removeItem(key)}catch{}}
@@ -713,16 +850,16 @@ function showLobby(){
 }
 function openTeam(){closePanels();$('notice').textContent='';showLobby()}
 function closePanels(){document.documentElement.dataset.menu='closed';document.documentElement.dataset.inspect='closed';$('mobileMenu').setAttribute('aria-expanded','false');$('inspectToggle').setAttribute('aria-expanded','false');$('jobBoard').open=false}
-function disconnected(message){exitKitchen();$('host').hidden=false;$('inviteField').value='';walkToken++;session=null;saveSession();partner=null;me=0;seq=0;s=E.create();quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:''};closePanels();render();showLobby();$('notice').textContent=message}
+function disconnected(message){social.close();lastHeard=0;exitKitchen();$('host').hidden=false;$('inviteField').value='';walkToken++;session=null;saveSession();partner=null;me=0;seq=0;s=E.create();quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:''};closePanels();render();showLobby();$('notice').textContent=message}
 function roster(){
  $('roomTitle').textContent=partner?'Your crew':'Invite a teammate';
  $('roster').replaceChildren();
  const label=partner?.job?E.fixtures.find(f=>f.id===partner.job)?.label:'Choosing a job';
- for(const t of [s.p.name+' (you) · '+personal+' pts',partner?partner.p.name+' · '+(partner.online?label:'Away')+' · '+partner.points+' pts':'Waiting for player two']){
+ for(const t of [(s.p.nick||s.p.name)+' (you) · '+personal+' pts',partner?(partner.p.nick||partner.p.name)+' · '+(partner.online?label:'Away')+' · '+partner.points+' pts':'Waiting for player two']){
   const el=document.createElement('div');el.textContent=t;$('roster').append(el)
  }
  $('team').textContent=partner?.online?'2/2':'1/2';
- $('team').title=partner?.online?partner.p.name+' · '+label:'Open crew and invite';
+ $('team').title=partner?.online?(partner.p.nick||partner.p.name)+' · '+label:'Open crew and invite';
  $('reinvite').hidden=!!me||!!partner&&!partner.replaceable;
  $('inviteBlock').hidden=!session?.invite||!!partner;
  if(!$('inviteBlock').hidden)$('inviteField').value=location.origin+'/#join='+session.invite;
@@ -746,7 +883,7 @@ function applyState(data,op){
  s=data.s;quests=data.q;partner=data.other;me=data.me;personal=data.points;seq=data.seq;
  if(partner&&session.invite){delete session.invite;saveSession()}
  if(data.invite){session.invite=data.invite;saveSession()}
- if(partner?.online&&!prior&&op==='poll')toast(partner.p.name+' joined your shift');
+ if(partner?.online&&!prior&&op==='poll')toast((partner.p.nick||partner.p.name)+' joined your shift');
  if(data.feedback)feedback={kind:data.ok?'success':'blocked',text:data.feedback};
  if(op==='claim'&&data.ok)closePanels();
  if(data.ok&&['drop','refill','clean','use'].includes(op))closePanels();
@@ -759,7 +896,9 @@ async function start(body){
  if(session)return;
  $('notice').textContent='Connecting…';$('host').disabled=$('joinBtn').disabled=true;
  try{
-  const d=await request(body);session={room:d.room,token:d.token,invite:d.invite};saveSession();
+  const nick=cleanNick($('lobbyName').value);
+  if(!Q.nameOK(nick)){$('notice').textContent=invalidName;$('lobbyName').focus();return}
+  const d=await request({...body,nick});$('lobbyName').value='';session={room:d.room,token:d.token,invite:d.invite};saveSession();
   $('notice').textContent='';$('linkField').value='';applyState(d,body.op);
   if(body.op==='join'){lobby.close();showJobs()}else showLobby()
  }catch(e){$('host').hidden=false;$('notice').textContent=e.status?e.message:'Could not connect. Please try again.'}
@@ -821,7 +960,7 @@ document.addEventListener('click',e=>{
  if(d.clean)enqueue({op:'clean',item:d.clean});
  if(d.refill)enqueue({op:'refill',item:d.refill});
 });
-document.addEventListener('keydown',e=>{if(counter.open)return;
+document.addEventListener('keydown',e=>{if(social.open||counter.open)return;
  if(lobby.open||!session||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'){closePanels();return}
  if(document.documentElement.dataset.menu==='open'||$('jobBoard').open)return;

@@ -9,9 +9,13 @@ for(const src of [solo,read('screen.html')]) assert.equal(src.match(/id="youTag"
 for(const src of [solo,coop]) assert.equal(src.match(/playerRing\(\);sprite\(s.p.x/g)?.length,1);
 for(const script of solo.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(script[1]);
 const tag={dataset:{},style:{setProperty(){}}};
-const context={s:{p:{energy:80,hands:[],equipped:"none"}},$:id=>id==='youTag'?tag:{classList:{toggle(){}}}};
+const context={multiplayer:false,displayNick:()=>'',labelWidth:(n,size)=>n.length*size*.56,s:{p:{energy:80,hands:[],equipped:"none"}},$:id=>id==='youTag'?tag:{classList:{toggle(){}}}};
 vm.runInNewContext(marker(solo),context);
+const overlays=src=>src.slice(src.indexOf('function socialOverlay('),src.indexOf('function lightFloor()'));
+assert.equal(overlays(solo),overlays(coop));
 let cases=0;
+for(const nick of ['','Captain Bean','陈小明','WWWWWWWWWWWW']){
+ context.displayNick=()=>nick;
 for(const [hands,equipped,caption] of [[[],"none",""],[["mop","mop"],"none","Mop"],[["mop","mop"],"mop","✓ Mop"],[["blue","red"],"none","2 items"],[["green","blue"],"green","✓ Green cloth"],[["trayDirty"],"trayDirty","✓ Dirty tray"]]){
  Object.assign(context.s.p,{hands,equipped});
  assert.equal(context.carriedItem(context.s.p),caption);
@@ -28,6 +32,7 @@ for(const [w,h] of [[310,150],[380,480],[503,238],[800,400],[982,861],[1260,950]
    ++cases;
   }
  }
+}
 }
 }
 console.log('PASS solo and co-op marker parity and',cases,'camera placements');

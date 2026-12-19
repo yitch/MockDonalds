@@ -156,3 +156,41 @@ assert.equal(tired.energy,0);
 assert.equal(Q.expireOrder(late,tired,6000),false);
 assert.equal(late.prep.misses,1);
 console.log('PASS lid order, per-player injuries, energy floor, cold overflow, early stop and timeout deduplication');
+
+// Optional names and timed reactions are scoped to a seat. Polling cannot replay a bubble.
+{
+ now+=3700000;
+ const host=await send({op:'create',nick:'Yi Chiao'});
+ const guest=await send({op:'join',invite:host.invite,nick:'小陈'});
+ const room=host.room,watch={op:'poll',room};
+ assert.equal(guest.other.p.nick,'Yi Chiao');
+ assert.equal((await send(watch,host.token)).other.p.nick,'小陈');
+ const rename={op:'rename',room,seq:1,nick:'Jo-Anne'};
+ for(const nick of ['\u202Eabc','<img>',null,{},'name\n','1234567890123','  ','hello\u200B'])
+  await send({...rename,nick},host.token,{},400);
+ await send({...rename,seat:1},host.token,{},400);
+ const renamed=await send(rename,host.token);
+ assert.equal(renamed.s.p.nick,'Jo-Anne');
+ assert.equal(renamed.other.p.nick,'小陈');
+ const say={op:'say',room,seq:2,code:2};
+ now+=500;
+ for(const code of [-1,8,'👋',false,2.1,{}])await send({...say,code},host.token,{},400);
+ await send({...say,until:now+999999},host.token,{},400);
+ const said=await send(say,host.token);
+ assert(said.ok);assert.equal(said.s.p.speech.until,now+5000);
+ await send(say,host.token,{},409);
+ const got=await send(watch,guest.token);
+ assert.equal(got.other.p.nick,'Jo-Anne');assert.equal(got.s.p.speech,null);
+ assert.equal(got.other.p.speech.code,2);assert.equal(got.s.score,0);
+ assert.equal(got.s.t,0);assert(!got.q.started);assert.equal(got.s.p.energy,100);
+ now+=300;
+ assert.equal((await send({...say,seq:3},host.token)).ok,false);
+ now+=4800;
+ assert.equal((await send(watch,guest.token)).other.p.speech,null);
+ assert.equal((await send({...rename,nick:'',seq:4},host.token)).s.p.nick,'');
+ assert.equal((await send(watch,guest.token)).other.p.nick,'');
+ assert.equal(Q.thought({energy:12},null)[0],'😴');
+ assert.equal(Q.thought(guest.s.p,{type:'fries'})[0],'🍟');
+ assert.equal(Q.thought(guest.s.p,{type:'bin'},{station:'wash'})[0],'🧼');
+ console.log('PASS multilingual names, invalid input, independent seats, signal delivery, expiry, cooldown and unchanged shift');
+}
