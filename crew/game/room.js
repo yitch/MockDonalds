@@ -37,7 +37,9 @@ function save(room,i){
 }
 export function release(room,i){
   const {s,q,players}=room,a=players[i];if(!a)return;
-  for(const j of q.jobs)if(j.owner===i&&!j.closed){delete j.owner;if(!j.quest.step)j.quest=null}
+  for(const j of q.jobs)if(j.owner===i&&!j.closed){delete j.owner;
+   if(j.prep){j.prep.start=null;j.prep.failed=false;j.prep.note=''}
+   if(!j.quest.step)j.quest=null}
   for(const g of s.gear)if(g.loc==='seat'+i){g.loc=g.type==='mop'?'cart':'stock';const rack=s.staged[g.loc];rack[g.type]=(rack[g.type]||0)+1}
   s.stock.liner+=a.p.inv.liner;
   if(a.tray.source&&(a.p.inv.trayDirty||a.tray.parked))s.tables[a.tray.source]=2;
@@ -45,6 +47,10 @@ export function release(room,i){
   const reset=seat(i,0);Object.assign(a,{p:{...reset.p,energy:a.p.energy,dirty:a.p.dirty},tray:reset.tray,active:null,seen:0});
 }
 export function tick(room,now){
+  // Settle the cook's timer even when the other player is polling.
+  if(!room.s.done)for(const j of room.q.jobs){
+   if(j.owner!=null&&j.prep)Q.expireOrder(j,room.players[j.owner].p,now);
+  }
   for(const [i,p] of room.players.entries())if(p.seen&&now-p.seen>=45000)release(room,i);
   const {s,q}=room;
   if(q.started&&!s.done&&now>room.clock){

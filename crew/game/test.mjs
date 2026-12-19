@@ -111,13 +111,27 @@ for(let round=0;round<3;round++)for(const type of Object.keys(Q.counters)){
  const before=get(i).points;
  const current=()=>Q.activeJob(get(i).q);
  const steps=Q.recipe(ticket).steps;
+ if(type==='cold')assert.deepEqual(steps.slice(-4).map(t=>t.label),['Take lid','Fit lid','Add straw','Serve order']);
+ if(type==='hot')assert.deepEqual(steps.slice(-3).map(t=>t.label),['Take lid','Fit lid','Serve order']);
  for(let idx=0;idx<steps.length;idx++){
   const t=steps[idx];
   assert.equal(current().prep.index,idx);
   if(t.ms){
+   const energy=get(i).s.p.energy,otherEnergy=get(1-i).s.p.energy;
    execute(kitchens,i,command(0));execute(kitchens,i,command(0));
+   assert.equal(get(i).s.p.energy,energy);
    assert.equal(current().prep.index,idx);
-   execute(kitchens,i,command(0));now+=t.ms;execute(kitchens,i,command(0));
+   execute(kitchens,i,command(0));now+=t.ms;
+   tick(kitchens,now);
+   const after=Math.max(0,energy-({hot:5,cold:0,fries:8,burger:10})[type]);
+   assert.equal(get(i).s.p.energy,after);
+   assert.equal(current().prep.failed,true);
+   assert.match(current().prep.note,type==='cold'?/overflowed/:/energy/);
+   tick(kitchens,now+50);tick(kitchens,now+100);
+   execute(kitchens,i,command(0));
+   assert.equal(get(i).s.p.energy,after);
+   assert.equal(get(1-i).s.p.energy,otherEnergy);
+   assert.equal(current().prep.failed,false);
    assert.equal(current().prep.index,idx);
    execute(kitchens,i,command(0));now+=Math.floor(t.ms*.7);
   }else if(t.choices.length>1){
@@ -134,3 +148,11 @@ for(let round=0;round<3;round++)for(const type of Object.keys(Q.counters)){
 }
 assert.equal(kitchens.q.completed,12);
 console.log('PASS 12 kitchen orders, both players, early and late stops, wrong ingredients, service, replay and scoring');
+
+const tired={energy:3},late={type:'burger',prep:{start:1000,index:0,misses:0}};
+assert.equal(Q.expireOrder(late,tired,5899),false);
+assert.equal(Q.expireOrder(late,tired,5900),true);
+assert.equal(tired.energy,0);
+assert.equal(Q.expireOrder(late,tired,6000),false);
+assert.equal(late.prep.misses,1);
+console.log('PASS lid order, per-player injuries, energy floor, cold overflow, early stop and timeout deduplication');

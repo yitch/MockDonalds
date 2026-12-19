@@ -384,9 +384,43 @@ html[data-layout=mobile] #objectiveResult:empty{display:none}
  #ticket:has(#choices button:nth-child(3)) #counterHint,#ticket:has(#choices button:nth-child(3)) #stamps{display:none}
  #counter #choices button{min-height:34px;padding:5px 3px}
 }
-</style></head><body><main><header><div><small>DEVELOPMENT BUILD / 0.0.21</small><h1>MockDonald's · First Shift</h1></div><span>Lobby crew · Singapore <span id="modeBadge">Controls</span></span></header><div class="panel" id="crewPanel" style="margin-top:12px"><label for="profile"><b>Choose your crew member</b></label> <select id="profile" style="font:inherit;padding:7px;border:1px solid #b6a991;border-radius:5px"></select><div class="caption" id="profileinfo"></div></div><div class="stats" id="stats"></div><nav id="mobileBar" aria-label="Game controls"><div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.21</small></div><div id="timers"><div class="timepiece" id="dayTimer"><svg viewBox="0 0 44 56" aria-hidden="true"><defs><clipPath id="glassTop"><path d="M9 8H35V14Q35 19 25 25L22 28L19 25Q9 19 9 14Z"/></clipPath><clipPath id="glassBottom"><path d="M22 28L25 31Q35 37 35 42V48H9V42Q9 37 19 31Z"/></clipPath><linearGradient id="glassMetal" x2="0" y2="1"><stop stop-color="#fff0ab"/><stop offset=".5" stop-color="#b17d36"/><stop offset="1" stop-color="#6f4828"/></linearGradient></defs><path d="M9 7H35V14Q35 19 25 25L22 28L25 31Q35 37 35 42V49H9V42Q9 37 19 31L22 28L19 25Q9 19 9 14Z" fill="#d5e3de" stroke="#27383a" stroke-width="2"/><rect id="sandTop" x="8" y="8" width="28" height="20" fill="#f8c64b" clip-path="url(#glassTop)"/><rect id="sandBottom" x="8" y="48" width="28" height="0" fill="#f8c64b" clip-path="url(#glassBottom)"/><path id="sandStream" d="M22 27V46" stroke="#d99525" stroke-width="1.8" stroke-dasharray="1.5 2"/><path d="M12 10V14Q12 18 17 21M12 46V42Q12 38 17 35" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="3" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/><rect x="5" y="47" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/></svg><div class="timerText"><span class="timerTitle">Day</span><output id="dayRemaining" aria-label="Day time remaining">24:00</output></div></div><div class="timepiece" id="shiftTimer"><svg viewBox="0 0 46 57" aria-hidden="true"><rect x="13" y="0" width="20" height="57" rx="4" fill="#232e33" stroke="#0d1a20"/><path d="M16 4H30M16 8H30M16 49H30M16 53H30" stroke="#69767a" stroke-width="2"/><path d="M12 9H34L41 16V41L34 48H12L5 41V16Z" fill="#48555a" stroke="#16252a" stroke-width="2"/><path d="M13 12H33L38 17V40L33 45H13L8 40V17Z" fill="#18292e" stroke="#74858a" stroke-width="1"/><circle cx="23" cy="28.5" r="13" fill="#e9e4ce"/><circle cx="23" cy="28.5" r="14.5" fill="none" stroke="#596c68" stroke-width="2.6"/><circle id="watchArc" cx="23" cy="28.5" r="14.5" pathLength="100" stroke="#93dfad" stroke-width="2.6" stroke-dasharray="100 100" transform="rotate(-90 23 28.5)" fill="none"/><g stroke="#566061" stroke-width="1.2"><path d="M23 17V19.5M23 37.5V40M11.5 28.5H14M32 28.5H34.5"/><path d="M17.3 18.6L18.5 20.6M28.7 18.6L27.5 20.6M17.3 38.4L18.5 36.4M28.7 38.4L27.5 36.4"/></g><path d="M23 28.5L27 24" stroke="#33454b" stroke-width="2.5" stroke-linecap="round"/><path id="watchHand" d="M23 29V19" stroke="#b83926" stroke-width="1.9" stroke-linecap="round"/><circle cx="23" cy="28.5" r="2" fill="#27383a"/><rect x="41" y="25" width="3" height="7" rx="1" fill="#b4c0be"/></svg><div class="timerText"><span class="timerTitle">Shift</span><output id="shiftRemaining" aria-label="Employee shift remaining">8:00</output></div></div></div><span id="mobileStats"></span><button id="mobileJobs">Jobs</button><button id="mobileMenu" aria-expanded="false" aria-label="Game menu">☰</button></nav><div class="layout"><div><details id="jobBoard" open><summary id="jobSummary">Job alerts</summary><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><div id="kitchenJobs" aria-label="Kitchen orders"></div><div id="jobList" aria-label="Available jobs"></div><div class="caption" id="jobHelp">Choose a task first. Its route and next action will appear. Kitchen timers start when you accept an order.</div></details><section id="objectiveHUD" aria-label="Current objective"><div class="objectiveTop"><span id="objectiveTag">CURRENT OBJECTIVE</span><span id="objectiveProgress"></span><span id="objectiveDeadline"></span></div><div id="deadlineTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100" hidden><i id="deadlineFill"></i></div><div id="objectiveHeadline"></div><div id="objectiveHint"></div><button id="questAction"></button><div id="objectiveResult" aria-live="polite"></div><div id="inlineQuest" hidden><h2>Assignment steps</h2><ol id="inlineChecklist"></ol></div></section><div id="mapWrap"><div id="viewport"><canvas id="map" width="1152" height="768" aria-label="Top-down restaurant map"></canvas><img id="mapImage" width="576" height="384" alt="Interactive restaurant map" draggable="false"><div id="youTag" aria-hidden="true">YOU<span id="carriedItem"></span><i></i></div><div id="edgeMarker" hidden></div><button id="viewToggle" title="Toggle full map / player focus" aria-label="Zoom in on player" aria-pressed="false">＋</button></div><div id="mapLegend">Red tag: you · Gold: active objective · bars: time remaining · people: energy / guest satisfaction · dots: route</div></div><section id="itemTray" aria-label="Inventory"><div id="handBar"><div id="heldLabel"></div><button id="inspectToggle" aria-expanded="false">Nearby</button><button id="mobileRest">Rest</button></div><div id="inventory" class="itemGrid"></div><div id="stock"></div></section><div class="msg" id="msg" aria-live="polite"></div><div id="controlHint" class="caption"></div><div class="row" id="desktopVerbs"><button id="interact">Interact (E)</button><button id="trail">Walking trails: off</button><button id="rest">Rest</button></div><div id="nearActions" aria-label="Nearby actions"></div><div class="dpad" id="movementButtons"><span></span><button data-dir="0,-1">↑</button><span></span><button data-dir="-1,0">←</button><button data-dir="0,1">↓</button><button data-dir="1,0">→</button></div><div class="caption" id="desktopFootnote">Stand next to a station to work. Clock runs during play; actions add simulated time.</div></div><aside id="gameMenu"><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><p id="menuHelp">v0.0.21 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. Both start when you accept a job and pause in this menu.</p><section id="questPanel" class="panel" aria-label="Active quest"><div id="questCounter" class="caption"></div><h2 id="questTitle"></h2><ol id="questChecklist"></ol><div id="questLocation" class="caption"></div><div id="questHistory" class="caption"></div></section><details class="panel"><summary>Other jobs around the restaurant</summary><div id="tasks"></div></details><details class="panel"><summary>Time & motion</summary><div id="report"></div><div class="row" style="margin-top:10px"><button id="export">Export event log</button><button id="restart">Replay</button></div></details></aside></div><footer>Independent fictional restaurant simulation; not affiliated with McDonald's. Prototype timings and colour conventions are design assumptions, not official SOPs. No data leaves this browser. <a href="LICENSE">AGPL-3.0 licence</a>.</footer></main><dialog id="counter" aria-labelledby="orderName">
+/* The same warm highlight marks the local player, current tool and next action. */
+#youTag{box-shadow:0 1px 4px #45201048,0 0 9px 3px #ffdf89ba}
+#inventory .itemSlot.questTool:not(:disabled),#questAction:not(:disabled):not([hidden]){
+ box-shadow:0 0 0 2px #fff6d7,0 0 12px 4px #ffb32c85,inset 0 -2px #b05b1f52}
+#counter .counterTop{gap:clamp(5px,1.5vw,18px)}
+#counter #energyChip{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:800;color:#fff3cf;white-space:nowrap;font-variant-numeric:tabular-nums}
+#energyChip i{width:clamp(36px,6vw,82px);height:10px;border-radius:8px;border:1px solid #6d2117;
+ background:linear-gradient(90deg,#ffd45c var(--value),#651c17 var(--value))}
+#counter #energyChip.hurt{background:#711e16;border-radius:6px;box-shadow:0 0 0 4px #711e16}
+#counter #orderTime{white-space:nowrap}
+#counter #choices .nextGlow{outline:2px solid #fffdf0;outline-offset:-4px;box-shadow:0 3px #9e5421,0 0 10px 4px #ffb51c91}
+#counter #choices .nextGlow.stop{background:#99331d;box-shadow:0 3px #67251a,0 0 12px 4px #ffaf21b8}
+#counter #choices .nextGlow:not(:only-child){background:#ffcf61}
+#counter #choices button:not(.nextGlow):not(:only-child){background:#ffe5ae;box-shadow:0 2px #c98f55}
+#counter #choices button:focus-visible{outline:3px solid #68341b;outline-offset:2px}
+#counter #band{background:linear-gradient(90deg,#ead6a8 88%,#da7854 88%)}
+#counter #counterHint.warn{color:#9a2b1b;font-weight:800}
+#counter #ticket{justify-content:safe center}
+#counter #scene{position:relative}
+#counter #food{cursor:default}
+#counter #food.aim{cursor:pointer}
+@media(max-width:510px){
+ #counter #exitCounter{font-size:13px;padding:6px 9px;min-height:38px}
+ #counter #energyChip,#counter #orderTime{font-size:13px}
+ #counter .counterTop{padding:6px 8px;font-size:15px}
+ #counter #energyChip i{width:34px}
+}
+@media(max-width:374px){
+ #counter #energyChip{gap:2px;font-size:12px}
+ #counter #energyChip i{width:25px}
+ #counter #exitCounter{font-size:12px;padding:6px}
+ #counter .counterTop{font-size:14px}
+}
+
+</style></head><body><main><header><div><small>DEVELOPMENT BUILD / 0.0.22</small><h1>MockDonald's · First Shift</h1></div><span>Lobby crew · Singapore <span id="modeBadge">Controls</span></span></header><div class="panel" id="crewPanel" style="margin-top:12px"><label for="profile"><b>Choose your crew member</b></label> <select id="profile" style="font:inherit;padding:7px;border:1px solid #b6a991;border-radius:5px"></select><div class="caption" id="profileinfo"></div></div><div class="stats" id="stats"></div><nav id="mobileBar" aria-label="Game controls"><div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.22</small></div><div id="timers"><div class="timepiece" id="dayTimer"><svg viewBox="0 0 44 56" aria-hidden="true"><defs><clipPath id="glassTop"><path d="M9 8H35V14Q35 19 25 25L22 28L19 25Q9 19 9 14Z"/></clipPath><clipPath id="glassBottom"><path d="M22 28L25 31Q35 37 35 42V48H9V42Q9 37 19 31Z"/></clipPath><linearGradient id="glassMetal" x2="0" y2="1"><stop stop-color="#fff0ab"/><stop offset=".5" stop-color="#b17d36"/><stop offset="1" stop-color="#6f4828"/></linearGradient></defs><path d="M9 7H35V14Q35 19 25 25L22 28L25 31Q35 37 35 42V49H9V42Q9 37 19 31L22 28L19 25Q9 19 9 14Z" fill="#d5e3de" stroke="#27383a" stroke-width="2"/><rect id="sandTop" x="8" y="8" width="28" height="20" fill="#f8c64b" clip-path="url(#glassTop)"/><rect id="sandBottom" x="8" y="48" width="28" height="0" fill="#f8c64b" clip-path="url(#glassBottom)"/><path id="sandStream" d="M22 27V46" stroke="#d99525" stroke-width="1.8" stroke-dasharray="1.5 2"/><path d="M12 10V14Q12 18 17 21M12 46V42Q12 38 17 35" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="3" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/><rect x="5" y="47" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/></svg><div class="timerText"><span class="timerTitle">Day</span><output id="dayRemaining" aria-label="Day time remaining">24:00</output></div></div><div class="timepiece" id="shiftTimer"><svg viewBox="0 0 46 57" aria-hidden="true"><rect x="13" y="0" width="20" height="57" rx="4" fill="#232e33" stroke="#0d1a20"/><path d="M16 4H30M16 8H30M16 49H30M16 53H30" stroke="#69767a" stroke-width="2"/><path d="M12 9H34L41 16V41L34 48H12L5 41V16Z" fill="#48555a" stroke="#16252a" stroke-width="2"/><path d="M13 12H33L38 17V40L33 45H13L8 40V17Z" fill="#18292e" stroke="#74858a" stroke-width="1"/><circle cx="23" cy="28.5" r="13" fill="#e9e4ce"/><circle cx="23" cy="28.5" r="14.5" fill="none" stroke="#596c68" stroke-width="2.6"/><circle id="watchArc" cx="23" cy="28.5" r="14.5" pathLength="100" stroke="#93dfad" stroke-width="2.6" stroke-dasharray="100 100" transform="rotate(-90 23 28.5)" fill="none"/><g stroke="#566061" stroke-width="1.2"><path d="M23 17V19.5M23 37.5V40M11.5 28.5H14M32 28.5H34.5"/><path d="M17.3 18.6L18.5 20.6M28.7 18.6L27.5 20.6M17.3 38.4L18.5 36.4M28.7 38.4L27.5 36.4"/></g><path d="M23 28.5L27 24" stroke="#33454b" stroke-width="2.5" stroke-linecap="round"/><path id="watchHand" d="M23 29V19" stroke="#b83926" stroke-width="1.9" stroke-linecap="round"/><circle cx="23" cy="28.5" r="2" fill="#27383a"/><rect x="41" y="25" width="3" height="7" rx="1" fill="#b4c0be"/></svg><div class="timerText"><span class="timerTitle">Shift</span><output id="shiftRemaining" aria-label="Employee shift remaining">8:00</output></div></div></div><span id="mobileStats"></span><button id="mobileJobs">Jobs</button><button id="mobileMenu" aria-expanded="false" aria-label="Game menu">☰</button></nav><div class="layout"><div><details id="jobBoard" open><summary id="jobSummary">Job alerts</summary><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><div id="kitchenJobs" aria-label="Kitchen orders"></div><div id="jobList" aria-label="Available jobs"></div><div class="caption" id="jobHelp">Choose a task first. Its route and next action will appear. Kitchen timers start when you accept an order.</div></details><section id="objectiveHUD" aria-label="Current objective"><div class="objectiveTop"><span id="objectiveTag">CURRENT OBJECTIVE</span><span id="objectiveProgress"></span><span id="objectiveDeadline"></span></div><div id="deadlineTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100" hidden><i id="deadlineFill"></i></div><div id="objectiveHeadline"></div><div id="objectiveHint"></div><button id="questAction"></button><div id="objectiveResult" aria-live="polite"></div><div id="inlineQuest" hidden><h2>Assignment steps</h2><ol id="inlineChecklist"></ol></div></section><div id="mapWrap"><div id="viewport"><canvas id="map" width="1152" height="768" aria-label="Top-down restaurant map"></canvas><img id="mapImage" width="576" height="384" alt="Interactive restaurant map" draggable="false"><div id="youTag" aria-hidden="true">YOU<span id="carriedItem"></span><i></i></div><div id="edgeMarker" hidden></div><button id="viewToggle" title="Toggle full map / player focus" aria-label="Zoom in on player" aria-pressed="false">＋</button></div><div id="mapLegend">Red tag: you · Gold: active objective · bars: time remaining · people: energy / guest satisfaction · dots: route</div></div><section id="itemTray" aria-label="Inventory"><div id="handBar"><div id="heldLabel"></div><button id="inspectToggle" aria-expanded="false">Nearby</button><button id="mobileRest">Rest</button></div><div id="inventory" class="itemGrid"></div><div id="stock"></div></section><div class="msg" id="msg" aria-live="polite"></div><div id="controlHint" class="caption"></div><div class="row" id="desktopVerbs"><button id="interact">Interact (E)</button><button id="trail">Walking trails: off</button><button id="rest">Rest</button></div><div id="nearActions" aria-label="Nearby actions"></div><div class="dpad" id="movementButtons"><span></span><button data-dir="0,-1">↑</button><span></span><button data-dir="-1,0">←</button><button data-dir="0,1">↓</button><button data-dir="1,0">→</button></div><div class="caption" id="desktopFootnote">Stand next to a station to work. Clock runs during play; actions add simulated time.</div></div><aside id="gameMenu"><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><p id="menuHelp">v0.0.22 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. Both start when you accept a job and pause in this menu.</p><section id="questPanel" class="panel" aria-label="Active quest"><div id="questCounter" class="caption"></div><h2 id="questTitle"></h2><ol id="questChecklist"></ol><div id="questLocation" class="caption"></div><div id="questHistory" class="caption"></div></section><details class="panel"><summary>Other jobs around the restaurant</summary><div id="tasks"></div></details><details class="panel"><summary>Time & motion</summary><div id="report"></div><div class="row" style="margin-top:10px"><button id="export">Export event log</button><button id="restart">Replay</button></div></details></aside></div><footer>Independent fictional restaurant simulation; not affiliated with McDonald's. Prototype timings and colour conventions are design assumptions, not official SOPs. No data leaves this browser. <a href="LICENSE">AGPL-3.0 licence</a>.</footer></main><dialog id="counter" aria-labelledby="orderName">
  <div class="counterBody">
-  <header class="counterTop"><strong id="stationName"></strong><span id="orderTime"></span><button id="exitCounter">Back to floor</button></header>
+  <header class="counterTop"><strong id="stationName"></strong><span id="orderTime"></span><span id="energyChip" title="Your energy"><span id="stationEnergy"></span><i></i></span><button id="exitCounter">Back to floor</button></header>
   <section id="scene"><canvas width="1080" height="756" id="food" aria-label="Your station"></canvas></section>
   <section id="ticket">
    <div class="slip"><div id="ticketID"></div><h2 id="orderName"></h2><div id="ingredients"></div><div id="stamps"></div></div>
@@ -405,7 +439,7 @@ const tools=['blue','green','red','liner','bag','mop','trayDirty','trayEmpty','n
 const itemNames={blue:'Blue cloth',green:'Green cloth',red:'Red cloth',liner:'Bin liner',bag:'Full rubbish bag',mop:'Mop',trayDirty:'Dirty tray',trayEmpty:'Empty tray',none:'Empty hands'};
 const taskLabels={clear:'Picked up dirty tray',emptyTray:'Emptied tray into bin',returnTray:'Returned empty tray',parkTray:'Parked dirty tray',retrieveTray:'Retrieved dirty tray',wipe:'Wipe surface',toilet:'Clean restroom',remove:'Remove full liner',replace:'Fit fresh liner',dispose:'Dispose of waste',wash:'Wash hands',collect:'Collect equipment',rest:'Take a breather',mop:'Mop floor',inside:'Clean service shelf'};
 const profiles=[{name:'Nurul',height:155,skin:'#a56e48',shirt:'#e9ba36',hair:'#332923',style:'tucked'},{name:'Arun',height:183,skin:'#835337',shirt:'#343b40',hair:'#302723',style:'loose'},{name:'Wei Jie',height:171,skin:'#e0ae84',shirt:'#bf4a40',hair:'#3b3029',style:'tucked'},{name:'Siti',height:164,skin:'#bf855b',shirt:'#343b40',hair:'#35302b',style:'loose'},{name:'Priya',height:176,skin:'#975b40',shirt:'#e9ba36',hair:'#322725',style:'tucked'},{name:'Hafiz',height:190,skin:'#b47c52',shirt:'#bf4a40',hair:'#332c27',style:'loose'}];
-function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.21',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:2,green:2,red:2,liner:5,mop:0},staged:{stock:{},cart:{mop:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'stock',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
+function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.22',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:2,green:2,red:2,liner:5,mop:0},staged:{stock:{},cart:{mop:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'stock',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
 const site=id=>fixtures.find(f=>f.id===id);const adjacent=(s,id)=>{let f=site(id);return f&&distanceTo(f,s.p.x,s.p.y)<=1;};
 function emit(s,type,detail){s.events.push({seq:s.events.length+1,sim_seconds:+s.t.toFixed(3),actor_kind:'human',type,...detail});}
 function advance(s,seconds,cost=0){if(s.done)return;seconds=Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));s.t+=seconds;s.p.energy=Math.max(0,s.p.energy-cost);const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);s.satisfaction=Math.max(0,Math.min(100,s.satisfaction+(target-s.satisfaction)*Math.min(1,seconds/35)));for(const guest of s.customers)guest.satisfaction=Math.max(0,Math.min(100,guest.satisfaction+(target-guest.satisfaction)*Math.min(1,seconds/25)));tickCrew(s);while(s.nextArrival<=s.t){const i=s.arrival,preferred=['t3','t4','t1','t2'];const target=[...preferred.slice(i%4),...preferred.slice(0,i%4)].find(id=>s.tables[id]===0&&s.claimedTarget!==id&&!s.customers.some(c=>c.table===id));if(!target){s.nextArrival=s.t+5;break;}s.arrival++;s.customers.push({id:i+1,name:['Nurul','Arun','Wei Jie','Siti','Priya','Hafiz'][i%6],table:target,satisfaction:s.satisfaction,leave:s.nextArrival+25+(i%3)*5});emit(s,'npc_arrival',{actor_kind:'npc',customer:i+1,table:target});s.nextArrival+=20+(i%4)*5;}for(const c of s.customers.filter(c=>c.leave<=s.t)){s.tables[c.table]=2;if(c.id%3===0)s.spill=1;if(c.id%4===0)s.toilet=1;emit(s,'npc_departure',{actor_kind:'npc',customer:c.id,table:c.table});}s.customers=s.customers.filter(c=>c.leave>s.t);if(s.t>=s.day||s.t>=s.shift){s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});}}
@@ -471,7 +505,7 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
     step(hot?'Paper cup':'Cold cup',['Paper cup','Cold cup']),
     ...(iced?[step('Add ice')]:[]),step(base,bases),
     timer(hot?'Start brewing':'Start pouring',hot?'Stop brewing':'Stop pouring',hot?5400:4400),
-    ...(milk?[step('Add milk')]:[]),step(hot?'Fit sip lid':'Lid & straw'),serve]};
+    ...(milk?[step('Add milk')]:[]),step('Take lid'),step('Fit lid'),...(iced?[step('Add straw')]:[]),serve]};
   }
   if(j.type==='fries'){
    const seasoning=v%2?'Paprika':'Salt';
@@ -483,11 +517,28 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
    timer('Grill patty','Flip patty',4900),timer('Sear second side','Take off grill',3900),
    ...['Bottom bun','Patty',...toppings,'Top bun'].map(t=>step(t,['Bottom bun','Patty','Cheese','Pickles','Lettuce','Tomato','Top bun'])),serve]};
  }
+ // A missed timing window can spoil the order. Only a full overrun risks a burn.
+ const hazards={hot:{name:'Steam burn',cost:5},fries:{name:'Oil splash',cost:8},burger:{name:'Grill burn',cost:10}};
+ function expireOrder(j,player,now){
+  if(!j?.prep||j.closed||j.prep.failed||j.prep.start==null)return false;
+  const p=j.prep,step=recipe(j).steps[p.index];
+  if(!step?.ms||now-p.start<step.ms)return false;
+  p.failed=true;p.misses++;
+  const hazard=hazards[j.type];
+  if(hazard){
+   const loss=Math.min(player.energy,hazard.cost);
+   player.energy=Math.max(0,player.energy-loss);
+   p.note=hazard.name+'! −'+Math.round(loss)+' energy. Reset to try again.';
+  }else p.note='Cup overflowed. Reset and pour again.';
+  return true;
+ }
  function cook(q,s,id,choice,now){
   const j=activeJob(q);
   if(!j||j.id!==id||!counters[j.type]||j.closed||s.done||!adjacentToCounter(s,j))return false;
   const order=recipe(j),p=j.prep,step=order.steps[p.index];
   if(!step||!Number.isInteger(choice)||choice<0||choice>=step.choices.length)return false;
+  expireOrder(j,s.p,now);
+  if(p.failed){p.start=null;p.failed=false;p.note='';return true}
   p.note='';
   if(step.ms){
    if(p.start==null){p.start=now;return true}
@@ -532,6 +583,10 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
  function open(q,s){return q.jobs.filter(j=>!j.closed).sort((a,b)=>a.due-b.due||a.id-b.id);}
  function activeJob(q){return q.jobs.find(j=>j.id===q.active?.jobId)||null;}
  function select(q,s,id){sync(q,s);const j=q.jobs.find(j=>j.id===id&&!j.closed);if(!j)return false;if(q.active&&!q.active.done&&q.active.jobId!==id&&(s.tray.source||s.p.inv.bag))return false;if(q.active?.jobId===id&&!q.active.done)return true;
+  const prior=activeJob(q);
+  if(prior&&prior!==j&&prior.prep&&prior.prep.start!=null){
+   prior.prep.start=null;prior.prep.failed=false;prior.prep.note='';
+  }
   if(counters[j.type]&&!j.prep){
    j.prep={index:0,start:null,note:'',misses:0};j.created=s.t;j.due=s.t+limits[j.type];
   }
@@ -602,7 +657,7 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
  }
  function resolve(q,s){const o=objective(q,s);if(o?.kind!=="resolve")return false;const a=q.active;a.step++;a.cursor=s.events.length;if(a.step===templates[a.type].steps.length){a.done=true;q.completed++;q.history.push({type:a.type,target:a.target,sim_seconds:s.t,resolvedByState:true});finish(q,s,a);}return true;}
  function route(s,E,target){if(!target)return [];const f=E.fixtures.find(f=>f.id===target);if(!f)return [];const queue=[[s.p.x,s.p.y,[]]],seen=new Set([s.p.x+","+s.p.y]);for(let i=0;i<queue.length;i++){const [x,y,path]=queue[i];if(E.distanceTo(f,x,y)<=1)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=nx+","+ny;if(!seen.has(key)&&E.valid(s,nx,ny)){seen.add(key);queue.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
- return {recipe,counters,cook,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
+ return {recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
 })();let quests=Q.newState(),feedback={kind:'info',text:'Welcome to your first shift.'};Q.sync(quests,s);const T=32;c.setTransform(2,0,0,2,0,0);const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};function ellipse(x,y,rx,ry,fill,stroke=null){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}}
 function line(x,y,x2,y2,color,width=1){c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();c.lineCap='butt';}
 function shape(points,color,outline='#302a26'){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();if(outline){c.strokeStyle=outline;c.lineWidth=1;c.stroke();}}
@@ -620,7 +675,7 @@ function sprite(x,y,skin,shirt,hat,dir='down',height=26,style='tucked'){
  r(10,1,12,2,'#ffffff25');if(dir!=='up'){r(9,5,15,3,'#25282a');r(14,3,4,2,'#ffc72c');r(19,14,4,3,'#fff0b5');r(14,13,1,7,'#0003');}
 }
 function equipmentArt(k,x,y,scale=1,selected=false,dirt=0){c.save();c.translate(x,y);c.scale(scale,scale);const r=rect;
- if(selected){c.shadowColor='#fff2c6';c.shadowBlur=3;}
+ if(selected){c.shadowColor='#ffc22b';c.shadowBlur=9;}
  if(k==='mop'){
   line(-12,12,16,-20,'#29251e',5);line(-12,12,16,-20,'#b58a51',3);line(-10,10,15,-20,'#e4c28b',1);
   shape([[-20,10],[-9,7],[-3,17],[-20,20]],dirt>65?'#98836d':'#f1eee0');
@@ -657,6 +712,52 @@ function drawFixture(f){
  else if(f.kind==='desk'){box(6,7,22,14,'#263132');r(9,9,16,9,'#93c0cf');r(12,22,10,3,'#4b5356');}
 }
 // Draw the working appliance and the actual order, including its intermediate states.
+// Coordinates are in the illustrated counter's 540 by 378 drawing space.
+function counterTarget(j,step,level){
+ if(!step||j.closed)return null;
+ const hot=j.type==='hot',label=step.label;
+ const box=(x,y,w,h,tag,below=false)=>({x,y,w,h,tag,below});
+ if(step.ms&&level>=1)return null;
+ if(hot||j.type==='cold'){
+  if(label==='Paper cup'||label==='Cold cup')return box(23,181,63,103,'Cup');
+  if(label==='Add ice')return box(19,83,70,74,'Ice');
+  if(label==='Add milk')return box(23,71,62,88,'Milk');
+  if(['Coffee','Cocoa','Cola','Lemon soda'].includes(label))return box(116,35,308,50,label);
+  if(label==='Take lid')return box(454,211,74,68,'Take lid');
+  if(label==='Fit lid')return box(204,147,132,56,'Fit lid',true);
+  if(label==='Add straw')return box(458,64,66,97,'Straw');
+  if(label==='Serve order')return box(204,147,132,127,'Serve',true);
+  if(step.ms)return box(208,164,124,110,j.prep.start==null?(hot?'Brew':'Pour'):level<.6?'Wait':level<=.88?'Stop!':'Late',true);
+ }
+ if(j.type==='fries'){
+  if(label==='Load basket'||step.ms)return box(100,116,201,155,step.ms&&j.prep.start!=null?'Lift':'Basket',true);
+  if(label==='Drain fries'||label==='Fill carton'||label==='Serve order')return box(365,141,146,145,label==='Serve order'?'Serve':label==='Drain fries'?'Drain':'Pack');
+ }
+ if(j.type==='burger'){
+  if(step.ms)return box(155,106,226,128,j.prep.start==null?'Grill':j.prep.index?'Lift':'Flip');
+  if(label==='Serve order')return box(149,78,243,176,'Serve');
+ }
+ return null;
+}
+function highlightCounter(ctx,j,pct,now){
+ const step=Q.recipe(j).steps[j.prep.index],spot=counterTarget(j,step,pct);
+ if(!spot)return;
+ const {x,y,w,h,tag,below}=spot;
+ const pulse=matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : (1+Math.sin(now/305))*.5;
+ const waiting=step.ms&&j.prep.start!=null&&pct<.6;
+ const edge=waiting?'#ffdea0':'#ffbd2e';
+ ctx.save();ctx.lineJoin='round';ctx.beginPath();ctx.roundRect(x,y,w,h,13);
+ ctx.strokeStyle=edge;ctx.shadowColor='#ffb516';ctx.shadowBlur=14+pulse*14;ctx.lineWidth=5;ctx.stroke();
+ ctx.shadowBlur=0;ctx.strokeStyle='#fff8cd';ctx.lineWidth=2.6;ctx.stroke();
+ ctx.font='800 15px system-ui';ctx.textAlign='center';
+ const width=ctx.measureText(tag).width+22,tx=Math.max(width/2+4,Math.min(536-width/2,x+w/2));
+ const ty=below?y+h+19:y-19;
+ ctx.fillStyle=waiting?'#654126':'#8b3026';ctx.beginPath();ctx.roundRect(tx-width/2,ty-13,width,26,9);
+ ctx.strokeStyle='#fff0bd';ctx.stroke();ctx.fill();
+ ctx.beginPath();ctx.moveTo(tx-5,ty+(below?-12:12));ctx.lineTo(tx,ty+(below?-18:18));ctx.lineTo(tx+5,ty+(below?-12:12));ctx.fill();
+ ctx.fillStyle='#fff7df';ctx.fillText(tag,tx,ty+5);ctx.restore();
+}
+
 function drawCounter(j,level,now){
  const ctx=$('food').getContext('2d'),p=j.prep,{steps}=Q.recipe(j);
  const done=name=>steps.slice(0,p.index).some(step=>step.label===name);
@@ -704,7 +805,7 @@ function drawCounter(j,level,now){
   const drink=hot?(j.variant%2?'Cocoa':'Coffee'):(j.variant%2?'Lemon soda':'Cola');
   const liquid=hot?(done('Add milk')?'#c78b55':drink==='Coffee'?'#633523':'#8d4929'):drink==='Cola'?'#763322':'#f4bd29';
   const pouring=hot?'Start brewing':'Start pouring';
-  const cup=p.index>0,lid=done('Fit sip lid')||done('Lid & straw');
+  const cup=p.index>0,lid=done('Fit lid');
   box(101,22,338,286,22,'#853127');box(98,15,344,280,20,red);
   box(106,22,328,12,6,'#ef7750',null);
   box(116,83,308,198,13,'#652b22');box(128,94,284,180,9,'#473634');
@@ -739,13 +840,49 @@ function drawCounter(j,level,now){
    else if(fill)for(let i=0;i<10;i++)oval(241+(i*17)%63,259-(i*13+now*.024)%(fill*76),2,2,'#fff5be99');
    if(!lid)oval(270,172,55,6,hot&&fill>.67?liquid:'#f5dcad',dark);
    else{
-    if(!hot)path([[284,173],[294,136],[310,131]],'#df4937',7);
+    if(done('Add straw'))path([[284,173],[294,136],[310,131]],'#df4937',7);
     box(219,159,102,14,6,hot?'#753924':cream);
     box(211,169,118,10,4,hot?dark:light);
    }
   }
   for(let i=0;i<4;i++){box(30,221-i*9,49,58,6,cream);box(26,215-i*9,57,9,3,hot?'#a12b1c':'#76a6b2')}
-  for(let i=0;i<6;i++)box(467,260-i*6,50,10,5,hot?'#704134':cream,dark,1.5);
+    // Lid dispenser, milk or ice, and the straw pot are interactive stock.
+  box(456,263,69,17,6,steel);
+  for(let i=0;i<(done('Take lid')?4:5);i++){
+   box(464,253-i*8,54,11,4,hot?'#7d4630':cream,dark,1.8);
+   box(460,258-i*8,62,7,3,hot?'#613725':light,dark,1.7);
+  }
+  if(done('Take lid')&&!lid){
+   box(222,147,96,12,5,hot?'#753924':cream);
+   box(214,156,112,8,4,hot?dark:light);
+  }
+  if(hot){
+   box(31,97,45,57,4,'#fff9e6');
+   path([[32,97],[44,79],[66,79],[75,97],[32,97]],'#815534',3);
+   box(39,76,31,9,3,cream);
+   box(33,111,41,25,1,'#9fc3c1',null);word('MILK',53,128,13,dark);
+  }else{
+   for(let i=0;i<6;i++)box(26+i%3*17,90+Math.floor(i/3)*15,18,19,5,'#d9fbff','#528e9d',1.7);
+   box(24,111,58,42,7,'#9cc4cb');box(19,106,68,10,4,light);word('ICE',53,140,15,dark);
+   for(let i=0;i<4;i++){
+    path([[478+i*8,125],[470+i*12,73+i%2*10]],cream,8);
+    path([[478+i*8,125],[470+i*12,73+i%2*10]],red,4);
+   }
+   box(466,110,50,47,7,red);box(464,107,54,9,3,cream);
+  }
+  const base=steps.find(t=>t.choices.includes(drink));
+  if(steps[p.index]===base||done(drink)){
+   box(122,40,296,40,8,cream,null);word(drink.toUpperCase(),270,67,20,'#84281c');
+  }
+  if(steps[p.index]?.ms){
+   box(363,177,22,90,6,'#fff3ce',dark,2);
+   box(366,179,16,10,2,'#d35f38',null);
+   box(366,189,16,24,1,'#39765a',null);
+   for(let k=0;k<4;k++)path([[368,194+k*5],[380,190+k*5]],'#98c5a3',1.3);
+   const mark=264-84*level;
+   path([[358,mark],[390,mark]],'#fffbed',7);path([[358,mark],[390,mark]],dark,3);
+  }
+
  }else if(j.type==='fries'){
   box(42,42,319,244,21,'#869694');box(37,34,324,247,20,steel);
   box(49,46,300,56,12,red);word('FRY   •   01',160,81,23,cream);
@@ -809,7 +946,12 @@ lightFloor();
 const objective=Q.objective(quests,s);
 const target=objective?.station?E.fixtures.find(f=>f.id===objective.station):null;
 mapLabel('KITCHEN',E.WIDTH*T/2,12,'#33434c','#fff',12);mapLabel('DINING',E.WIDTH*T/2,4*T+21,'#a12319','#fff',12);
-for(const f of E.fixtures){drawFixture(f);const x=f.x*T+(f.w||1)*T/2,y=f.y*T;mapLabel(({stock:'Supplies',wash:'Handwash',trayReturn:'Trays',bin:'Bin',cart:'Cart'})[f.id]||f.label,x,y+T-1,'#fff8e5','#322a22',10);}
+for(const f of E.fixtures){
+ if(f===target){
+  c.save();c.shadowColor='#f5a91b';c.shadowBlur=18;
+  rect(f.x*T-2,f.y*T-2,(f.w||1)*T+4,T+4,'#fff1a1');c.restore();
+ }
+ drawFixture(f);const x=f.x*T+(f.w||1)*T/2,y=f.y*T;mapLabel(({stock:'Supplies',wash:'Handwash',trayReturn:'Trays',bin:'Bin',cart:'Cart'})[f.id]||f.label,x,y+T-1,'#fff8e5','#322a22',10);}
 for(const f of E.fixtures.filter(f=>E.adjacent(s,f.id))){if(f===target)continue;c.strokeStyle='#b9703288';c.lineWidth=1.5;c.strokeRect(f.x*T+1,f.y*T+1,(f.w||1)*T-2,T-2);}
 if(target){
  c.save();
@@ -828,7 +970,8 @@ if(target){
 }
 if(trails&&s.trail.length>1){c.strokeStyle='#c44e3bb0';c.lineWidth=2;c.beginPath();s.trail.forEach(([x,y],i)=>i?c.lineTo(x*T+16,y*T+16):c.moveTo(x*T+16,y*T+16));c.stroke()}
 s.customers.forEach((n,i)=>{let f=E.fixtures.find(f=>f.id===n.table);sprite(f.x*T,(f.y-1)*T,['#bd865f','#865137','#d6aa82'][i%3],['#3583b5','#42985f','#ba6eb5'][i%3],'#493e37','down',24)});sprite(10*T,2*T,'#ba835f','#30383d','#24282e','down',28);sprite(s.npc.x*T,s.npc.y*T,'#855233','#e7b72d','#24282e','down',25);if(s.npc.gear){const g=s.gear.find(g=>g.id===s.npc.gear);equipmentArt(g.type,s.npc.x*T+29,s.npc.y*T+18,.9,false,g.dirt);}drawNearbyMeters();drawJobAlerts(target);drawPeopleMeters();drawMapMarker(target,objective);
-playerRing();sprite(s.p.x*T,s.p.y*T,s.p.skin,s.p.shirt,s.p.hair,s.p.dir,Math.round(23+(s.p.height-150)/5),s.p.style);drawHeldItems();}
+c.save();c.shadowColor='#ffc335';c.shadowBlur=13;
+playerRing();sprite(s.p.x*T,s.p.y*T,s.p.skin,s.p.shirt,s.p.hair,s.p.dir,Math.round(23+(s.p.height-150)/5),s.p.style);c.restore();drawHeldItems();}
 function drawNearbyMeters(){const bars={bin:s.bin,stock:100*s.supplies.sanitiser.amount/s.supplies.sanitiser.capacity,cart:100*s.supplies.floorSolution.amount/s.supplies.floorSolution.capacity,wash:100*s.supplies.soap.amount/s.supplies.soap.capacity,utility:100*s.supplies.detergent.amount/s.supplies.detergent.capacity};for(const [id,value] of Object.entries(bars)){const f=E.fixtures.find(f=>f.id===id);if(E.distanceTo(f,s.p.x,s.p.y)>2)continue;const x=f.x*T+(f.w||1)*T/2,y=f.y*T+1;worldBar(x,y,value,id==='bin'?(value>=80?'#e13b31':'#efa941'):(value<20?'#e13b31':'#51c779'),Math.max(28,(f.w||1)*T-6));}}
 function drawHeldItems(){
  const x=s.p.x*T,y=s.p.y*T,slots=s.p.hands,dir=s.p.dir;
@@ -857,8 +1000,8 @@ function drawPeopleMeters(){worldBar(s.npc.x*T+16,s.npc.y*T-5,s.npc.energy,'#4bb
 function lightFloor(){
  const x=s.p.x*T+16,y=s.p.y*T+21;
  const warm=c.createRadialGradient(x,y,5,x,y,38);
- warm.addColorStop(0,'#fff9daaa');
- warm.addColorStop(.55,'#ffdd8655');
+ warm.addColorStop(0,'#fff8bdfc');
+ warm.addColorStop(.55,'#ffca519c');
  warm.addColorStop(1,'#ffdc8500');
  rect(x-38,y-38,76,76,warm);
 }
@@ -1043,27 +1186,68 @@ function stationCheck(){
  if(s.done||j?.id!==inStation||!E.adjacent(s,j.target)){exitKitchen();return}
  updateStation();
 }
+function counterSpot(ev){
+ const j=Q.activeJob(quests);
+ if(!counter.open||j?.id!==inStation||j.closed)return null;
+ const step=Q.recipe(j).steps[j.prep.index],pct=j.prep.start==null?0:(Date.now()+serverDelta-j.prep.start)/step.ms;
+ const a=counterTarget(j,step,pct);if(!a)return null;
+ const b=$('food').getBoundingClientRect(),k=Math.min(b.width/540,b.height/378);
+ const x=(ev.clientX-b.left-b.width/2)/k+270,y=(ev.clientY-b.top-b.height/2)/k+189;
+ // Pad small dispensers for touch and include the label itself.
+ const dx=Math.abs(x-a.x-a.w/2),dy=Math.abs(y-a.y-a.h/2);
+ const tagX=Math.max(43,Math.min(497,a.x+a.w/2)),tagY=a.below?a.y+a.h+19:a.y-19;
+ if(dx<=Math.max(a.w/2+3,21/k)&&dy<=Math.max(a.h/2+3,21/k)||
+    Math.abs(x-tagX)<=a.tag.length*4.5+11&&Math.abs(y-tagY)<16)
+   return step.choices.indexOf(step.label);
+ return null;
+}
+$('food').addEventListener('pointermove',e=>$('food').classList.toggle('aim',counterSpot(e)!=null));
+$('food').addEventListener('click',e=>{const i=counterSpot(e);if(i!=null)counterInput(i)});
+function kitchenHint(j,step,running){
+ const hazard=Q.hazards[j.type];
+ if(step.ms){
+  const risk=hazard?' Full overrun costs '+hazard.cost+' energy.':'';
+  return (running?'Tap '+step.stop.toLowerCase()+' in the striped zone.':'Stop in the striped zone.')+risk;
+ }
+ switch(step.label){
+  case 'Take lid':return 'Tap the glowing lid stack on the right.';
+  case 'Fit lid':return 'Tap the top of the cup to press the lid on.';
+  case 'Add straw':return 'Take a straw from the holder on the right.';
+  case 'Paper cup':case 'Cold cup':return 'Tap the glowing cup stack on the left.';
+  case 'Add milk':return 'Tap the milk carton to top up the cup.';
+  case 'Add ice':return 'Tap the ice bin above the cups.';
+  case 'Serve order':return 'Tap the finished order to serve it.';
+ }
+ return step.choices.length>1?'Match the highlighted item to the ticket.':'Tap the glowing item or use the button.';
+}
+
 function updateStation(){
  const j=Q.activeJob(quests);if(!counter.open||j?.id!==inStation)return;
  const p=j.prep,order=Q.recipe(j),step=order.steps[p.index],running=p.start!=null;
  const key=[j.id,p.index,p.start,p.note,j.closed,counterError].join('/');
  $('orderTime').textContent=j.closed?'+'+j.points+' pts':timeLabel(j);
+ const energy=Math.round(s.p.energy);
+ $('energyChip').style.setProperty('--value',energy+'%');
+ $('stationEnergy').textContent='⚡ '+energy+'%';
+ $('energyChip').setAttribute('aria-label','Energy '+energy+' percent');
+ $('energyChip').classList.toggle('hurt',!!p.failed&&!!Q.hazards[j.type]);
  if(kitchenKey===key)return;
  kitchenKey=key;
  $('stationName').textContent=Q.stationNames[j.type];
  $('ticketID').textContent='Order #'+String(j.id).padStart(3,'0')+'   /   '+(j.closed?'Served':'Step '+(p.index+1)+' of '+order.steps.length);
  $('orderName').textContent=order.name;
  $('ingredients').textContent=j.type==='burger'?order.steps.slice(2,-1).map(t=>t.label).join(' · '):
-  j.type==='fries'?'Fry · Drain · Season · Pack':j.type==='hot'?'Paper cup · Brew · '+(order.name.includes('milk')?'Milk · ':'')+'Sip lid':'Cold cup · Ice · Pour · Straw';
+  j.type==='fries'?'Fry · Drain · Season · Pack':j.type==='hot'?'Cup · Brew · '+(order.name.includes('milk')?'Milk · ':'')+'Lid · Serve':'Cup · Ice · Pour · Lid · Straw · Serve';
  $('stamps').innerHTML=order.steps.map((_,i)=>'<i class="'+(i<p.index?'filled':i===p.index?'here':'')+'"></i>').join('');
- $('instruction').textContent=j.closed?'Order served!':running?'Watch the marker':step.choices.length>1?(j.type==='burger'?'Add '+step.label.toLowerCase():j.type==='fries'?'Season the fries':'Choose the '+(p.index===0?'cup':'drink')):step.label;
- $('counterHint').textContent=counterError||p.note||(j.closed?'You earned '+j.points+' points.'+(p.misses?'':' Perfect order!'):
-  running?'Tap '+step.stop.toLowerCase()+' inside the striped zone.':step.ms?'Aim for the striped zone on the timer.':
-  step.choices.length>1?'Match the order above.':step.label==='Serve order'?'Ready for the customer.':'Follow the ticket to finish the order.');
+ $('instruction').textContent=j.closed?'Order served!':p.failed?'Reset the station':running?'Watch the marker':
+  j.type==='burger'&&step.choices.length>1?'Add '+step.label.toLowerCase():step.label;
+ $('counterHint').classList.toggle('warn',!!p.note||!!counterError);
+ $('counterHint').textContent=counterError||p.note||(j.closed?'You earned '+j.points+' points.'+(p.misses?'':' Perfect order!'):kitchenHint(j,step,running));
  $('band').hidden=!step?.ms;
- const opts=j.closed?['Choose next job']:running?[step.stop]:step.choices;
+ const opts=j.closed?['Choose next job']:running?[p.failed?'Reset timer':step.stop]:step.choices;
  $('choices').replaceChildren(...opts.map((label,i)=>{
   const b=document.createElement('button');b.textContent=label;b.className=running?'stop':'';
+  b.classList.toggle('nextGlow',opts.length===1||step.label===label);
   b.onclick=()=>{if(j.closed){exitKitchen();showJobs();return}counterInput(i)};return b;
  }));
 }
@@ -1080,16 +1264,20 @@ function animateKitchen(){
  const j=Q.activeJob(quests);
  if(!j||j.id!==inStation){exitKitchen();return}
  const step=Q.recipe(j).steps[j.prep.index],now=Date.now()+serverDelta;
+ if(!s.done&&Q.expireOrder(j,s.p,now))render();
  const pct=j.prep.start!=null?Math.min(1,Math.max(0,(now-j.prep.start)/step.ms)):0;
  if(step?.ms){
   $('band').querySelector('b').style.left=pct*100+'%';
-  if(pct===1){$('instruction').textContent='Past the mark';$('choices').firstChild.textContent='Reset timer'}
-  else if(pct>=.6&&pct<=.88)$('instruction').textContent=step.stop+' now!';
-  else if(pct>.88)$('instruction').textContent='Past the mark';
+  if(pct===1){
+   $('instruction').textContent=j.prep.failed?(Q.hazards[j.type]?'Kitchen injury':'Overflow'):'Past the mark';
+   $('choices').firstChild.textContent='Reset timer';
+  }else if(pct>=.6&&pct<=.88)$('instruction').textContent=step.stop+' now!';
+  else if(pct>.88)$('instruction').textContent='Too late! Stop now';
  }
- drawCounter(j,pct,now);sceneFrame=requestAnimationFrame(animateKitchen);
+ drawCounter(j,pct,now);
+ highlightCounter($('food').getContext('2d'),j,pct,now);
+ sceneFrame=requestAnimationFrame(animateKitchen);
 }
-
 function renderJobs(){const all=Q.open(quests,s);kitchenBoard(all);const jobs=all.filter(j=>!Q.counters[j.type]),late=jobs.filter(j=>j.due<=s.t).length;$('mobileJobs').textContent='! '+all.length+' jobs'+(late?' · '+late+' late':'');$('mobileJobs').style.color=late?'#a23328':'';
  $('jobSummary').textContent='! '+all.length+' OPEN JOBS'+(late?' · '+late+' OVERDUE':'')+(jobs.length?' · '+timeLabel(jobs[0])+' earliest':'');
  $('jobSummary').dataset.urgency=late?'late':jobs.some(j=>urgency(j)==='urgent')?'urgent':'normal';
@@ -1150,7 +1338,7 @@ function renderInventory(){
 function selectItem(k,hand){if(!k)return;if(k===s.p.equipped&&(hand===undefined||s.p.gearHands[hand]===s.p.selectedGear))return;perform(()=>E.equip(s,k,hand));}
 function clockLabel(seconds){const n=Math.max(0,Math.ceil(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 function renderTimers(){stationCheck();$('mobileJobs').disabled=s.done;const day=Math.max(0,s.day-s.t),shift=Math.max(0,s.shift-s.t),d=day/s.day,f=shift/Math.max(1,s.shift-s.shiftStart);$('dayRemaining').textContent=clockLabel(day);$('shiftRemaining').textContent=clockLabel(shift);$('dayTimer').dataset.urgent=day<=60;$('shiftTimer').dataset.urgent=shift<=60;$('sandTop').setAttribute('y',28-20*d);$('sandTop').setAttribute('height',20*d);$('sandBottom').setAttribute('y',48-20*(1-d));$('sandBottom').setAttribute('height',20*(1-d));$('sandStream').style.visibility=quests.started&&!s.done?'visible':'hidden';$('watchArc').setAttribute('stroke-dasharray',(100*f)+' 100');$('watchArc').setAttribute('stroke',shift<=60?'#ff9a79':'#93dfad');$('watchHand').setAttribute('transform','rotate('+(360*f)+' 23 28.5)');$('dayTimer').title='Restaurant day · '+clockLabel(day)+' remaining';$('shiftTimer').title='Employee shift '+s.shiftNumber+' · '+clockLabel(shift)+' remaining';}
-function render(){Q.update(quests,s);Q.sync(quests,s);renderTimers();if(s.done){$('jobBoard').open=false;document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}renderJobs();renderQuest();draw();$('mobileStats').innerHTML='<b>'+s.score+' pts</b><span class="statusValues">⚡ '+Math.round(s.p.energy)+'% · ☺ '+Math.round(s.satisfaction)+'%</span><span class="satisfactionTrack" title="Guest satisfaction"><i style="width:'+s.satisfaction+'%"></i></span>';$('profileinfo').textContent=s.p.name+' · '+s.p.height+' cm · '+s.p.style+' shirt · estimated reach cost varies by task';$('profile').value=String(s.p.profile);$('profile').disabled=s.t>0;$('stats').innerHTML=[['Clock',s.t.toFixed(1)+'s'],['Energy',Math.round(s.p.energy)+'%'],['Distance',(s.steps*.6).toFixed(1)+'m'],['Points',s.score],['Satisfaction',Math.round(s.satisfaction)+'%']].map(([a,b])=>'<div class="stat"><small>'+a+'</small><b>'+b+'</b></div>').join('');$('msg').dataset.kind=feedback.kind;$('msg').textContent=({success:'✓ DONE · ',blocked:'✗ NOT DONE · ',info:'→ '})[feedback.kind]+feedback.text;$('objectiveResult').dataset.kind=feedback.kind;$('objectiveResult').textContent=feedback.kind==='info'?'':$('msg').textContent;$('objectiveResult').title=$('objectiveResult').textContent;renderInventory();$('inspectToggle').disabled=!$('stock').innerHTML.trim();if($('inspectToggle').disabled){document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}$('inspectToggle').textContent=$('stock').innerHTML.trim()?'Nearby !':'Nearby';$('itemTray').style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');document.documentElement.style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');updateCamera();$('tasks').innerHTML=Object.entries(s.tables).map(([k,v])=>'<div>Table '+k.slice(1)+': '+['clean','needs wiping','clear tray first'][v]+'</div>').join('')+'<div>Toilet: '+(s.toilet?'needs cleaning':'clean')+'</div><div>Bin: '+(s.binLined?s.bin+'% full':'needs new liner')+'</div><div>Hands: '+(s.p.dirty?'wash required':'clean')+'</div>';$('report').innerHTML='Walking: '+(s.steps*.6).toFixed(1)+' metres / '+(s.steps*.6).toFixed(1)+' seconds<br>Events recorded: '+s.events.length+'<br>Day: '+clockLabel(s.day-s.t)+' remaining · Shift '+s.shiftNumber+': '+clockLabel(s.shift-s.t)+' remaining<br>NPC customers present: '+s.customers.length;const nearby=E.fixtures.filter(f=>E.adjacent(s,f.id));$('interact').textContent=near()?'Interact · '+near().label:'Interact';$('interact').disabled=!near()||s.done;
+function render(){if(!s.done)Q.expireOrder(Q.activeJob(quests),s.p,Date.now());Q.update(quests,s);Q.sync(quests,s);renderTimers();if(s.done){$('jobBoard').open=false;document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}renderJobs();renderQuest();draw();$('mobileStats').innerHTML='<b>'+s.score+' pts</b><span class="statusValues">⚡ '+Math.round(s.p.energy)+'% · ☺ '+Math.round(s.satisfaction)+'%</span><span class="satisfactionTrack" title="Guest satisfaction"><i style="width:'+s.satisfaction+'%"></i></span>';$('profileinfo').textContent=s.p.name+' · '+s.p.height+' cm · '+s.p.style+' shirt · estimated reach cost varies by task';$('profile').value=String(s.p.profile);$('profile').disabled=s.t>0;$('stats').innerHTML=[['Clock',s.t.toFixed(1)+'s'],['Energy',Math.round(s.p.energy)+'%'],['Distance',(s.steps*.6).toFixed(1)+'m'],['Points',s.score],['Satisfaction',Math.round(s.satisfaction)+'%']].map(([a,b])=>'<div class="stat"><small>'+a+'</small><b>'+b+'</b></div>').join('');$('msg').dataset.kind=feedback.kind;$('msg').textContent=({success:'✓ DONE · ',blocked:'✗ NOT DONE · ',info:'→ '})[feedback.kind]+feedback.text;$('objectiveResult').dataset.kind=feedback.kind;$('objectiveResult').textContent=feedback.kind==='info'?'':$('msg').textContent;$('objectiveResult').title=$('objectiveResult').textContent;renderInventory();$('inspectToggle').disabled=!$('stock').innerHTML.trim();if($('inspectToggle').disabled){document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}$('inspectToggle').textContent=$('stock').innerHTML.trim()?'Nearby !':'Nearby';$('itemTray').style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');document.documentElement.style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');updateCamera();$('tasks').innerHTML=Object.entries(s.tables).map(([k,v])=>'<div>Table '+k.slice(1)+': '+['clean','needs wiping','clear tray first'][v]+'</div>').join('')+'<div>Toilet: '+(s.toilet?'needs cleaning':'clean')+'</div><div>Bin: '+(s.binLined?s.bin+'% full':'needs new liner')+'</div><div>Hands: '+(s.p.dirty?'wash required':'clean')+'</div>';$('report').innerHTML='Walking: '+(s.steps*.6).toFixed(1)+' metres / '+(s.steps*.6).toFixed(1)+' seconds<br>Events recorded: '+s.events.length+'<br>Day: '+clockLabel(s.day-s.t)+' remaining · Shift '+s.shiftNumber+': '+clockLabel(s.shift-s.t)+' remaining<br>NPC customers present: '+s.customers.length;const nearby=E.fixtures.filter(f=>E.adjacent(s,f.id));$('interact').textContent=near()?'Interact · '+near().label:'Interact';$('interact').disabled=!near()||s.done;
 $('nearActions').innerHTML=nearby.map(f=>'<button data-station="'+f.id+'">'+actionLabel(f)+'</button>').join('');}
 document.addEventListener('click',ev=>{let b=ev.target.closest('button');if(!b)return;if(b.dataset.job){if(ev.detail===0||pressedJob===b.dataset.job)chooseJob(Number(b.dataset.job));return;}if(b.dataset.station)interact(b.dataset.station);if(b.dataset.dir)move(...b.dataset.dir.split(',').map(Number));if(b.dataset.equip){selectItem(b.dataset.equip,b.dataset.hand===undefined?undefined:Number(b.dataset.hand))}if(b.dataset.collect){perform(()=>E.collect(s,b.dataset.collect,b.dataset.rack||'stock'))}if(b.dataset.place){perform(()=>E.place(s,b.dataset.place,b.dataset.rack))}if(b.dataset.refill){perform(()=>E.refill(s,b.dataset.refill))}if(b.dataset.clean){perform(()=>E.washTool(s,b.dataset.clean))}});document.addEventListener('keydown',ev=>{if(counter.open)return;if(ev.altKey||ev.ctrlKey||ev.metaKey||['INPUT','SELECT','TEXTAREA'].includes(ev.target.tagName))return;if(/^[12]$/.test(ev.key)){ev.preventDefault();selectItem(s.p.hands[Number(ev.key)-1],Number(ev.key)-1);return;}let d={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[ev.key];if(d){walkToken++;controlMode(false);ev.preventDefault();move(...d)}if(ev.key.toLowerCase()==='e'){controlMode(false);if(Q.objective(quests,s)?.kind==='kitchen')activateObjective();else interact()}});$('mobileJobs').onclick=()=>{if(s.done)return;$('jobBoard').open=!$('jobBoard').open;document.documentElement.dataset.menu='closed';$('mobileMenu').setAttribute('aria-expanded','false');};$('mobileMenu').onclick=()=>{const open=document.documentElement.dataset.menu!=='open';document.documentElement.dataset.menu=open?'open':'closed';$('mobileMenu').setAttribute('aria-expanded',String(open));$('jobBoard').open=false;};$('viewToggle').onclick=()=>{mapFocus=!mapFocus;$('viewToggle').textContent=mapFocus?'−':'＋';$('viewToggle').setAttribute('aria-label',mapFocus?'Show full restaurant':'Zoom in on player');$('viewToggle').setAttribute('aria-pressed',String(mapFocus));updateCamera();};$('inspectToggle').onclick=()=>{const open=document.documentElement.dataset.inspect!=='open';document.documentElement.dataset.inspect=open?'open':'closed';$('inspectToggle').setAttribute('aria-expanded',String(open));};$('mobileRest').onclick=()=>{if(!quests.started){showJobs();return;}perform(()=>E.rest(s),true);};$('interact').onclick=()=>interact();$('trail').onclick=()=>{trails=!trails;$('trail').textContent='Walking trails: '+(trails?'on':'off');render()};$('rest').onclick=()=>{if(!quests.started){showJobs();return;}perform(()=>E.rest(s),true);};$('restart').onclick=()=>{s=E.create(42,s.p.profile);quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:'Select a task to begin.'};showJobs();render()};$('profile').innerHTML=E.profiles.map((p,i)=>'<option value='+i+'>'+p.name+' · '+p.height+' cm</option>').join('');$('profile').onchange=()=>{s=E.create(42,Number($('profile').value));quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:'Select a task to begin.'};showJobs();render()};$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({schema:'0.2',version:s.version,scenario:'first-shift',day_seconds:s.day,shift_seconds:E.SHIFT_LENGTH,shift_number:s.shiftNumber,elapsed_seconds:s.t,height_cm:s.p.height,quests:quests.history,jobs:quests.jobs,gear:s.gear,supplies:s.supplies,events:s.events},null,2)],{type:'application/json'}));a.download='mockdonalds-shift.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};render();
 let pointerBusy=false,skipMapClick=false,pressedJob=null;document.addEventListener('pointerdown',ev=>{pointerBusy=true;skipMapClick=false;pressedJob=ev.target.closest('[data-job]')?.dataset.job||null;},true);document.addEventListener('click',ev=>{if(skipMapClick&&ev.detail!==0){skipMapClick=false;ev.preventDefault();ev.stopImmediatePropagation();}},true);for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>{pointerBusy=false});setInterval(()=>{if(!quests.started||s.done||document.hidden||pointerBusy||gesture||document.documentElement.dataset.menu==='open')return;E.advance(s,1,0);render();},1000);
