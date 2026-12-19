@@ -194,3 +194,31 @@ console.log('PASS lid order, per-player injuries, energy floor, cold overflow, e
  assert.equal(Q.thought(guest.s.p,{type:'bin'},{station:'wash'})[0],'🧼');
  console.log('PASS multilingual names, invalid input, independent seats, signal delivery, expiry, cooldown and unchanged shift');
 }
+
+{
+ // Both clients can explore before accepting a job. Only the room decides when costs apply.
+ now+=3700000;
+ const host=await send({op:'create'}),guest=await send({op:'join',invite:host.invite});
+ const room=host.room;
+ const move={op:'step',room,x:1,y:0,seq:1};
+ let state=await send(move,host.token);
+ assert(state.ok);assert.equal(state.s.p.x,4);
+ assert.equal(state.s.p.energy,100);assert.equal(state.s.t,0);assert.equal(state.s.steps,0);
+ assert(!state.q.started);assert.equal(state.q.active,null);
+ state=await send({...move,x:0,y:-1},guest.token);
+ assert(state.ok);assert.equal(state.other.p.x,4);assert.equal(state.s.p.y,6);
+ now+=1000;
+ state=await send({...move,seq:2,x:0,y:-1},host.token);
+ assert(state.ok);assert.equal(state.s.t,0);
+ now+=300;
+ state=await send({...move,seq:3,x:0,y:-1},host.token);
+ assert(!state.ok);assert.equal(state.s.p.y,5);assert.equal(state.s.t,0);
+ now+=300;
+ assert((await send({op:'claim',job:3,room,seq:4},host.token)).ok);
+ now+=300;
+ await send({...move,seq:2,onShift:false},guest.token,{},400);
+ state=await send({...move,seq:2},guest.token);
+ assert(state.ok&&state.s.p.energy<100&&state.q.started&&state.s.t>0);
+ assert.equal(state.s.steps,1);
+ console.log('PASS free walking in both seats, collisions, shared start and server-owned costs');
+}

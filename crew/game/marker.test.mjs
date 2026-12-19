@@ -36,3 +36,43 @@ for(const [w,h] of [[310,150],[380,480],[503,238],[800,400],[982,861],[1260,950]
 }
 }
 console.log('PASS solo and co-op marker parity and',cases,'camera placements');
+
+// Run the actual keyboard bindings with deterministic timers for taps and holds.
+const bindings=src=>src.slice(src.indexOf('const walkKeys='),src.indexOf("document.addEventListener('pointerdown',stopKeys,true);")+"document.addEventListener('pointerdown',stopKeys,true);".length);
+assert.equal(bindings(solo),bindings(coop));
+for(const multiplayer of [false,true]){
+ const handlers={},addEventListener=(name,fn)=>handlers[name]=fn;
+ const elements={jobBoard:{open:true},inspectToggle:{setAttribute(){}},mobileMenu:{setAttribute(){}}};
+ const document={addEventListener,documentElement:{dataset:{menu:'closed'}}},steps=[];
+ let timer;
+ const env={document,window:{addEventListener},multiplayer,session:{},lobby:{},social:{},counter:{},s:{},pending:0,
+  $:id=>elements[id],walkToken:0,gesture:null,controlMode(){},setTimeout(fn){timer=fn},clearTimeout(){timer=null},
+  move(...d){steps.push(d);return true}};
+ vm.runInNewContext(bindings(solo),env);
+ const push=(key,opts={})=>handlers.keydown({key,preventDefault(){},target:{tagName:'BODY'},...opts});
+ for(const key of ['w','A','s','D','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']){
+  push(key);handlers.keyup({key});assert(!timer);
+ }
+ assert.equal(elements.jobBoard.open,false);
+ assert.deepEqual(steps,Array(2).fill([[0,-1],[-1,0],[0,1],[1,0]]).flat());
+ push('d');push('d',{repeat:true});timer();handlers.blur();assert(!timer);assert.equal(steps.length,10);
+ push('a',{target:{tagName:'INPUT'}});push('w',{ctrlKey:true});push('s',{metaKey:true});
+ env.social.open=true;push('a');env.social.open=false;env.counter.open=true;push('d');env.counter.open=false;
+ if(multiplayer){env.lobby.open=true;push('w');env.lobby.open=false}
+ assert.equal(steps.length,10);
+ push('ц',{code:'KeyW'});handlers.visibilitychange();assert(!timer);assert.deepEqual(steps.at(-1),[0,-1]);
+}
+console.log('PASS desktop keys, repeats, release, focus loss, text fields and modal guards');
+
+// Two quick opposite taps next to the cart must check the second tile after the first reply.
+{
+ const source=coop.slice(coop.indexOf('let blockedTimer;'),coop.indexOf('function actionLabel('))+
+  coop.slice(coop.indexOf('function enqueue(cmd)'),coop.indexOf("$('reinvite').onclick"));
+ const env={session:{},pending:0,queue:Promise.resolve(),s:{p:{x:3,y:6,energy:100}},seq:0,lastSent:0,failed:0,
+   leaveBoard(){},$:()=>({}),clearTimeout(){},setTimeout(fn){fn()},
+   E:{valid:(_,x)=>x>2},request:async cmd=>cmd,applyState:cmd=>{env.s.p.x+=cmd.x;env.seq++}};
+ vm.runInNewContext(source,env);
+ env.move(1,0);env.move(-1,0);await env.queue;
+ assert.equal(env.s.p.x,3);assert.equal(env.seq,2);assert.equal(env.move(-1,0),false);
+ console.log('PASS rapid co-op reversal beside an obstacle');
+}

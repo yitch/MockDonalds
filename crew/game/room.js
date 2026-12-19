@@ -103,9 +103,9 @@ export function act(room,i,cmd,now){
       if(old&&old!==j&&!old.closed)delete old.owner;
       j.owner=i;ok=true;msg='Job accepted.';
     }
-  }else if(!q.started)msg='Choose a job first.';
+  }else if(cmd.op==='step')ok=E.move(s,cmd.x,cmd.y,q.started);
+  else if(!q.started)msg='Choose a job first.';
   else if(cmd.op==='cook'&&old?.owner===i&&old.id===cmd.job)ok=Q.cook(q,s,cmd.job,cmd.choice,now);
-  else if(cmd.op==='step')ok=E.move(s,cmd.x,cmd.y);
   else if(cmd.op==='rest'&&s.p.energy<99)ok=E.rest(s);
   else if(cmd.op==='equip'&&s.p.hands[cmd.hand])ok=E.equip(s,s.p.hands[cmd.hand],cmd.hand);
   else if(cmd.op==='drop'&&s.p.inv[cmd.item])ok=E.place(s,cmd.item,cmd.rack);
