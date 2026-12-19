@@ -1,0 +1,412 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MockDonald's · Crew Shift</title><style>
+*{box-sizing:border-box}body{background:#e9e5d9;color:#282f31;font:15px/1.45 system-ui;margin:0}main{max-width:1060px;margin:auto;padding:16px}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#282f31;color:#fff8e8;padding:14px 18px;border-radius:10px;border-bottom:5px solid #f3bc43}h1{margin:0;font-size:25px}small{color:#736f62}header small{color:#e9c36e}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stat,.panel{background:#fffdf5;border:1px solid #d4c9b5;padding:10px;border-radius:8px}.stat b{display:block;font-size:22px}.layout{display:grid;grid-template-columns:1.8fr 1fr;gap:12px}canvas{display:block;width:100%;height:auto;background:#c1bba8;image-rendering:pixelated;border:3px solid #343a39;border-radius:5px}.panel{margin-bottom:9px}h2{font-size:14px;margin:0 0 8px}.row{display:flex;gap:6px;flex-wrap:wrap}button{background:#fffaf0;color:#282f31;border:1px solid #b6a991;border-radius:5px;padding:9px 12px;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation}button:hover{background:#f9df98}button.active{background:#f9ce60;border-color:#9b6e1e}button:disabled{opacity:.45;cursor:default}.dpad{display:grid;grid-template-columns:repeat(3,1fr);max-width:190px;margin:10px auto;gap:4px}.msg{min-height:52px;background:#f5e2a9;padding:10px;border-radius:5px;margin:10px 0}.caption{font-size:12px;color:#625e55}footer{font-size:12px;color:#645f54;margin-top:12px}a{color:#4f655a}header a{color:#ffe29b}@media(max-width:700px){.layout{grid-template-columns:1fr}.stats{gap:4px}.stat{padding:6px}.stat b{font-size:17px}}
+
+/* Touch-first controls and responsive dual-pane layout; keyboard always available. */
+main{padding:12px max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.layout>div,aside{min-width:0}#map{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#controlHint{margin:6px 0;color:#625e55;font-size:12px}#nearActions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#nearActions:empty{display:none}#nearActions button{background:#f9df98;border-color:#a88d53}
+#interact{background:#f3bc43;border-color:#a87b28}#interact:disabled{background:#e3ddd0}
+#movementButtons button{min-width:44px;min-height:44px}button,select{min-height:44px}button:focus-visible,select:focus-visible{outline:3px solid #397eab;outline-offset:2px}
+#modeBadge{display:inline-block;font-size:11px;background:#ffffff18;padding:3px 7px;border-radius:12px;margin-left:5px}
+html[data-input="touch"] .dpad{display:flex;gap:5px;max-width:none;margin:6px 0;justify-content:center}
+html[data-input="touch"] .dpad span{display:none}html[data-input="touch"] .dpad button{flex:1;max-width:76px}
+html[data-input="touch"] #controlHint{font-size:13px}
+html[data-input="touch"] button{font-size:14px}
+html[data-input="touch"] #msg{min-height:0;padding:8px;margin:6px 0}
+html[data-input="touch"] header{padding:9px 12px}html[data-input="touch"] h1{font-size:19px}
+html[data-input="touch"] .stats{margin:6px 0}
+@media (max-width:700px){main{padding-top:8px}header span{font-size:12px}.panel{padding:8px}#profileinfo{margin-top:4px}.stats .stat b{font-size:16px}}
+@media (orientation:landscape) and (min-width:620px) and (max-height:620px) {
+html[data-input="touch"] main{max-width:none;padding-top:5px}
+html[data-input="touch"] .layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:8px}
+html[data-input="touch"] #map{width:auto;max-width:100%;height:auto;max-height:54dvh;margin:auto;object-fit:contain}
+html[data-input="touch"] aside{max-height:73dvh;overflow:auto;overscroll-behavior:contain;padding-right:3px}
+html[data-input="touch"] .panel{margin-bottom:5px;padding:6px}
+html[data-input="touch"] #crewPanel{margin-top:5px!important}
+html[data-input="touch"] #profileinfo{display:none}
+html[data-input="touch"] .stat{padding:4px 6px}
+html[data-input="touch"] .stat b{font-size:15px}
+html[data-input="touch"] #movementButtons{margin:3px 0}
+html[data-input="touch"] #controlHint{margin:2px 0}
+}
+@media (horizontal-viewport-segments:2){
+main{max-width:none}
+.layout{grid-template-columns:minmax(0,env(viewport-segment-width 0 0)) minmax(0,env(viewport-segment-width 1 0));gap:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 12px)}
+.layout>div,aside{padding-inline:6px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+#questPanel{border:2px solid #d4a73f;background:#fff9df;box-shadow:0 2px 0 #bda96d35}
+#questTitle{font-size:18px;margin:4px 0}#questObjective{font-size:17px;font-weight:750;margin:6px 0;color:#282f31}#questAction{width:100%;margin-top:8px;background:#efbe43;border-color:#9d7b2f}#questAction:disabled{background:#e6dfc8;opacity:1;color:#665d46}#questHistory{margin-top:7px}
+#msg{border-left:5px solid #bba665;font-weight:650}
+#msg[data-kind="success"]{background:#deefdb;color:#235a30;border-color:#4d9860}
+#msg[data-kind="blocked"]{background:#fbe1da;color:#942e25;border-color:#ce5848}
+#msg[data-kind="info"]{background:#e4edf4;color:#29475c;border-color:#7a9ab5}
+summary{font-weight:650;cursor:pointer;padding:5px 0}
+@media(max-width:700px){.layout{display:flex;flex-direction:column}.layout>div{display:contents}aside{display:contents}#questPanel{order:-2;margin:0}#map{order:-1}#msg{margin:3px 0}.layout>aside>.panel{margin:0}}
+@media(orientation:landscape) and (min-width:620px) and (max-height:620px){html[data-input="touch"] .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}html[data-input="touch"] .layout>div,html[data-input="touch"] aside{display:block}html[data-input="touch"] #questTitle{font-size:16px}html[data-input="touch"] #questObjective{font-size:15px}}
+
+#objectiveHUD{background:#fff9e2;border:2px solid #c69b34;border-radius:8px;padding:9px 11px;margin-bottom:8px}
+.objectiveTop{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#75571b;font-size:11px;font-weight:800;letter-spacing:.05em}
+#objectiveHeadline{font-size:21px;font-weight:800;line-height:1.2;margin:4px 0;color:#252d30}
+#objectiveHint{font-size:13px;line-height:1.3;color:#5d5546}
+#objectiveHUD #questAction{margin:6px 0 0;background:#f0bc42;min-height:46px;font-size:16px;font-weight:800}
+#questAction[hidden]{display:none}
+#objectiveResult{font-size:13px;font-weight:700;margin-top:5px}
+#objectiveResult[data-kind=success]{color:#22652f}#objectiveResult[data-kind=blocked]{color:#a52c22}#objectiveResult[data-kind=info]{color:#3a6078}
+#questChecklist{padding:0;list-style:none;margin:7px 0;display:grid;gap:5px}
+#questChecklist li{display:flex;align-items:baseline;gap:7px;font-size:14px;color:#676252}
+#questChecklist li[data-state=done]{color:#2a6f3c}#questChecklist li[data-state=current]{font-weight:800;color:#262f32}
+#questChecklist li span:first-child{width:18px;flex-shrink:0;font-weight:800}
+#questPanel{background:#fffdf5;border:1px solid #d4c9b5}
+#questTitle{font-size:17px}
+@media(max-width:700px){#objectiveHUD{order:-3;margin:0}#questPanel{order:0}#map{order:-2}#objectiveHeadline{font-size:19px}}
+@media(orientation:landscape) and (min-width:620px) and (max-height:620px){html[data-input=touch] #objectiveHUD{padding:6px 8px;margin-bottom:5px}html[data-input=touch] #objectiveHeadline{font-size:18px}html[data-input=touch] #objectiveHint{font-size:12px}html[data-input=touch] #map{max-height:48dvh}}
+
+#mapWrap{position:relative;min-width:0}#mapLegend{font-size:11px;font-weight:700;color:#765719;padding:3px 0}#mapLegend b{color:#176f9a}
+#itemTray{background:#343a39;color:#fff8e7;border:2px solid #565d55;border-radius:8px;padding:7px;margin:5px 0}
+#heldLabel{font-size:13px;font-weight:750;margin-bottom:5px}#heldLabel b{color:#ffdc73}
+.itemGrid{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:4px;overflow-x:auto;padding:3px}
+.itemSlot{position:relative;background:#f1ead9;border:2px solid #a49a83;border-radius:5px;padding:3px 1px;min-height:53px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#312d27;min-width:0}
+.itemSlot.active{background:#f9d26a;border-color:#fff2b0;box-shadow:inset 0 0 0 2px #946a1d}.itemSlot:disabled{opacity:.29}.itemSlot.questTool:not(:disabled){outline:2px solid #63c5df;outline-offset:1px}
+.itemSlot svg{width:25px;height:25px;flex-shrink:0}.itemSlot .itemName{font-size:10px;line-height:1.1;font-weight:700;text-align:center;overflow-wrap:anywhere}.itemSlot .qty{position:absolute;right:2px;top:0;font-size:10px;font-weight:800}.itemSlot .hotkey{position:absolute;left:2px;top:0;font-size:9px;color:#625e55}
+#stock:empty{display:none}#stock h2{color:#fff8e7;margin:6px 0 4px}#stock .itemGrid{grid-template-columns:repeat(5,minmax(44px,1fr))}
+html[data-input=touch] .hotkey{display:none}
+@media(max-width:700px){#mapWrap{order:-2}#map{order:0}#itemTray{order:-1}}
+@media(orientation:landscape) and (min-width:620px) and (max-height:620px){html[data-input=touch] #itemTray{padding:4px;margin:3px 0}html[data-input=touch] .itemSlot{min-height:44px}html[data-input=touch] .itemSlot svg{width:22px;height:22px}html[data-input=touch] #map{max-height:42dvh}}
+#inventory{grid-template-columns:repeat(2,minmax(0,1fr))}#inventory .itemSlot{min-height:58px}#inventory .itemName{font-size:12px}#inventory .itemSlot:disabled{opacity:.65}#stock button[data-place]{min-height:44px;background:#fff0c6;color:#342d26}#stock .itemGrid:empty{display:none}.condition{font-size:11px;line-height:1.2;width:100%;margin:3px 0;color:inherit}.meter{height:7px;border-radius:4px;background:#aaa8;overflow:hidden;margin-top:2px}.meter i{display:block;height:100%;border-radius:4px}.inspectGroup{margin-top:8px;padding:5px;border-top:1px solid #818880}.inspectGroup button{font-size:12px;min-height:44px;margin:3px 0}.inspectGroup .condition{color:#fff8e7}#inventory .condition{color:#322d22}#jobBoard{border:1px solid #b9aa82;border-radius:8px;background:#fffdf5;padding:6px 8px;margin-bottom:6px}#jobSummary{font-size:14px;font-weight:800;color:#78551a;cursor:pointer;min-height:32px}#jobSummary[data-urgency=late],#jobSummary[data-urgency=urgent]{color:#a23328}#jobList{display:grid;gap:4px;max-height:210px;overflow:auto;overscroll-behavior:contain}.jobRow{display:grid;grid-template-columns:1fr auto;gap:3px 7px;text-align:left;background:#fff9e5;padding:6px 9px;border-left:4px solid #c8a24f;min-height:48px}.jobRow[aria-pressed=true]{background:#f8dc85;border-color:#927027}.jobName{font-size:14px}.jobTime{font:800 15px monospace}.jobMeta{font-size:10px;color:#655c4b}.jobTrack{height:5px;align-self:center;width:70px;border-radius:5px;overflow:hidden;background:#d5cebf}.jobTrack i{height:100%;display:block;background:#6c9367}.jobRow[data-urgency=urgent],.jobRow[data-urgency=late]{border-left-color:#b74735}.jobRow[data-urgency=urgent] .jobTime,.jobRow[data-urgency=late] .jobTime{color:#b74735}.jobRow[data-urgency=urgent] .jobTrack i{background:#d56c36}#objectiveDeadline{font:800 13px monospace;color:#765719}#objectiveDeadline[data-urgency=urgent],#objectiveDeadline[data-urgency=late]{color:#b74735}#jobHelp{margin:5px 0}@media(max-width:700px){#jobBoard{order:-4;margin:0}#jobList{max-height:185px}}
+/* Two distinct presentations share one simulation, with touch-first viewport and classic desktop dock. */
+#mobileBar,#inspectToggle,#mobileRest,#edgeMarker{display:none}
+#handBar{display:flex;align-items:center;gap:6px}
+#heldLabel{flex:1}
+#viewport{position:relative}
+html[data-layout=desktop] #desktopVerbs button{background:#eee0b7;border:2px solid #8e805e;box-shadow:inset 0 1px #fff7dd}
+html[data-layout=desktop] #desktopVerbs{padding:5px;background:#343a39;border-radius:6px}
+html[data-layout=desktop] #mapWrap{background:#343a39;padding:4px;border-radius:7px}
+html[data-layout=desktop] #mapLegend{color:#f5e0a0;padding:3px 5px}
+html[data-layout=desktop] #mapLegend b{color:#a9d6ea}
+html[data-layout=mobile],html[data-layout=mobile] body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#343a39}
+html[data-layout=mobile] main{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:none;width:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;gap:0}
+html[data-layout=mobile] header,html[data-layout=mobile] .stats,html[data-layout=mobile] footer,html[data-layout=mobile] #desktopVerbs,html[data-layout=mobile] #movementButtons,html[data-layout=mobile] #controlHint,html[data-layout=mobile] #desktopFootnote,html[data-layout=mobile] #nearActions,html[data-layout=mobile] #msg,html[data-layout=mobile] #mapLegend{display:none}
+html[data-layout=mobile] #mobileBar{display:flex;align-items:center;gap:4px;padding:3px 5px;background:#343a39;color:#fff8e7;flex:none}
+html[data-layout=mobile] #mobileBar button,html[data-layout=mobile] #handBar button{display:block;min-height:44px;padding:4px 9px;background:#f0e6cb;border-color:#958365;color:#302c25;font-size:12px;font-weight:800}
+html[data-layout=mobile] #mobileStats{flex:1;font:700 11px system-ui;color:#fff2c7;text-align:center}
+html[data-layout=mobile] .layout{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0;flex:1;min-height:0;overflow:hidden}
+html[data-layout=mobile] .layout>div{display:contents}
+html[data-layout=mobile] #objectiveHUD{grid-column:1;grid-row:1;order:0;border-radius:0;border-width:0 0 2px;margin:0;padding:5px 8px}
+html[data-layout=mobile] .objectiveTop{font-size:10px;gap:4px}
+html[data-layout=mobile] #objectiveHeadline{font-size:clamp(14px,3.8vw,18px);margin:2px 0}
+html[data-layout=mobile] #objectiveHint{font-size:11px;line-height:1.2}
+html[data-layout=mobile] #objectiveResult{font-size:11px;line-height:1.15;margin:3px 0 0}
+html[data-layout=mobile] #objectiveResult:empty{display:none}
+html[data-layout=mobile] #objectiveHUD #questAction{font-size:14px;min-height:44px;margin-top:3px;padding:3px 8px}
+html[data-layout=mobile] #mapWrap{grid-column:1;grid-row:2;order:0;min-height:0;overflow:hidden;background:#26302e}
+html[data-layout=mobile] #viewport{width:100%;height:100%;overflow:hidden;touch-action:none}
+html[data-layout=mobile] #map{position:absolute;max-width:none;max-height:none;margin:0;border:0;border-radius:0;object-fit:fill;transform-origin:0 0}
+html[data-layout=mobile] #edgeMarker:not([hidden]){display:block;position:absolute;z-index:1;pointer-events:none;background:#ffda62;color:#382b14;border:2px solid #674f13;border-radius:5px;font-size:12px;font-weight:800;padding:3px 6px;white-space:nowrap;transform:translate(-50%,-50%)}
+html[data-layout=mobile] #itemTray{grid-column:1;grid-row:3;order:0;margin:0;padding:3px 5px;border-radius:0;border-width:1px 0 0;min-width:0}
+html[data-layout=mobile] #heldLabel{font-size:11px;margin:0;line-height:1.2}
+html[data-layout=mobile] #handBar{gap:4px}
+html[data-layout=mobile] #inventory{padding:2px;gap:3px}
+html[data-layout=mobile] #inventory .itemSlot{min-height:44px;display:grid;grid-template-columns:25px minmax(0,1fr);padding:3px;gap:2px 4px}
+html[data-layout=mobile] #inventory .itemSlot .itemName{font-size:11px}
+html[data-layout=mobile] #inventory .itemSlot .condition{grid-column:1/-1;margin:0;font-size:10px}
+html[data-layout=mobile] #inventory .meter{height:4px}
+html[data-layout=mobile] #stock{display:none;position:absolute;z-index:5;bottom:calc(var(--dock-height,100px) + 4px);left:5px;right:5px;max-height:55%;overflow:auto;overscroll-behavior:contain;background:#343a39;color:#fff8e7;border:1px solid #c3ad75;border-radius:7px;padding:8px;box-shadow:0 3px 14px #0007}
+html[data-layout=mobile][data-inspect=open] #stock:not(:empty){display:block}
+html[data-layout=mobile] #jobBoard{position:absolute;z-index:6;left:5px;right:5px;top:5px;max-height:75%;overflow:auto;border:2px solid #b9aa82;box-shadow:0 3px 14px #0006;margin:0}
+html[data-layout=mobile] #jobBoard:not([open]){display:none}
+html[data-layout=mobile] #jobList{max-height: min(45dvh,360px)}
+html[data-layout=mobile] #gameMenu{display:none;position:absolute;z-index:7;inset:5px;background:#f7f0df;overflow:auto;padding:10px;max-height:none;border:2px solid #b9aa82;border-radius:8px}
+html[data-layout=mobile][data-menu=open] #gameMenu{display:block}
+html[data-layout=mobile] #gameMenu #crewPanel{display:block;margin:0 0 8px!important}
+html[data-layout=mobile] #gameMenu #profileinfo{display:block}
+html[data-layout=mobile] #gameMenu .panel{margin-bottom:8px}
+html[data-layout=mobile] #crewPanel{display:none}
+@media(orientation:landscape) and (max-height:600px){html[data-layout=mobile] #objectiveHUD{padding:3px 7px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px}html[data-layout=mobile] .objectiveTop{grid-column:1/-1}html[data-layout=mobile] #objectiveHeadline{grid-column:1}html[data-layout=mobile] #objectiveHint{grid-column:1}html[data-layout=mobile] #objectiveHUD #questAction{grid-column:2;grid-row:2/4;margin:0}html[data-layout=mobile] #objectiveResult{grid-column:1/-1}html[data-layout=mobile] #itemTray{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2fr);gap:4px;align-items:center}html[data-layout=mobile] #handBar{flex-wrap:wrap}html[data-layout=mobile] #inventory{min-width:0}}
+
+/* v0.0.18: a normal-flow canvas with a full-map fit; no camera positioning dependency. */
+:root{--red:#DA291C;--red-dark:#A91E16;--yellow:#FFC72C;--cream:#FFF4D6;--ink:#342B25;--kitchen:#C9CED1}
+body{background:var(--cream);color:var(--ink)}
+header{background:var(--red);border-color:var(--yellow);color:white}header small,header a{color:#fff0b0}
+.panel,.stat{background:#fffaf0;border-color:#e4bc6b}
+#objectiveHUD{background:#fff4d6;border-color:var(--yellow)}#objectiveHUD #questAction{background:var(--yellow);border-color:#b67b00;color:#392a12}
+#jobBoard{background:#fff8e4;border-color:#f0bd43}.jobRow{background:#fff5d6;border-left-color:var(--yellow)}.jobRow[aria-pressed=true]{background:#ffe17b;border-color:#c88905}
+#jobSummary[data-urgency=urgent],#jobSummary[data-urgency=late],#objectiveDeadline[data-urgency=urgent],#objectiveDeadline[data-urgency=late]{color:#b51d18}
+#itemTray{background:#a91e16;border-color:#ffc72c;color:#fff8dc}#heldLabel b{color:#ffde64}.itemSlot{background:#fff4d6;border-color:#d5ac60}.itemSlot.active{background:#ffc72c;border-color:#fff8c4}
+html[data-layout=desktop] #desktopVerbs,html[data-layout=desktop] #mapWrap{background:#a91e16}
+html[data-layout=desktop] #desktopVerbs button{background:#ffc72c;border-color:#ae7304}
+html[data-layout=mobile],html[data-layout=mobile] body{background:#fff4d6}
+html[data-layout=mobile] #mobileBar{background:var(--red);padding:2px 5px}
+html[data-layout=mobile] #mobileBar button,html[data-layout=mobile] #handBar button{background:var(--yellow);border-color:#b76e09;color:#392a12}
+html[data-layout=mobile] #mobileStats{color:#fff8dc}
+html[data-layout=mobile] .layout{display:flex!important;flex-direction:column;flex:1;min-height:0;position:relative;overflow:hidden}
+html[data-layout=mobile] .layout>div:first-child{display:flex!important;flex-direction:column;flex:1;min-height:0;width:100%;padding:0;gap:0;position:relative}
+html[data-layout=mobile] #objectiveHUD{order:0;flex:0 0 auto;min-height:0}
+html[data-layout=mobile] #mapWrap{order:1;flex:1 1 0%;min-height:0;min-width:0;display:flex!important;position:relative;overflow:hidden;background:#f2dfac}
+html[data-layout=mobile] #viewport{display:flex!important;flex:1 1 0%;width:100%;height:auto;min-height:0;min-width:0;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#f2dfac}
+html[data-layout=mobile] #map{display:block!important;position:static!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0;min-height:0;object-fit:contain!important;aspect-ratio:auto;margin:0!important;transform:none!important;border:0!important;opacity:1!important;visibility:visible!important;background:#f2dfac}
+html[data-layout=mobile] #itemTray{order:2;flex:0 0 auto;min-height:0}
+html[data-layout=mobile] #stock{background:#a91e16;border-color:#ffc72c}
+html[data-layout=mobile] #gameMenu{background:#fff4d6;border-color:#ffc72c}
+html[data-layout=mobile] #jobBoard{order:0}
+@media(orientation:landscape) and (max-height:600px){html[data-layout=mobile] #objectiveHUD{padding:3px 6px}html[data-layout=mobile] #objectiveResult{max-height:26px;overflow:auto}html[data-layout=mobile] #itemTray{padding:2px 5px}html[data-layout=mobile] #inventory .itemSlot{min-height:44px}}
+
+/* v0.0.18: mobile presentation uses a normal IMG, independent of canvas compositing or object-fit sizing. */
+#mapImage{display:none}
+html[data-layout=mobile] #viewport{min-height:100px;align-items:center;justify-content:center}
+html[data-layout=mobile] #map{display:none!important}
+html[data-layout=mobile] #mapImage{display:block;flex:none;max-width:100%;width:100%;height:auto;image-rendering:pixelated;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html[data-layout=mobile][data-map-fallback=canvas] #mapImage{display:none}
+html[data-layout=mobile][data-map-fallback=canvas] #map{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;aspect-ratio:576/384}
+html[data-layout=mobile] #mapWrap{min-height:100px}
+html[data-layout=mobile] #viewport{touch-action:none}
+
+/* Consistent meter grammar: remaining time/stock falls, dirt rises. */
+#deadlineTrack{height:9px;background:#d9c9a0;border-radius:4px;overflow:hidden;margin:3px 0;grid-column:1/-1}
+#deadlineTrack[hidden]{display:none!important}#deadlineFill{display:block;height:100%;background:#469b60;transition:width .2s linear}
+#deadlineTrack[data-urgency=soon] #deadlineFill{background:#e5a318}#deadlineTrack[data-urgency=urgent] #deadlineFill,#deadlineTrack[data-urgency=late] #deadlineFill{background:#DA291C}
+.jobTrack{grid-column:1/-1;width:100%;height:8px;background:#e4d8bb}.jobTrack i{transition:width .2s linear}.jobRow[data-urgency=soon] .jobTrack i{background:#e5a318}
+.condition .meter{height:9px;background:#d0c8b6;border:1px solid #b09d78}.condition[data-direction=up] .meter{background:#e4e9d9}.condition .meter i{transition:width .2s linear}
+html[data-layout=mobile] #inventory .meter{height:8px}html[data-layout=mobile] #jobList{max-height:min(60dvh,420px)}
+#mobileStats b{color:#ffc72c;font-size:15px}.satisfactionTrack{display:block;margin:2px auto;height:5px;max-width:180px;background:#fff4d670;border-radius:3px;overflow:hidden}.satisfactionTrack i{display:block;background:#6cdb81;height:100%}.stats{grid-template-columns:repeat(5,minmax(0,1fr))}#mapImage{image-rendering:auto}#jobList .jobMeta{font-size:12px}#mapLegend{font-size:12px}
+/* Original arcade-style meter artwork: stripes for time, ticks for quantities. */
+#deadlineTrack,.jobTrack{height:12px;border:2px solid #293b47;border-radius:3px;background:#34444d;box-shadow:0 1px 0 #adb7b9}
+#deadlineFill,.jobTrack i{background:repeating-linear-gradient(135deg,#ffffff30 0 3px,transparent 3px 7px),linear-gradient(#81e3ff,#1a9bd2)!important;box-shadow:inset 0 1px #d8f6ff}
+#deadlineTrack[data-urgency=soon] #deadlineFill,.jobRow[data-urgency=soon] .jobTrack i{background:repeating-linear-gradient(135deg,#ffffff30 0 3px,transparent 3px 7px),linear-gradient(#ffd467,#e88b22)!important}
+#deadlineTrack[data-urgency=urgent] #deadlineFill,.jobRow[data-urgency=urgent] .jobTrack i,#deadlineTrack[data-urgency=late] #deadlineFill,.jobRow[data-urgency=late] .jobTrack i{background:repeating-linear-gradient(135deg,#ffffff25 0 3px,transparent 3px 7px),linear-gradient(#fa8a76,#db3023)!important}
+.condition .meter,.satisfactionTrack{position:relative;height:12px;border:2px solid #283a40;background:#e9e6d9;border-radius:3px;box-shadow:0 1px 0 #ffffff60}
+.condition .meter:after,.satisfactionTrack:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to right,transparent 0 calc(12.5% - 1px),#293b47 calc(12.5% - 1px) 12.5%)}
+.condition .meter i,.satisfactionTrack i{border-radius:0;background-image:linear-gradient(#ffffff55,transparent 45%,#0002 85%);box-shadow:inset 0 1px #ffffff70}
+html[data-layout=mobile] #inventory .meter{height:11px}#inventory .itemSlot.active{border:3px solid #fff3a2;box-shadow:inset 0 0 0 2px #97600e}#inventory .itemSlot.active .itemName{font-weight:900}
+#mapImage{image-rendering:auto}
+
+/* v0.0.18 — one viewport-bound game shell for touch and keyboard. */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html[data-layout=mobile] main{height:100vh;height:100dvh;width:100%;max-width:none;padding:max(0px,env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#fff4d6}
+html[data-layout=mobile] #mobileBar{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:5px;min-width:0;padding:4px 7px;align-items:center;box-shadow:0 2px 0 #9a251a;z-index:10}
+#barBrand{font-weight:900;line-height:1.08;font-size:16px;white-space:nowrap;color:#fff4d6;display:none}
+#barBrand small{display:block;color:#ffe6a0;font:600 10px system-ui}
+#timers{display:flex;gap:7px;align-items:center;min-width:0}
+.timepiece{display:flex;align-items:center;gap:4px;min-width:0;color:#fff8dc;font-variant-numeric:tabular-nums}
+.timepiece svg{display:block;width:36px;height:47px;flex:none}
+.timepiece .timerText{display:flex;flex-direction:column;gap:1px;line-height:1.08}
+.timepiece .timerTitle{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.timepiece output{font:800 17px/1.1 ui-monospace,Consolas,monospace;white-space:nowrap;color:#fff}
+.timepiece[data-urgent=true] output{color:#ffe071;background:#871911;border-radius:4px}
+html[data-layout=mobile] #mobileStats{min-width:0;font-size:11px;line-height:1.2;text-align:center;white-space:normal}
+#mobileStats b{font-size:13px;display:inline-block;white-space:nowrap}
+#mobileStats .satisfactionTrack{height:8px;max-width:95px;margin:2px auto 0}
+#mobileStats .statusValues{display:block;white-space:nowrap;font-size:11px}
+html[data-layout=mobile] #mobileBar button{min-height:44px;min-width:44px;padding:3px 8px;font-size:12px;line-height:1.1;white-space:nowrap}
+html[data-layout=mobile] #mobileBar button#mobileJobs{white-space:normal;max-width:112px}
+html[data-layout=mobile] .layout{display:flex!important;min-height:0;flex:1;overflow:hidden}
+html[data-layout=mobile] .layout>div:first-child{display:grid!important;grid-template-areas:"objective" "map" "tray";grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px;flex:1;min-height:0;padding:4px;width:100%;overflow:hidden}
+html[data-layout=mobile] #objectiveHUD{grid-area:objective;display:flex;flex-direction:column;align-self:start;min-width:0;margin:0;border:1px solid #dea72e;border-radius:7px;padding:6px 8px;gap:2px;box-shadow:0 2px 0 #79520917}
+html[data-layout=mobile] .objectiveTop{font-size:10px;letter-spacing:.02em}
+html[data-layout=mobile] #objectiveHeadline{font-size:clamp(14px,2.2vh,21px);line-height:1.15;margin:2px 0;overflow-wrap:anywhere}
+html[data-layout=mobile] #objectiveHint{font-size:12px;line-height:1.2;margin:0}
+html[data-layout=mobile] #objectiveResult{font-size:11px;line-height:1.15;max-height:2.3em;overflow:auto;margin:0}
+html[data-layout=mobile] #deadlineTrack{height:9px;flex:none;margin:2px 0}
+html[data-layout=mobile] #objectiveHUD #questAction{font-size:14px;min-height:44px;padding:5px 8px;margin:2px 0 0;line-height:1.15}
+html[data-layout=mobile] #mapWrap{grid-area:map;display:flex!important;min-height:0;min-width:0;border:2px solid #a91e16;border-radius:7px;background:#263b3b;align-self:stretch;overflow:hidden}
+html[data-layout=mobile] #viewport{flex:1;width:100%;height:100%;min-height:0;min-width:0;background:#263b3b;overflow:hidden;position:relative;touch-action:none}
+html[data-layout=mobile] #mapImage{position:absolute;max-width:none;max-height:none;flex:none;display:block;object-fit:fill;image-rendering:auto}
+html[data-layout=mobile][data-map-fallback=canvas] #mapImage{display:none}
+html[data-layout=mobile][data-map-fallback=canvas] #map{display:block!important;position:absolute!important;width:var(--map-width)!important;height:var(--map-height)!important;left:var(--map-left)!important;top:var(--map-top)!important;max-width:none!important;max-height:none!important;aspect-ratio:3/2}
+#viewToggle{position:absolute;right:6px;bottom:6px;z-index:2;min-height:44px;min-width:44px;padding:4px 8px;background:#fff4d6ee;border:1px solid #b18837;border-radius:6px;font-size:12px;font-weight:800;box-shadow:0 2px 5px #0005}
+html[data-layout=mobile] #itemTray{grid-area:tray;display:flex;flex-direction:column;align-self:end;gap:3px;min-width:0;min-height:0;border:1px solid #ffc72c;border-radius:7px;padding:4px 6px;margin:0}
+html[data-layout=mobile] #handBar{display:flex;flex-wrap:nowrap;align-items:center;gap:4px}
+html[data-layout=mobile] #heldLabel{font-size:11px;line-height:1.15;margin:0;min-width:0;flex:1}
+html[data-layout=mobile] #handBar button{min-height:44px;padding:4px 7px;font-size:11px;white-space:nowrap}
+html[data-layout=mobile] #inventory{grid-template-columns:repeat(2,minmax(0,1fr));padding:1px;gap:4px;overflow:visible}
+html[data-layout=mobile] #inventory .itemSlot{min-height:44px;gap:2px 4px;padding:4px;grid-template-columns:25px minmax(0,1fr)}
+html[data-layout=mobile] #inventory .itemSlot .itemName{font-size:11px;line-height:1.15;overflow-wrap:normal;text-align:left}
+html[data-layout=mobile] #inventory .itemSlot .condition{font-size:10px;line-height:1.05}
+html[data-layout=mobile] #inventory .meter{height:8px}
+html[data-layout=mobile] #stock{position:absolute;z-index:8;left:5px;right:5px;bottom:calc(var(--dock-height,95px) + 8px);max-height:calc(100% - var(--dock-height,95px) - 12px);overflow:auto;overscroll-behavior:contain}
+html[data-layout=mobile] #jobBoard{position:absolute;z-index:8;left:5px;right:5px;top:5px;max-height:calc(100% - 10px);overflow:auto;margin:0;box-shadow:0 3px 14px #0007}
+html[data-layout=mobile] #jobList{max-height:none;overflow:visible}
+html[data-layout=mobile] #gameMenu{position:absolute;z-index:9;top:5px;left:5px;right:5px;bottom:5px;overflow:auto;overscroll-behavior:contain;padding:10px}
+html[data-layout=mobile] #gameMenu #desktopVerbs{display:flex}
+html[data-layout=mobile] #gameMenu #controlHint{display:block}html[data-layout=mobile] #gameMenu #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}html[data-layout=mobile] #gameMenu #stats .stat{padding:5px}html[data-layout=mobile] #gameMenu #stats .stat b{font-size:14px}html[data-layout=mobile] #gameMenu footer{display:block;font-size:11px}
+#menuHelp{font-size:12px;margin:4px 0 8px}
+@media(min-width:650px) and (min-aspect-ratio:5/4){
+ html[data-layout=mobile] #mobileBar{grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:14px;padding:4px 10px}
+ #barBrand{display:block}
+ #timers{gap:15px}
+ .timepiece svg{width:40px;height:49px}
+ .timepiece output{font-size:19px}
+ html[data-layout=mobile] #mobileStats{text-align:right;justify-self:end}
+ #mobileStats .satisfactionTrack{margin-right:0}
+ html[data-layout=mobile] .layout>div:first-child{grid-template-areas:"map objective" "map tray";grid-template-columns:minmax(0,1fr) clamp(235px,31vw,360px);grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:6px}
+ html[data-layout=mobile] #objectiveHUD{align-self:stretch;justify-content:flex-start;gap:3px;padding:8px}
+ html[data-layout=mobile] #objectiveHeadline{font-size:clamp(15px,2.5vh,24px)}
+ html[data-layout=mobile] #objectiveHint{font-size:clamp(11px,1.7vh,15px)}
+ html[data-layout=mobile] #itemTray{align-self:end}
+ html[data-layout=mobile] #stock,html[data-layout=mobile] #jobBoard,html[data-layout=mobile] #gameMenu{left:auto;right:6px;width:min(450px,45%);}
+ html[data-layout=mobile] #stock{bottom:calc(var(--dock-height,95px) + 10px)}
+}
+@media(min-width:650px) and (min-aspect-ratio:5/4) and (max-height:450px){
+ html[data-layout=mobile] #mobileBar{padding:2px 6px;gap:6px}
+ #barBrand{font-size:13px}
+ .timepiece svg{width:31px;height:43px}
+ .timepiece output{font-size:16px}
+ html[data-layout=mobile] .layout>div:first-child{padding:3px;gap:3px;grid-template-columns:minmax(0,1fr) clamp(230px,32vw,290px)}
+ html[data-layout=mobile] #objectiveHUD{padding:4px 6px;gap:1px}
+ html[data-layout=mobile] #objectiveHeadline{font-size:15px}
+ html[data-layout=mobile] #objectiveHint{font-size:11px}
+ html[data-layout=mobile] #objectiveResult{max-height:1.2em}
+ html[data-layout=mobile] #itemTray{padding:2px 4px;gap:1px}
+}
+@media(max-width:410px){
+ html[data-layout=mobile] #mobileBar{grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px;padding:2px 4px}
+ #barBrand{display:none}
+ #timers{gap:5px}
+ .timepiece svg{width:29px;height:42px}
+ .timepiece output{font-size:14px}
+ .timepiece .timerTitle{font-size:9px}
+ html[data-layout=mobile] #mobileBar button{padding:3px 6px;font-size:11px}
+ html[data-layout=mobile] #mobileStats{font-size:10px}
+ #mobileStats .statusValues{white-space:normal;font-size:10px}
+ #mobileStats b{font-size:11px}
+}
+@media(max-width:350px){
+ #timers{gap:3px}.timepiece{gap:2px}.timepiece svg{width:26px;height:39px}.timepiece output{font-size:13px}
+ html[data-layout=mobile] #mobileStats .satisfactionTrack{display:none}
+ html[data-layout=mobile] #mobileStats .statusValues{font-size:9px}
+ html[data-layout=mobile] #mobileBar button{padding:2px 5px}
+ html[data-layout=mobile] #objectiveHeadline{font-size:14px}
+ html[data-layout=mobile] #objectiveHint{font-size:11px}
+}
+@media(max-height:340px){
+ html[data-layout=mobile] #objectiveHint{display:none}
+ html[data-layout=mobile] #objectiveResult{display:none}
+}
+@media(min-width:411px) and (max-aspect-ratio:5/4){html[data-layout=mobile] #mobileBar{grid-template-columns:auto minmax(0,1fr) auto auto}}
+@media(min-width:411px) and (max-width:649px){html[data-layout=mobile] #mobileBar{grid-template-columns:auto minmax(0,1fr) auto auto}}
+@media(min-width:650px) and (min-aspect-ratio:5/4) and (max-height:450px){
+ html[data-layout=mobile] #objectiveHUD{min-height:0;overflow:hidden}
+ html[data-layout=mobile] #objectiveHint{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ html[data-layout=mobile] #objectiveHeadline{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media(max-height:340px){html[data-layout=mobile] #objectiveHint,html[data-layout=mobile] #objectiveResult{display:none}}
+
+#inlineQuest{display:none;border-top:1px solid #d7bb7c;margin-top:12px;padding-top:10px}
+#inlineQuest[hidden]{display:none!important}#inlineQuest h2{font-size:13px;color:#74541d;margin:0 0 8px}
+#inlineChecklist{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+#inlineChecklist li{display:flex;align-items:baseline;gap:8px;padding:6px 7px;border-radius:4px;color:#71654d;font-size:14px;background:#fffaf0}
+#inlineChecklist li[data-state=done]{color:#276739}#inlineChecklist li[data-state=current]{background:#ffe4a1;color:#342b25;font-weight:800;border-left:3px solid #c28b22}
+#inlineChecklist li span:first-child{font-weight:800;min-width:18px}
+@media(min-width:850px) and (min-aspect-ratio:5/4) and (min-height:560px){#inlineQuest:not([hidden]){display:block}}
+html[data-layout=mobile] #objectiveResult{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:none}
+html[data-layout=mobile] #objectiveResult:empty{display:none}
+@media(max-height:450px){html[data-layout=mobile] #objectiveResult{-webkit-line-clamp:1;max-height:none}}
+@media(max-height:340px){html[data-layout=mobile] #objectiveResult{display:none}}
+#lobby{padding:0;border:3px solid #352a22;border-radius:18px;max-width:min(390px,94vw);width:100%;max-height:94dvh;color:#302822;background:#fff9e9;box-shadow:0 6px 0 #352a22,0 20px 60px #10251e60}
+#lobby::backdrop{background:#14231fd9;backdrop-filter:blur(3px)}
+.awning{height:27px;background:repeating-linear-gradient(90deg,#d52e20 0 30px,#fff3cd 30px 60px);border-bottom:3px solid #352a22;box-shadow:0 5px 0 #e8dfc5}
+.ticket{padding:22px 25px 16px;text-align:center}
+.ticket h1{font:1000 34px/1.05 system-ui;letter-spacing:-1.7px;color:#bf261b;margin:9px 0 18px}
+.ticket h2{font-size:21px;line-height:1.2;margin:10px 0}
+.ticket p{font-size:16px;line-height:1.4;color:#574c41;margin:8px 0 16px}
+.ticket button,.ticket input{font:750 16px system-ui;border:2px solid #39291e;border-radius:8px;padding:10px;min-height:46px;min-width:0;width:100%;background:#ffefbe;color:#39291e}
+.ticket button{box-shadow:0 3px 0 #39291e;margin:0 0 8px}
+.ticket button.primary{background:#ffc72c}.ticket button:hover{background:#ffdb70}
+.ticket input{background:white;font-weight:500}
+.ticket label{display:block;text-align:left;font-weight:750;margin:12px 0 6px}
+.joinRow{display:flex;align-items:flex-start;gap:8px}.joinRow button{width:80px}
+#inviteField{font:13px ui-monospace,monospace;min-height:36px}
+#leave,.ticket a.solo{display:block;color:#ae2c21;text-decoration:underline;background:none;border:none;box-shadow:none;margin:6px 0 0;font-weight:700}
+.fine{font-size:13px;color:#685d4f;border-top:2px dashed #d9cdb2;padding-top:10px;margin-top:14px}
+#notice:not(:empty){font-size:14px;margin-top:10px;color:#932e20;font-weight:700}
+#roster{border-block:2px dashed #d7c49b;padding:10px 0;line-height:1.85;font-weight:700}
+.burger{width:62px;margin:auto;filter:drop-shadow(0 3px 0 #d6b377)}
+.burger>*{display:block;border:3px solid #3d2720;border-radius:6px}
+.burger i{background:radial-gradient(ellipse 2px 1px at 50% 26%,white 80%,transparent),radial-gradient(ellipse 2px 1px at 30% 55%,white 80%,transparent),radial-gradient(ellipse 2px 1px at 75% 56%,white 80%,transparent),#ffb43c;border-radius:30px 30px 3px 3px;height:21px}
+.burger b{height:18px;background:linear-gradient(#75b248 30%,#ffdc44 30% 50%,#813a2d 50%);margin:-3px -3px}
+.burger em{height:13px;background:#ffad3b;border-radius:3px 3px 12px 12px}
+#toast{position:fixed;max-width:88%;background:#233c39;color:#fff;border-radius:8px;padding:9px 15px;font-weight:700;left:50%;top:65px;transform:translateX(-50%);z-index:15;pointer-events:none}
+html[data-layout=mobile] #mobileBar{grid-template-columns:auto auto minmax(0,1fr) auto auto auto;gap:8px}
+html[data-layout=mobile] #team{background:#135c52;color:#fff;border-color:#153f3b}
+#teamMenu{width:100%;background:#ffc72c;margin-bottom:8px}
+#crewPanel,#desktopVerbs,#export,#restart,#gameMenu #desktopVerbs,#gameMenu #crewPanel{display:none!important}
+#jobBoard .jobRow:disabled{opacity:.7;background:#dceddf}
+#jobBoard .jobName{font-size:16px}
+html[data-layout=mobile] #objectiveResult{font-size:13px}
+html[data-layout=mobile] #inventory .itemSlot .itemName,html[data-layout=mobile] #heldLabel{font-size:12px}
+@media(max-width:649px),(max-aspect-ratio:5/4){
+html[data-layout=mobile] #mobileBar{grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:4px}
+#barBrand{display:none}
+}
+@media(max-width:520px){
+html[data-layout=mobile] #mobileBar{grid-template-columns:auto minmax(0,1fr) auto auto;gap:3px}
+html[data-layout=mobile] #mobileStats{display:none}
+html[data-layout=mobile] #mobileBar button#mobileJobs{justify-self:end;max-width:62px}
+html[data-layout=mobile] #mobileBar button#team{justify-self:end}
+.timepiece svg{width:26px;height:38px}
+.timepiece output{font-size:13px}
+#timers{gap:3px}
+}
+@media(max-height:520px) and (min-width:520px){
+#lobby{max-width:min(660px,96vw)}.ticket{padding:9px 18px;display:grid;grid-template-columns:36% 1fr;gap:3px 18px;align-items:center}
+.ticket h1{grid-area:2/1;font-size:24px;align-self:start}.burger{grid-area:1/1;align-self:end}
+#welcome,#roomView{grid-area:1/2/4/3}.fine{grid-area:3/1;margin:0;align-self:start}#notice{grid-column:1/-1}.ticket p{font-size:14px;margin:4px 0 9px}.awning{height:16px}.ticket h2{margin:6px 0}
+}
+#lobby [hidden]{display:none!important}#lobby #roster{font-size:16px}
+#team:focus-visible,#host:focus-visible{outline:3px solid #167694;outline-offset:3px}
+@media(max-width:350px){html[data-layout=mobile] #mobileBar button{min-width:40px;padding-inline:3px}html[data-layout=mobile] #mobileBar button#mobileJobs{max-width:49px}}
+@media(min-width:650px){#team::before{content:'Crew ';}}
+@media(max-width:520px){#mobileBar #team{font-size:12px}}
+
+/* The player and tool share one pointer. The restaurant's warm red anchors it. */
+#youTag{position:absolute;z-index:1;pointer-events:none;user-select:none;box-sizing:border-box;
+ display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 5px 4px;
+ background:#8b3026;color:#fff8e9;border:1.5px solid #fff4d7;border-radius:9px;
+ font:800 13px/1 Arial,sans-serif;letter-spacing:.02em;box-shadow:0 1px 4px #45201048}
+#youTag span{background:#fff4d7;color:#62301f;padding:3px 5px;font-size:.94em;
+ font-weight:700;letter-spacing:0;white-space:nowrap;border-radius:5px}
+#youTag span:empty{display:none}
+#youTag i{position:absolute;bottom:2px;left:7px;right:7px;height:2px;border-radius:3px;
+ background:linear-gradient(90deg,#ffd479 var(--energy),#581d18 var(--energy))}
+#youTag::after{content:'';position:absolute;width:9px;height:9px;box-sizing:border-box;
+ background:#8b3026;border:solid #fff4d7;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);
+ left:calc(var(--tip-x) - 4.5px);bottom:-6px}
+#youTag[data-side=below]::after{top:-6px;bottom:auto;transform:rotate(225deg)}
+#youTag[data-side=right]::after{left:-6px;bottom:auto;top:calc(var(--tip-y) - 4.5px);transform:rotate(135deg)}
+#youTag[data-side=left]::after{left:auto;right:-6px;bottom:auto;top:calc(var(--tip-y) - 4.5px);transform:rotate(-45deg)}
+#inventory .itemSlot.questTool:not(:disabled){outline:2px solid #ffe0a0;outline-offset:0;background:#fff0c6;border-color:#a55128}
+#inventory .itemSlot.active{background:#ffe2a0;color:#522819;border:2px solid #fff4d7;box-shadow:inset 0 0 0 1px #a85a2e}
+#viewToggle.away{left:6px;right:auto}
+</style></head><body><main><header><div><small>DEVELOPMENT BUILD / 0.0.20</small><h1>MockDonald's · First Shift</h1></div><span>Lobby crew · Singapore <span id="modeBadge">Controls</span></span></header><div class="panel" id="crewPanel" style="margin-top:12px"><label for="profile"><b>Choose your crew member</b></label> <select id="profile" style="font:inherit;padding:7px;border:1px solid #b6a991;border-radius:5px"></select><div class="caption" id="profileinfo"></div></div><div class="stats" id="stats"></div><nav id="mobileBar" aria-label="Game controls"><div id="barBrand">MockDonald's<small>CREW SHIFT · v0.0.20</small></div><div id="timers"><div class="timepiece" id="dayTimer"><svg viewBox="0 0 44 56" aria-hidden="true"><defs><clipPath id="glassTop"><path d="M9 8H35V14Q35 19 25 25L22 28L19 25Q9 19 9 14Z"/></clipPath><clipPath id="glassBottom"><path d="M22 28L25 31Q35 37 35 42V48H9V42Q9 37 19 31Z"/></clipPath><linearGradient id="glassMetal" x2="0" y2="1"><stop stop-color="#fff0ab"/><stop offset=".5" stop-color="#b17d36"/><stop offset="1" stop-color="#6f4828"/></linearGradient></defs><path d="M9 7H35V14Q35 19 25 25L22 28L25 31Q35 37 35 42V49H9V42Q9 37 19 31L22 28L19 25Q9 19 9 14Z" fill="#d5e3de" stroke="#27383a" stroke-width="2"/><rect id="sandTop" x="8" y="8" width="28" height="20" fill="#f8c64b" clip-path="url(#glassTop)"/><rect id="sandBottom" x="8" y="48" width="28" height="0" fill="#f8c64b" clip-path="url(#glassBottom)"/><path id="sandStream" d="M22 27V46" stroke="#d99525" stroke-width="1.8" stroke-dasharray="1.5 2"/><path d="M12 10V14Q12 18 17 21M12 46V42Q12 38 17 35" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="3" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/><rect x="5" y="47" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/></svg><div class="timerText"><span class="timerTitle">Day</span><output id="dayRemaining" aria-label="Day time remaining">24:00</output></div></div><div class="timepiece" id="shiftTimer"><svg viewBox="0 0 46 57" aria-hidden="true"><rect x="13" y="0" width="20" height="57" rx="4" fill="#232e33" stroke="#0d1a20"/><path d="M16 4H30M16 8H30M16 49H30M16 53H30" stroke="#69767a" stroke-width="2"/><path d="M12 9H34L41 16V41L34 48H12L5 41V16Z" fill="#48555a" stroke="#16252a" stroke-width="2"/><path d="M13 12H33L38 17V40L33 45H13L8 40V17Z" fill="#18292e" stroke="#74858a" stroke-width="1"/><circle cx="23" cy="28.5" r="13" fill="#e9e4ce"/><circle cx="23" cy="28.5" r="14.5" fill="none" stroke="#596c68" stroke-width="2.6"/><circle id="watchArc" cx="23" cy="28.5" r="14.5" pathLength="100" stroke="#93dfad" stroke-width="2.6" stroke-dasharray="100 100" transform="rotate(-90 23 28.5)" fill="none"/><g stroke="#566061" stroke-width="1.2"><path d="M23 17V19.5M23 37.5V40M11.5 28.5H14M32 28.5H34.5"/><path d="M17.3 18.6L18.5 20.6M28.7 18.6L27.5 20.6M17.3 38.4L18.5 36.4M28.7 38.4L27.5 36.4"/></g><path d="M23 28.5L27 24" stroke="#33454b" stroke-width="2.5" stroke-linecap="round"/><path id="watchHand" d="M23 29V19" stroke="#b83926" stroke-width="1.9" stroke-linecap="round"/><circle cx="23" cy="28.5" r="2" fill="#27383a"/><rect x="41" y="25" width="3" height="7" rx="1" fill="#b4c0be"/></svg><div class="timerText"><span class="timerTitle">Shift</span><output id="shiftRemaining" aria-label="Employee shift remaining">8:00</output></div></div></div><span id="mobileStats"></span><button id="team" aria-label="Crew and invite">Crew</button><button id="mobileJobs">Jobs</button><button id="mobileMenu" aria-expanded="false" aria-label="Game menu">☰</button></nav><div class="layout"><div><details id="jobBoard"><summary id="jobSummary">Job alerts</summary><div id="jobList" aria-label="Available jobs"></div><div class="caption" id="jobHelp">Choose a task first. Its route and next action will appear. All deadlines run once the shift starts.</div></details><section id="objectiveHUD" aria-label="Current objective"><div class="objectiveTop"><span id="objectiveTag">CURRENT OBJECTIVE</span><span id="objectiveProgress"></span><span id="objectiveDeadline"></span></div><div id="deadlineTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100" hidden><i id="deadlineFill"></i></div><div id="objectiveHeadline"></div><div id="objectiveHint"></div><button id="questAction"></button><div id="objectiveResult" aria-live="polite"></div><div id="inlineQuest" hidden><h2>Assignment steps</h2><ol id="inlineChecklist"></ol></div></section><div id="mapWrap"><div id="viewport"><canvas id="map" width="1152" height="768" aria-label="Top-down restaurant map"></canvas><img id="mapImage" width="576" height="384" alt="Interactive restaurant map" draggable="false"><div id="youTag" aria-hidden="true">YOU<span id="carriedItem"></span><i></i></div><div id="edgeMarker" hidden></div><button id="viewToggle" title="Toggle full map / player focus" aria-label="Zoom in on player" aria-pressed="false">＋</button></div><div id="mapLegend">Red tag: you · Gold: active objective · bars: time remaining · people: energy / guest satisfaction · dots: route</div></div><section id="itemTray" aria-label="Inventory"><div id="handBar"><div id="heldLabel"></div><button id="inspectToggle" aria-expanded="false">Nearby</button><button id="mobileRest">Rest</button></div><div id="inventory" class="itemGrid"></div><div id="stock"></div></section><div class="msg" id="msg" aria-live="polite"></div><div id="controlHint" class="caption"></div><div class="row" id="desktopVerbs"><button id="interact">Interact (E)</button><button id="trail">Walking trails: off</button><button id="rest">Rest</button></div><div id="nearActions" aria-label="Nearby actions"></div><div class="dpad" id="movementButtons"><span></span><button data-dir="0,-1">↑</button><span></span><button data-dir="-1,0">←</button><button data-dir="0,1">↓</button><button data-dir="1,0">→</button></div><div class="caption" id="desktopFootnote">Stand next to a station to work. Clock runs during play; actions add simulated time.</div></div><aside id="gameMenu"><button id="teamMenu">Crew and invite</button><p id="menuHelp">v0.0.20 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. The shared clock starts with the first job and keeps running while you use this menu.</p><section id="questPanel" class="panel" aria-label="Active quest"><div id="questCounter" class="caption"></div><h2 id="questTitle"></h2><ol id="questChecklist"></ol><div id="questLocation" class="caption"></div><div id="questHistory" class="caption"></div></section><details class="panel"><summary>Other jobs around the restaurant</summary><div id="tasks"></div></details><details class="panel"><summary>Time & motion</summary><div id="report"></div><div class="row" style="margin-top:10px"><button id="export">Export event log</button><button id="restart">Replay</button></div></details></aside></div><footer>Independent fictional restaurant simulation; not affiliated with McDonald's. Prototype timings and colour conventions are design assumptions, not official SOPs. Co-op game state is stored on the server. <a href="https://github.com/yitch/MockDonalds/blob/main/LICENSE">AGPL-3.0 licence</a>. <a href="/source">Co-op source</a></footer><dialog id="lobby" aria-labelledby="lobbyTitle">
+<div class="awning"></div>
+<div class="ticket">
+<div class="burger" aria-hidden="true"><i></i><b></b><em></em></div>
+<h1 id="lobbyTitle">MockDonald’s</h1>
+<div id="welcome">
+<h2>Work a shift together</h2>
+<p>Split the jobs, share supplies and keep your customers happy.</p>
+<button id="host" class="primary">Create a private room</button>
+<form id="joinForm">
+<label for="linkField">Have an invite?</label>
+<div class="joinRow"><input id="linkField" placeholder="Paste link or code" autocomplete="off" autocapitalize="none" maxlength="300" required><button id="joinBtn">Join</button></div>
+</form>
+<a class="solo" href="https://yitch.github.io/MockDonalds/" rel="noreferrer">Play solo</a>
+</div>
+<div id="roomView" hidden>
+<h2 id="roomTitle">Your crew</h2>
+<div id="roster"></div>
+<div id="inviteBlock"><p>Send this single-use link to one teammate. They can join from another device.</p>
+<button class="primary" id="copyInvite">Copy invite link</button>
+<input id="inviteField" readonly aria-label="Invite link"></div>
+<button id="reinvite" hidden>Create a new invite</button><p id="crewHint">The first job starts the clock.</p>
+<button id="goPlay">Choose a job</button>
+<button id="leave">Leave room</button>
+</div>
+<div id="notice" role="status"></div>
+<div class="fine">Two players · Rooms expire after one hour</div>
+</div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</main><script type="module" src="/play.js"></script></body></html>

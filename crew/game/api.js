@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import {create,join,tick,act,snapshot,release} from './room.js';
+const bytes=new TextEncoder();
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const random=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
+const digest=async value=>hex(await crypto.subtle.digest('SHA-256',bytes.encode(value)));
+const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin','Referrer-Policy':'no-referrer'}});
+const error=(status,message)=>reply({error:message},status);
+const denied=()=>error(403,'Room unavailable. Check your invite or start a new room.');
+const busy=()=>error(429,'Please slow down and try again shortly.');
+const exact=(o,...keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+const id=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
+const num=n=>Number.isSafeInteger(n)&&n>0&&n<1e7;
+const gear=['blue','green','red','mop','liner'];
+function valid(b){
+  if(exact(b,'op'))return b.op==='create';
+  if(exact(b,'op','invite'))return b.op==='join'&&id(b.invite);
+  if(!id(b?.room))return false;
+  if(b.op==='poll')return exact(b,'op','room');
+  if(!num(b.seq))return false;
+  const fields=(...keys)=>exact(b,'op','room','seq',...keys);
+  switch(b.op){
+    case 'step':return fields('x','y')&&Number.isInteger(b.x)&&Number.isInteger(b.y)&&Math.abs(b.x)+Math.abs(b.y)===1;
+    case 'claim':return fields('job')&&num(b.job);
+    case 'use':return fields('job','kind','station','item')&&num(b.job)&&[b.kind,b.station,b.item].every(v=>typeof v==='string'&&/^[a-zA-Z]{0,30}$/.test(v));
+    case 'equip':return fields('hand')&&(b.hand===0||b.hand===1);
+    case 'drop':return fields('rack','item')&&['stock','cart'].includes(b.rack)&&gear.includes(b.item);
+    case 'clean':return fields('item')&&gear.includes(b.item);
+    case 'refill':return fields('item')&&['sanitiser','floorSolution','soap','detergent','liner'].includes(b.item);
+    case 'invite':case 'next':case 'leave':case 'rest':return fields();
+    default:return false;
+  }
+}
+async function parse(request){
+  if(Number(request.headers.get('content-length'))>512||!request.body)return null;
+  const r=request.body.getReader(), data=new Uint8Array(512);let n=0;
+  try{while(true){const {done,value}=await r.read();if(done)break;if(n+value.length>512){await r.cancel();return null}data.set(value,n);n+=value.length}
+    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data.subarray(0,n)));
+  }catch{return null}
+}
+async function quota(db,slot,limit,now,span){
+  const until=(Math.floor(now/span)+1)*span;
+  const row=await db.prepare('INSERT INTO quotas(slot,count,until) VALUES(?,1,?) ON CONFLICT(slot) DO UPDATE SET count=CASE WHEN until<=? THEN 1 ELSE count+1 END, until=excluded.until WHERE count<? OR until<=? RETURNING count').bind(slot,until,now,limit,now).first();
+  return !!row;
+}
+const limits=new Map();
+function burst(key,now){
+  if(limits.size>=2048)limits.clear();
+  const a=limits.get(key);
+  if(!a||now-a.start>=5000){limits.set(key,{start:now,count:1});return true}
+  return ++a.count<=100;
+}
+export async function api(req,db,now=Date.now()){
+  if(req.method!=='POST')return error(405,'POST required.');
+  if(req.headers.get('origin')!==new URL(req.url).origin||!['same-origin',null].includes(req.headers.get('sec-fetch-site'))||req.headers.get('x-crew')!=='1')return denied();
+  if(req.headers.get('content-type')?.split(';')[0]!=='application/json'||req.headers.has('content-encoding'))return error(415,'JSON required.');
+  const ip=req.headers.get('cf-connecting-ip')||'shared';
+  if(!burst(ip,now))return busy();
+  const b=await parse(req);if(!valid(b))return error(400,'Invalid command.');
+  const query=(sql,...args)=>db.prepare(sql).bind(...args);
+  if(b.op==='create'||b.op==='join'){
+    const key=await digest(Math.floor(now/3600000)+'/'+ip);
+    if(!await quota(db,b.op+key,b.op==='create'?10:30,now,600000))return busy();
+    const token=random(32),hash=await digest(token);
+    if(b.op==='create'){
+      if(!await quota(db,'global-create',80,now,60000))return busy();
+      const room=random(16),invite=random(16),world=create(now);
+      const res=await db.batch([
+        query('DELETE FROM quotas WHERE until<=?',now),
+        query('DELETE FROM rooms WHERE expires<=?',now),
+        query('INSERT INTO rooms(id,invite,host,rev,expires,state) SELECT ?,?,?,0,?,? WHERE (SELECT count(*) FROM rooms)<300',room,await digest(invite),hash,now+3600000,JSON.stringify(world))
+      ]);
+      if(!res[2].meta.changes)return busy();
+      return reply({room,token,invite,...snapshot(world,0,now)});
+    }
+    const invite=await digest(b.invite);
+    for(let n=0;n<4;n++){
+      const row=await query('SELECT id,state,rev FROM rooms WHERE invite=? AND expires>? AND guest IS NULL',invite,now).first();
+      if(!row)return denied();
+      const room=JSON.parse(row.state);tick(room,now);join(room,now);
+      const res=await query('UPDATE rooms SET guest=?,invite=NULL,state=?,rev=rev+1 WHERE id=? AND rev=? AND invite=? AND guest IS NULL AND expires>?',hash,JSON.stringify(room),row.id,row.rev,invite,now).run();
+      if(res.meta.changes)return reply({room:row.id,token,...snapshot(room,1,now)});
+    }
+    return error(409,'Please try joining again.');
+  }
+  const auth=req.headers.get('x-crew-session');
+  if(!auth||!/^[0-9a-f]{64}$/.test(auth))return denied();
+  const hash=await digest(auth);
+  for(let n=0;n<5;n++){
+    const row=await query('SELECT rev,state,CASE WHEN host=? THEN 0 ELSE 1 END AS seat FROM rooms WHERE id=? AND expires>? AND (host=? OR guest=?)',hash,b.room,now,hash,hash).first();
+    if(!row)return denied();
+    const room=JSON.parse(row.state),i=row.seat,a=room.players[i];
+    const write=b.op!=='poll'||now-a.seen>6500;
+    if(b.op!=='poll'&&a.seq+1!==b.seq)return error(409,'Game updated. Reconnecting.');
+    if(b.op!=='poll'&&b.op!=='leave'&&now-a.last<(b.op==='step'?75:240))return busy();
+    tick(room,now);
+    a.seen=now;
+    let result={},sql='';
+    if(b.op==='invite'){
+      if(i!==0)return denied();if(room.players[1]?.seen)return error(409,'Your teammate is still connected.');
+      if(room.players[1])room.players.pop();
+      const fresh=random(16);a.seq=b.seq;a.last=now;
+      const changed=await query('UPDATE rooms SET invite=?,guest=NULL,state=?,rev=rev+1 WHERE id=? AND rev=? AND expires>?',await digest(fresh),JSON.stringify(room),b.room,row.rev,now).run();
+      if(!changed.meta.changes)continue;
+      return reply({...snapshot(room,i,now),ok:true,invite:fresh});
+    }
+    if(b.op==='leave'){
+      if(i===0){
+        const res=await query('DELETE FROM rooms WHERE id=? AND rev=? AND host=?',b.room,row.rev,hash).run();
+        if(!res.meta.changes)continue;
+        return reply({left:true});
+      }
+      release(room,i);room.players.pop();sql=',guest=NULL,invite=NULL';
+    }else if(b.op!=='poll'){
+      a.seq=b.seq;result=act(room,i,b,now);a.last=now;
+    }
+    if(write){
+      const res=await query('UPDATE rooms SET state=?,rev=rev+1'+sql+' WHERE id=? AND rev=? AND expires>?',JSON.stringify(room),b.room,row.rev,now).run();
+      if(!res.meta.changes)continue;
+    }
+    if(b.op==='leave')return reply({left:true});
+    return reply({...snapshot(room,i,now),...result});
+  }
+  return error(409,'Game updated. Reconnecting.');
+}

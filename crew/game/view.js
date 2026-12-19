@@ -1,0 +1,462 @@
+import {E,Q} from "./engine.js";
+const $=x=>document.getElementById(x),c=$("map").getContext("2d");let s=E.create(),trails=false;let quests=Q.newState(),feedback={kind:'info',text:'Welcome to your first shift.'};Q.sync(quests,s);const T=32;c.setTransform(2,0,0,2,0,0);const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};function ellipse(x,y,rx,ry,fill,stroke=null){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}}
+function line(x,y,x2,y2,color,width=1){c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();c.lineCap='butt';}
+function shape(points,color,outline='#302a26'){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();if(outline){c.strokeStyle=outline;c.lineWidth=1;c.stroke();}}
+function sprite(x,y,skin,shirt,hat,dir='down',height=26,style='tucked'){
+ const r=(a,b,w,h,k)=>rect(x+a,y+b,w,h,k),dy=height-26;
+ ellipse(x+16,y+29,12,3,'#3c2a2538');
+ r(7,21+dy,8,8,'#252a31');r(17,21+dy,8,8,'#252a31');r(8,25+dy,6,3,'#555d66');r(18,25+dy,6,3,'#555d66');
+ shape([[x+7,y+11],[x+25,y+11],[x+26,y+22+dy],[x+6,y+22+dy]],shirt);
+ r(8,13,3,8,'#ffffff26');r(23,12,2,9,'#0003');r(8,21+dy,16,2,'#302f30');
+ ellipse(x+5,y+17,3,6,skin,'#674b38');ellipse(x+27,y+17,3,6,skin,'#674b38');
+ ellipse(x+16,y+8,8,8,skin,'#634632');r(12,7,7,5,'#ffffff13');
+ if(dir==='up'){r(9,4,14,10,hat);r(10,14,12,2,'#302c29');}
+ else {const ex=dir==='left'?10:dir==='right'?20:12;r(ex,8,2,2,'#282625');if(dir==='down')r(19,8,2,2,'#282625');r(14,12,4,1,'#895b44');}
+ shape([[x+7,y+5],[x+9,y],[x+23,y],[x+25,y+5],[x+24,y+7],[x+8,y+7]],hat,'#262323');
+ r(10,1,12,2,'#ffffff25');if(dir!=='up'){r(9,5,15,3,'#25282a');r(14,3,4,2,'#ffc72c');r(19,14,4,3,'#fff0b5');r(14,13,1,7,'#0003');}
+}
+function equipmentArt(k,x,y,scale=1,selected=false,dirt=0){c.save();c.translate(x,y);c.scale(scale,scale);const r=rect;
+ if(selected){c.shadowColor='#fff2c6';c.shadowBlur=3;}
+ if(k==='mop'){
+  line(-12,12,16,-20,'#29251e',5);line(-12,12,16,-20,'#b58a51',3);line(-10,10,15,-20,'#e4c28b',1);
+  shape([[-20,10],[-9,7],[-3,17],[-20,20]],dirt>65?'#98836d':'#f1eee0');
+  for(let i=0;i<5;i++)line(-17+i*2,12,-19+i*3,18,'#8e8878',1);
+  r(-14,8,6,3,'#398fbb');
+ }else if(k==='bag'){shape([[-6,-9],[7,-9],[4,-4],[11,2],[12,10],[7,13],[-9,13],[-13,7],[-9,-1],[-4,-4]],'#363d40','#171c1d');line(-7,1,-9,8,'#737a78',2);line(-4,-7,5,-7,'#949b94',2);
+ }else if(k==='trayDirty'||k==='trayEmpty'){r(-17,-8,34,18,'#34271e');r(-15,-6,30,14,'#b38352');r(-13,-4,26,10,'#dfb987');if(k==='trayDirty'){r(-11,-3,11,8,'#fff3d3');r(-9,0,7,3,'#99542f');r(4,-4,7,10,'#d92e23');r(3,-5,9,2,'#fff');line(8,-5,10,-10,'#fff',1);}}
+ else if(k==='liner'){r(-7,-5,14,11,'#383c3e');r(-6,-4,12,9,'#a2aba9');ellipse(-5,0,3,5,'#e5e9e3','#4d5756');ellipse(-5,0,1.5,2.5,'#45504e');line(0,-3,5,-3,'#e5e9e3',1);}
+ else{const col={blue:'#318edf',red:'#e43a31',green:'#36a05a'}[k]||'#aeb0a4';shape([[-7,-7],[7,-6],[8,7],[-6,8]],col);line(-5,-3,5,-2,'#ffffff9a',2);line(-5,2,5,3,'#ffffff60',1);if(dirt>0)for(let i=0;i<Math.ceil(dirt/25);i++)ellipse(-4+i*3,1+(i%2)*4,1.5,1.2,'#72553c9c');}
+ c.restore();
+}
+function mapLabel(text,x,y,bg='#fff7dc',fg='#392b21',size=10){c.font='bold '+size+'px sans-serif';c.textAlign='center';const w=c.measureText(text).width+6,xx=Math.max(w/2+1,Math.min(E.WIDTH*T-w/2-1,x)),yy=Math.max(11,Math.min(E.HEIGHT*T-2,y));rect(xx-w/2,yy-10,w,13,bg);c.fillStyle=fg;c.fillText(text,xx,yy);}
+function drawFixture(f){
+ const x=f.x*T,y=f.y*T,w=(f.w||1)*T,r=(a,b,d,e,col)=>rect(x+a,y+b,d,e,col),outline='#44372d',steel='#adbec7',shine='#f3f8fa';
+ const box=(a,b,d,e,col)=>{r(a+1,b+2,d,e,'#44372d40');r(a,b,d,e,outline);r(a+1,b+1,d-2,e-2,col);r(a+2,b+2,d-4,2,'#ffffff55');};
+ const bottle=(a,b,col)=>{r(a,b+3,6,9,'#374348');r(a+1,b+4,4,7,col);r(a+2,b,2,4,'#eff6f7');r(a+1,b+6,4,2,'#fff');};
+ if(f.kind==='spill'){if(s.spill){ellipse(x+16,y+17,14,8,'#398ca8','#226a86');ellipse(x+12,y+14,8,4,'#7dd6eb');line(x+9,y+13,x+14,y+12,'#effcff',2);ellipse(x+28,y+9,2,2,'#49a6c0');}return;}
+ if(f.kind==='table'){box(2,5,w-4,24,'#a93426');box(4,3,w-8,22,'#f0bd54');r(7,5,w-14,2,'#fff0b1');r(8,26,7,3,'#655345');r(w-15,26,7,3,'#655345');if(s.tables[f.id]===2){equipmentArt('trayDirty',x+21,y+13,.72);r(44,8,7,9,'#fff4d9');r(45,9,5,4,'#cf4935');}else if(s.tables[f.id]===1){for(let i=0;i<6;i++)ellipse(x+11+(i*11)%43,y+9+(i*7)%12,2,1.5,'#a57b43');}return;}
+ if(f.id==='stock'){box(2,1,w-4,29,'#67777b');r(5,4,w-10,10,'#e6d3ae');r(5,17,w-10,10,'#e6d3ae');let at=7;for(const k of ['blue','green','red']){const count=(s.stock[k]||0)+(s.staged.stock[k]||0);if(count){for(let j=0;j<Math.min(2,count);j++)r(at,5+j*3,12,3,{blue:'#318edf',green:'#36a05a',red:'#e43a31'}[k]);}at+=17;}bottle(8,15,'#46a8bd');bottle(19,15,'#e9c64b');bottle(30,15,'#79b888');if(s.stock.liner+s.staged.stock.liner>0||s.stock.liner)equipmentArt('liner',x+48,y+21,.7);r(4,14,w-8,2,'#4b5353');r(4,28,w-8,2,'#4b5353');return;}
+ if(f.id==='cart'){box(3,5,w-6,23,'#3b4648');box(5,7,22,17,'#ffc72c');r(9,9,14,9,'#594d34');r(10,10,12,7,'#dfb348');box(32,7,25,18,'#d72e23');r(34,9,21,3,'#f5ca6e');bottle(35,11,'#69b5e5');bottle(45,11,'#82b86b');ellipse(x+12,y+28,4,3,'#242829');ellipse(x+51,y+28,4,3,'#242829');line(x+57,y+4,x+60,y+2,'#515b5b',3);if(s.staged.cart.mop)equipmentArt('mop',x+22,y+14,.75);return;}
+ if(f.kind==='sink'){box(2,3,28,26,steel);if(f.id==='wash'){ellipse(x+15,y+16,10,8,'#5c7682','#384e58');ellipse(x+15,y+16,7.5,5.5,'#c9e3e9');ellipse(x+15,y+18,1.5,1.5,'#546e78');line(x+15,y+5,x+15,y+11,shine,3);line(x+15,y+11,x+19,y+11,shine,3);bottle(23,1,'#3d99c5');}else{box(5,7,22,17,'#698897');r(8,10,16,11,'#b4d3db');r(9,19,14,2,'#4e6976');line(x+24,y+4,x+24,y+11,shine,3);line(x+24,y+11,x+20,y+11,shine,3);r(3,26,26,2,'#ffc72c');}return;}
+ if(f.kind==='bin'){box(2,2,28,29,f.id==='bin'?'#d32d23':'#526058');r(4,4,24,8,'#ffc72c');r(6,8,20,11,'#252729');r(7,9,18,2,'#818582');r(8,20,16,7,'#a9231c');if(f.id==='bin'&&!s.binLined)r(8,20,16,7,'#fff1a6');else{r(11,21,10,4,'#fff3cb');r(14,19,4,2,'#fff3cb');}return;}
+ if(f.kind==='trayrack'){box(2,3,w-4,28,'#9d7046');r(4,5,w-8,5,'#ffc72c');for(let i=0;i<3;i++){box(8,10+i*5,w-16,6,'#d7ac70');r(11,12+i*5,w-22,2,'#785238');}if(s.tray.parked)equipmentArt('trayDirty',x+18,y+9,.7);return;}
+ if(f.kind==='toilet'){box(3,2,26,29,'#99b7c6');box(7,4,18,8,'#fff');ellipse(x+16,y+19,9,10,'#fff','#6d8590');ellipse(x+16,y+18,5,6,'#8ab9ce','#6d8590');r(13,6,6,2,'#849ba4');return;}
+ box(2,3,w-4,27,steel);r(5,5,w-10,3,shine);
+ if(f.kind==='grill'){box(5,8,w-10,17,'#3e4547');for(let i=0;i<8;i++)r(7+i*6,10,3,13,'#9da5a6');for(let i=0;i<3;i++)ellipse(x+12+i*19,y+27,2,2,'#d22e23');}
+ else if(f.kind==='prep'){for(let i=0;i<4;i++){box(6+i*13,9,11,14,['#b37c48','#e3bd62','#44985b','#d74334'][i]);for(let j=0;j<3;j++)r(8+i*13,11+j*3,6,1,'#ffffff55');}}
+ else if(f.kind==='drink'){box(5,7,w-10,17,'#343b3d');for(let i=0;i<4;i++){r(8+i*12,9,9,6,['#d32e23','#eac657','#44985b','#4b91c3'][i]);r(11+i*12,15,3,4,'#a5b5b9');r(10+i*12,21,6,6,'#fff');}}
+ else if(f.kind==='shelf'){box(7,10,w-14,12,s.inside?'#a47245':'#f7f4dc');r(10,12,w-20,2,'#e8d7b5');}
+ else if(f.kind==='counter'){box(5,10,w-10,15,'#d22e23');r(9,12,16,10,'#f5c52e');r(11,14,12,2,'#fff7d6');}
+ else if(f.kind==='desk'){box(6,7,22,14,'#263132');r(9,9,16,9,'#93c0cf');r(12,22,10,3,'#4b5356');}
+}
+function draw(){for(let y=0;y<E.HEIGHT;y++)for(let x=0;x<E.WIDTH;x++){const f=E.fixtures.some(f=>E.distanceTo(f,x,y)===0);rect(x*T,y*T,T,T,(x+y)%2?(y>4?'#f5d89b':'#cbd5da'):(y>4?'#fff1d0':'#e9eff1'));if(!E.valid(s,x,y)&&!f){rect(x*T,y*T,T,T,'#c6291f');rect(x*T,y*T,T,5,'#ffc72c');rect(x*T,y*T+28,T,4,'#8f211b');}}
+lightFloor();
+const objective=Q.objective(quests,s);
+const target=objective?.station?E.fixtures.find(f=>f.id===objective.station):null;
+mapLabel('KITCHEN',E.WIDTH*T/2,12,'#33434c','#fff',12);mapLabel('DINING',E.WIDTH*T/2,4*T+21,'#a12319','#fff',12);
+for(const f of E.fixtures){drawFixture(f);const x=f.x*T+(f.w||1)*T/2,y=f.y*T;mapLabel(({stock:'Supplies',wash:'Handwash',trayReturn:'Trays',bin:'Bin',cart:'Cart'})[f.id]||f.label,x,y+T-1,'#fff8e5','#322a22',10);}
+for(const f of E.fixtures.filter(f=>E.adjacent(s,f.id))){if(f===target)continue;c.strokeStyle='#b9703288';c.lineWidth=1.5;c.strokeRect(f.x*T+1,f.y*T+1,(f.w||1)*T-2,T-2);}
+if(target){
+ c.save();
+ for(const [x,y] of Q.route(s,E,target.id)){
+  ellipse(x*T+16,y*T+16,3,3,'#a85824','#fff3d2');
+ }
+ // Open corners leave the station artwork, name and supply bar uncovered.
+ const left=target.x*T,top=target.y*T,right=left+(target.w||1)*T;
+ for(const [x,dx] of [[left,1],[right,-1]])for(const [y,dy] of [[top,1],[top+T,-1]]){
+  c.beginPath();c.moveTo(x+dx*8,y);c.lineTo(x,y);c.lineTo(x,y+dy*8);
+  c.lineCap=c.lineJoin='round';
+  c.strokeStyle='#8b4921';c.lineWidth=4;c.stroke();
+  c.strokeStyle='#ffda81';c.lineWidth=2.4;c.stroke();
+ }
+ c.restore();
+}
+if(trails&&s.trail.length>1){c.strokeStyle='#c44e3bb0';c.lineWidth=2;c.beginPath();s.trail.forEach(([x,y],i)=>i?c.lineTo(x*T+16,y*T+16):c.moveTo(x*T+16,y*T+16));c.stroke()}
+s.customers.forEach((n,i)=>{let f=E.fixtures.find(f=>f.id===n.table);sprite(f.x*T,(f.y-1)*T,['#bd865f','#865137','#d6aa82'][i%3],['#3583b5','#42985f','#ba6eb5'][i%3],'#493e37','down',24)});sprite(10*T,2*T,'#ba835f','#30383d','#24282e','down',28);drawPartner();
+drawNearbyMeters();drawJobAlerts(target);drawPeopleMeters();drawMapMarker(target,objective);
+playerRing();sprite(s.p.x*T,s.p.y*T,s.p.skin,s.p.shirt,s.p.hair,s.p.dir,Math.round(23+(s.p.height-150)/5),s.p.style);drawHeldItems();}
+function drawNearbyMeters(){const bars={bin:s.bin,stock:100*s.supplies.sanitiser.amount/s.supplies.sanitiser.capacity,cart:100*s.supplies.floorSolution.amount/s.supplies.floorSolution.capacity,wash:100*s.supplies.soap.amount/s.supplies.soap.capacity,utility:100*s.supplies.detergent.amount/s.supplies.detergent.capacity};for(const [id,value] of Object.entries(bars)){const f=E.fixtures.find(f=>f.id===id);if(E.distanceTo(f,s.p.x,s.p.y)>2)continue;const x=f.x*T+(f.w||1)*T/2,y=f.y*T+1;worldBar(x,y,value,id==='bin'?(value>=80?'#e13b31':'#efa941'):(value<20?'#e13b31':'#51c779'),Math.max(28,(f.w||1)*T-6));}}
+function drawHeldItems(){
+ const x=s.p.x*T,y=s.p.y*T,slots=s.p.hands,dir=s.p.dir;
+ if(slots[0]&&E.gripSize(slots[0])===2){const k=slots[0],g=s.gear.find(g=>g.id===s.p.gearHands[0]);const mop=k==='mop';
+  c.save();
+  if(mop){
+   const side=s.p.x===0?1:s.p.x===E.WIDTH-1?-1:dir==='left'?-1:1;
+   c.translate(x+16+side*12,y+17);c.scale(side,1);c.rotate(-.38);
+  }else c.translate(x+16,y+21);
+  equipmentArt(k,0,0,mop ? .84 : 1,s.p.equipped===k,g?.dirt||0);
+  c.restore();}
+ else slots.forEach((k,i)=>{if(!k)return;const left=dir==='up'?i===0:i===1,g=s.gear.find(g=>g.id===s.p.gearHands[i]);equipmentArt(k,x+(left?2:30),y+20,1.05,s.p.equipped===k&&(!g||s.p.selectedGear===g.id),g?.dirt||0);});
+}
+function worldBar(x,y,p,color,width=36,style='segments'){
+ x=Math.max(2,Math.min(E.WIDTH*T-width-2,x-width/2));y=Math.max(1,y);p=Math.max(0,Math.min(100,p));const fill=width*p/100;
+ rect(x-2,y-2,width+4,12,'#202a30');rect(x-1,y-1,width+2,10,'#9ba4a5');rect(x,y,width,8,'#303a40');rect(x,y,fill,8,color);rect(x,y,fill,2,'#ffffff65');
+ c.save();c.beginPath();c.rect(x,y,fill,8);c.clip();
+ if(style==='timer'){for(let i=-8;i<width;i+=5)line(x+i,y+8,x+i+7,y,'#ffffff28',1.8);}
+ c.restore();
+ if(style==='segments'){for(let i=1;i<8;i++)rect(x+width*i/8-.5,y,1,8,'#202a30');}
+}
+function drawJobAlerts(target){for(const j of Q.open(quests,s)){const f=E.fixtures.find(f=>f.id===j.target);if(!f||f.id===target?.id||j.type==='spill'&&!s.spill)continue;const x=f.x*T+(f.w||1)*T/2,y=f.y*T-9,u=urgency(j),p=remainingPercent(j,s.t),width=Math.max(32,(f.w||1)*T-6);worldBar(x,y,p,u==='late'||u==='urgent'?'#e13b31':u==='soon'?'#f5a52d':'#43bfeb',width,'timer');if(j.id===quests.active?.jobId||u==='late')mapLabel(u==='late'?'LATE':timeLabel(j),x,y-3,'#27333a','#fff',9);}}
+function drawPeopleMeters(){
+worldBar(10*T+16,2*T-5,s.satisfaction,'#51c779',29);for(const guest of s.customers){const f=E.fixtures.find(f=>f.id===guest.table);worldBar(f.x*T+16,(f.y-1)*T-5,guest.satisfaction,guest.satisfaction<45?'#e13b31':'#51c779',29);}}
+
+// Draw under the local player only. No tint over the other people or the HUD.
+function lightFloor(){
+ const x=s.p.x*T+16,y=s.p.y*T+21;
+ const warm=c.createRadialGradient(x,y,5,x,y,38);
+ warm.addColorStop(0,'#fff9daaa');
+ warm.addColorStop(.55,'#ffdd8655');
+ warm.addColorStop(1,'#ffdc8500');
+ rect(x-38,y-38,76,76,warm);
+}
+function playerRing(){
+ const x=s.p.x*T+16,y=Math.min(s.p.y*T+26,E.HEIGHT*T-9);
+ const radius=Math.min(17,x-2,E.WIDTH*T-x-2);
+ c.save();
+ ellipse(x,y+1,radius+1,7,'#68351e33');
+ ellipse(x,y,radius,6,'#72392047');
+ c.strokeStyle='#933f29';c.lineWidth=3.2;c.stroke();
+ c.strokeStyle='#ffe7a5';c.lineWidth=1.7;c.stroke();
+ c.restore();
+}
+function carriedItem(p){
+ const held=[...new Set(p.hands.filter(Boolean))];
+ const equipped=held.includes(p.equipped);
+ const names={blue:'Blue cloth',red:'Red cloth',green:'Green cloth',liner:'Liner',mop:'Mop',bag:'Bag',trayEmpty:'Tray',trayDirty:'Dirty tray'};
+ if(equipped)return '✓ '+names[p.equipped];
+ return held.length>1?'2 items':names[held[0]]||'';
+}
+let goalBox=null;
+function placePlayerTag(x,y,scale,w,h){
+ const tag=$('youTag'),size=Math.max(12,Math.min(16,Math.round(10*scale)));
+ const item=carriedItem(s.p),caption=$('carriedItem');
+ if(caption.textContent!==item)caption.textContent=item;
+ const tw=Math.ceil(2.4*size+13+(item?item.length*size*.53+19:0)),th=size+14;
+ const offset=(s.p.hands.some(Boolean)?25:18)*scale+8;
+ const above=[Math.max(3,Math.min(w-tw-3,x-tw/2)),y-17*scale-th-8,'above'];
+ const top=Math.max(3,Math.min(h-th-4,y-th/2));
+ const left=[x-offset-tw,top,'left'],right=[x+offset,top,'right'];
+ const below=[above[0],y+23*scale+8,'below'];
+ const options=[above,...(x<w/2?[right,left]:[left,right]),below];
+ const fits=([a,b])=>a>=3&&b>=3&&a+tw<=w-3&&b+th<=h-4;
+ const clear=([a,b])=>!goalBox||a+tw<x+goalBox.l*scale||a>x+goalBox.r*scale||
+     b+th<y+goalBox.t*scale||b>y+goalBox.b*scale;
+ const [a,b,side]=options.find(o=>fits(o)&&clear(o))||options.find(fits)||above;
+ tag.dataset.side=side;
+ tag.style.setProperty('--tip-x',Math.max(7,Math.min(tw-11,x-a-2))+'px');
+ tag.style.setProperty('--tip-y',Math.max(7,Math.min(th-11,y-b-2))+'px');
+ Object.assign(tag.style,{left:Math.round(Math.max(2,Math.min(w-tw-2,a)))+'px',
+   top:Math.round(Math.max(2,Math.min(h-th-4,b)))+'px',width:tw+'px',height:th+'px',fontSize:size+'px'});
+ tag.style.setProperty('--energy',Math.max(0,Math.min(100,s.p.energy))+'%');
+ $('viewToggle').classList.toggle('away',x>w-60-24*scale&&y>h-60-35*scale);
+}
+function drawMapMarker(f,o){
+ goalBox=null;
+ if(!f)return;
+ const x=f.x*T+(f.w||1)*T/2,y=f.y*T+16,ready=E.adjacent(s,f.id);
+ const task=o.kind==='wait'?'Wait':o.kind==='collect'?'Pick up '+E.itemNames[o.item].toLowerCase():
+   f.id==='bin'&&s.p.inv.trayDirty?'Empty tray':f.id==='spill'?'Mop spill':ready?'Tap here':f.label;
+ const job=Q.open(quests,s).find(j=>j.target===f.id&&j.id===quests.active?.jobId);
+ const action=job?task+'  ·  '+(job.due<=s.t?'Late':timeLabel(job)):task;
+ c.save();
+ c.font='bold 10px sans-serif';c.textAlign='center';
+ const w=Math.ceil(c.measureText(action).width)+14,cx=Math.max(w/2+2,Math.min(E.WIDTH*T-w/2-2,x));
+ const px=s.p.x*T+16,py=s.p.y*T+16;
+ const below=y<40||(y-py===T&&Math.abs(x-px)<=w/2+18&&y+40<E.HEIGHT*T);
+ const height=job?19:15,by=below?y+21:y-22-height;
+ goalBox={l:cx-w/2-px-3,r:cx+w/2-px+3,t:by-py-3,b:by-py+height+4};
+ c.fillStyle='#ffda81';c.strokeStyle='#915126';c.lineWidth=1;
+ c.beginPath();
+ if(c.roundRect)c.roundRect(cx-w/2,by,w,height,5);else c.rect(cx-w/2,by,w,height);
+ c.fill();c.stroke();
+ const tip=below?by:by+height;
+ c.beginPath();c.moveTo(x-4,tip);c.lineTo(x,tip+(below?-4:4));c.lineTo(x+4,tip);
+ c.stroke();c.fill();
+ c.fillStyle='#522819';c.fillText(action,cx,by+11);
+ if(job){
+  const bar=w-12;
+  rect(cx-bar/2,by+14,bar,2,'#fff2cf');
+  rect(cx-bar/2,by+14,bar*remainingPercent(job,s.t)/100,2,'#993f24');
+ }
+ c.restore();
+}
+function near(){return E.fixtures.find(f=>E.adjacent(s,f.id));}
+function interact(id){if(!quests.active||quests.active.done){showJobs();return;}let f=typeof id==='string'?E.fixtures.find(f=>f.id===id):near();if(f&&!E.adjacent(s,f.id)){feedback={kind:'blocked',text:'Walk next to '+f.label+' first.'};render();}else if(f){const o=Q.objective(quests,s);if(o?.station===f.id){activateObjective();return;}const job=Q.open(quests,s).find(j=>j.target===f.id);if(job&&job.id!==quests.active.jobId){feedback={kind:'info',text:'Choose this task from the job list before working on it.'};showJobs();return;}if(f.id==='stock'||f.id==='cart'){document.documentElement.dataset.inspect='open';$('inspectToggle').setAttribute('aria-expanded','true');feedback={kind:'info',text:'Select an item to pick up or put down.'};render();}else{feedback={kind:'blocked',text:'Follow the active quest, or select a different task from Jobs.'};render();}}else{feedback={kind:'blocked',text:'Move next to equipment or a table.'};render();}}
+function move(dx,dy){if(!quests.started){showJobs();return false} enqueue({op:"step",x:dx,y:dy});return true}
+function actionLabel(f){if(f.id==='stock'||f.id==='cart')return f.label;if(f.kind==='table')return s.tables[f.id]===2?'Pick up tray · '+f.label:s.tables[f.id]===1?'Wipe '+f.label:f.label+' (clean)';return {wash:'Wash hands',toilet:'Clean toilet',spill:'Mop spill',bin:s.p.inv.trayDirty?'Empty dirty tray':s.binLined?'Remove rubbish':'Fit liner',trayReturn:s.p.inv.trayEmpty?'Return empty tray':s.p.inv.trayDirty?'Park dirty tray':s.tray.parked?'Retrieve dirty tray':'Tray return',waste:'Dispose bag',inside:'Wipe shelf'}[f.id]||f.label;}
+let layoutMode=null;const crewAnchor=document.createComment('crew panel');$('crewPanel').before(crewAnchor);
+function applyLayout(){if(layoutMode)return;layoutMode='mobile';document.documentElement.dataset.layout='mobile';$('gameMenu').prepend($('crewPanel'));$('gameMenu').append($('controlHint'),$('desktopVerbs'),$('stats'),document.querySelector('footer'));$('jobBoard').open=false;document.documentElement.dataset.menu='closed';document.documentElement.dataset.inspect='closed';}
+applyLayout();
+function controlMode(touch){document.documentElement.dataset.input=touch?'touch':'desktop';$('modeBadge').textContent=touch?'Touch':'Keyboard / mouse';$('controlHint').textContent=touch?'Swipe the map to walk · Tap a nearby station to work.':'Click to walk · click a nearby station to work · WASD / arrows / E.';}
+const coarse=matchMedia('(any-pointer: coarse)');controlMode(coarse.matches||navigator.maxTouchPoints>0);coarse.addEventListener?.('change',e=>controlMode(e.matches));
+const map=$('map'),inputSurface=$('viewport');let gesture=null,walkToken=0,skipMapClick=false;$('mapImage').addEventListener('error',()=>{document.documentElement.dataset.mapFallback='canvas';});$('mapImage').addEventListener('load',()=>{document.documentElement.dataset.mapFallback='image';});
+function fittedMapRect(width,height,left=0,top=0){const scale=Math.min(width/(E.WIDTH*32),height/(E.HEIGHT*32)),w=E.WIDTH*32*scale,h=E.HEIGHT*32*scale;return {width:w,height:h,left:left+(width-w)/2,top:top+(height-h)/2,scale};}
+let mapFocus=false;
+function updateCamera(){const img=$('mapImage'),vp=$('viewport');$('edgeMarker').hidden=true;const w=vp.clientWidth,h=vp.clientHeight;if(w>0&&h>0){const r=fittedMapRect(w,h),scale=r.scale*(mapFocus?1.75:1),mw=E.WIDTH*32*scale,mh=E.HEIGHT*32*scale,px=(s.p.x+.5)*32*scale,py=(s.p.y+.5)*32*scale;const left=mw<=w?(w-mw)/2:Math.max(w-mw,Math.min(0,w/2-px)),top=mh<=h?(h-mh)/2:Math.max(h-mh,Math.min(0,h/2-py));placePlayerTag(left+px,top+py,scale,w,h);Object.assign(img.style,{width:mw+'px',height:mh+'px',left:left+'px',top:top+'px'});for(const [k,v] of Object.entries({width:mw,height:mh,left,top}))vp.style.setProperty('--map-'+k,v+'px');}try{const frame=map.toDataURL('image/png');if(frame.length<100)throw Error('Empty frame');if(img.getAttribute('src')!==frame)img.src=frame;}catch(e){document.documentElement.dataset.mapFallback='canvas';}}
+// A canvas fitted with object-fit:contain has letterboxed margins. Convert touches using the actual drawing, not the outer element.
+function mapContentRect(){const surface=layoutMode==='mobile'&&document.documentElement.dataset.mapFallback!=='canvas'?$('mapImage'):map,b=surface.getBoundingClientRect();return {width:b.width,height:b.height,left:b.left,top:b.top};}
+function desktopRoute(x,y,station){const queue=[[s.p.x,s.p.y,[]]],seen=new Set([s.p.x+','+s.p.y]);for(let i=0;i<queue.length;i++){const [a,b,path]=queue[i];if(station?E.distanceTo(station,a,b)<=1:a===x&&b===y)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,k=nx+','+ny;if(!seen.has(k)&&E.valid(s,nx,ny)){seen.add(k);queue.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
+function clickWalk(x,y,station=false){
+ const path=desktopRoute(x,y,station),token=++walkToken;
+ async function walk(){for(const [nx,ny] of path){
+  if(token!==walkToken||!session||s.done)break;
+  const dx=nx-s.p.x,dy=ny-s.p.y;if(Math.abs(dx)+Math.abs(dy)!==1)break;
+  if(!await enqueue({op:'step',x:dx,y:dy}))break;
+ }}walk()
+}
+window.addEventListener('resize',()=>{applyLayout();updateCamera();});if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');updateCamera();});ro.observe(inputSurface);ro.observe($('itemTray'));}
+function tileStep(dx,dy,threshold){if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return null;return Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];}
+function mapTile(px,py){const b=mapContentRect();if(!b.width||!b.height)return [-1,-1];const x=(px-b.left)/b.width,y=(py-b.top)/b.height;return [Math.floor(x*E.WIDTH),Math.floor(y*E.HEIGHT)];}
+inputSurface.addEventListener('pointerdown',ev=>{if(!session||ev.target.closest('button')||!ev.isPrimary||ev.button!==0)return;walkToken++;controlMode(ev.pointerType==='touch'||ev.pointerType==='pen');gesture={id:ev.pointerId,x:ev.clientX,y:ev.clientY,startX:ev.clientX,startY:ev.clientY,moved:false};inputSurface.setPointerCapture(ev.pointerId);});
+function applySwipe(ev){if(!gesture||gesture.id!==ev.pointerId||ev.pointerType==='mouse')return;const g=gesture,threshold=Math.max(15,Math.min(32,mapContentRect().width/E.WIDTH*.8));let step;let limit=0;
+while((step=tileStep(ev.clientX-g.x,ev.clientY-g.y,threshold))&&limit++<20){g.moved=true;g.x+=step[0]*threshold;g.y+=step[1]*threshold;if(!move(...step)){g.x=ev.clientX;g.y=ev.clientY;break;}}}
+inputSurface.addEventListener('pointermove',applySwipe);
+inputSurface.addEventListener('pointerup',ev=>{if(!gesture||gesture.id!==ev.pointerId)return;skipMapClick=true;applySwipe(ev);const g=gesture;gesture=null;if(g.moved||Math.hypot(ev.clientX-g.startX,ev.clientY-g.startY)>12)return;const [x,y]=mapTile(ev.clientX,ev.clientY);const f=E.fixtures.find(f=>E.distanceTo(f,x,y)===0);if(f){const j=Q.open(quests,s).find(j=>j.target===f.id),o=Q.objective(quests,s);if(!quests.active||quests.active.done){showJobs();return;}if(j&&j.id!==quests.active?.jobId&&o?.station!==f.id){showJobs();return;}if(!E.adjacent(s,f.id)){clickWalk(x,y,f);return;}interact(f.id);return;}if(Math.abs(x-s.p.x)+Math.abs(y-s.p.y)===1)move(x-s.p.x,y-s.p.y);else if(E.valid(s,x,y))clickWalk(x,y);});
+inputSurface.addEventListener('pointercancel',()=>{gesture=null});inputSurface.addEventListener('lostpointercapture',()=>{gesture=null});
+
+function describeObjective(o,f,route,nearby,touch){
+ if(o.kind==="wait")return {headline:o.label,hint:"The station will update automatically. You can check on your teammate.",button:null,ready:false};
+ if(!nearby){
+  const delta=route.length?route[0]:null;
+  return {headline:o.label+' · '+f.label,hint:route.length?"Go to "+f.label+" ("+route.length+" tiles) · Follow the dots. "+(touch?"Swipe or tap destination.":"Use WASD or arrow keys."):"Find a clear path to the gold marker.",button:null,ready:false,next:delta};
+ }
+ const name=o.label;
+ return {headline:name+(f&&o.kind==="act"&&!name.toLowerCase().includes(f.label.toLowerCase())?" · "+f.label:""),hint:o.kind==="collect"?"Pick it up, then tap its hand slot to select it.":o.kind==="equip"?"Tap the highlighted hand slot, then tap the station to use it.":o.kind==="resolve"?"Tap to confirm this step is already done.":o.kind==="rest"?"Tap to recover energy.":"Tap the button below or the highlighted station to act.",button:o.kind==='equip'?null:name,ready:o.kind!=='equip'};
+}
+function questChecklist(a,o){
+ if(!a)return [];
+ const f=E.fixtures.find(f=>f.id===a.target),target=f?.label||a.target;
+ if(a.type==="table"){
+  const clean=a.done||s.tables[a.target]===0,cleared=clean||s.tables[a.target]===1,got=clean||s.p.inv.blue>0;
+  const pending=s.tray.source===a.target,emptied=cleared&&(!pending||!!s.p.inv.trayEmpty),returned=cleared&&!pending;
+  return [{text:"Pick up dirty tray at "+target,done:cleared},{text:"Empty tray into lobby bin",done:emptied},{text:"Return empty tray to tray rack",done:returned},{text:"Wash hands",done:returned&&!s.p.dirty},{text:"Get a blue lobby cloth",done:got},{text:"Wipe "+target,done:clean}];
+ }
+ if(a.type==='spill'){const mopped=a.done||a.step>0;return [{text:'Pick up mop from cleaning cart',done:mopped||!!s.p.inv.mop},{text:'Mop the spill',done:mopped},{text:'Put mop down at a rack or cart',done:mopped&&!s.p.inv.mop},{text:'Wash hands',done:a.done||mopped&&!s.p.dirty}];}const names={mop:"Mop the spill",wash:"Wash your hands",remove:"Remove the full rubbish bag",dispose:"Carry bag to waste bay and dispose",replace:"Fit a fresh bin liner",toilet:"Clean the toilet with red cloth",inside:"Wipe service shelf with green cloth"};
+ return Q.templates[a.type].steps.map((step,i)=>({text:names[step.task]||step.task,done:a.done||i<a.step}));
+}
+function remainingPercent(j,t){return Math.max(0,Math.min(100,(j.due-t)/(j.due-j.created)*100));}
+function timeLabel(j){const v=Math.ceil(j.due-s.t);const seconds=Math.abs(v);return (v<=0?'LATE +':'')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
+function urgency(j){const rem=j.due-s.t;return rem<=0?'late':rem<=20?'urgent':rem<=45?'soon':'normal';}
+function jobName(j){const f=E.fixtures.find(f=>f.id===j.target);return {table:'Clean '+f.label,spill:'Mop floor spill',bin:'Empty lobby bin',toilet:'Clean restroom',shelf:'Wipe service shelf'}[j.type];}
+function renderJobs(){const jobs=Q.open(quests,s),late=jobs.filter(j=>j.due<=s.t).length;$('mobileJobs').textContent='! '+jobs.length+' jobs'+(late?' · '+late+' late':'');$('mobileJobs').style.color=late?'#a23328':'';
+ $('jobSummary').textContent='! '+jobs.length+' OPEN JOBS'+(late?' · '+late+' OVERDUE':'')+(jobs.length?' · '+timeLabel(jobs[0])+' earliest':'');
+ $('jobSummary').dataset.urgency=late?'late':jobs.some(j=>urgency(j)==='urgent')?'urgent':'normal';
+ const html=jobs.map(j=>{const reserved=j.owner!=null&&j.owner!==me,selected=quests.active?.jobId===j.id&&!quests.active.done,remaining=remainingPercent(j,s.t);return '<button class="jobRow" '+(reserved?'disabled ':'')+'data-job="'+j.id+'" data-urgency="'+urgency(j)+'" aria-pressed="'+selected+'"><span class="jobName">'+(selected?'▶ ':j.type==='spill'?'! ':'')+jobName(j)+'</span><span class="jobTime">'+timeLabel(j)+'</span><span class="jobMeta">'+(reserved?'Teammate working':selected?'ACTIVE QUEST':j.quest?'RESUME QUEST':j.type==='spill'?'Safety hazard · tap to accept':'Tap to accept')+'</span><span class="jobTrack"><i style="width:'+remaining+'%"></i></span></button>';}).join('')||'<p class="caption">No outstanding jobs.</p>';
+ const el=$('jobList');if(!pointerBusy&&el.innerHTML!==html){const top=el.scrollTop;el.innerHTML=html;el.scrollTop=top;}
+}
+function showJobs(){if(s.done)return;document.documentElement.dataset.menu='closed';$('mobileMenu').setAttribute('aria-expanded','false');$('jobBoard').open=true;}
+function chooseJob(id){enqueue({op:'claim',job:id})}
+function renderQuest(){
+ const a=quests.active,o=Q.objective(quests,s),b=$('questAction');
+ const target=a&&E.fixtures.find(f=>f.id===a.target);
+ $('questCounter').textContent='ASSIGNMENT · '+quests.completed+' completed';
+ $('questTitle').textContent=a?(a.type==='table'?'Clean '+target.label:Q.templates[a.type].title):'All clear for now';
+ $('questHistory').textContent=quests.history.length?'Last completed: '+Q.templates[quests.history.at(-1).type].title:'Shift '+s.shiftNumber+' of '+Math.ceil(s.day/E.SHIFT_LENGTH);
+ const list=questChecklist(a,o);let current=false;
+ $('questChecklist').replaceChildren(...list.map((item,i)=>{const li=document.createElement('li'),mark=document.createElement('span'),name=document.createElement('span');const state=item.done?'done':!current?'current':'pending';if(state==='current')current=true;li.dataset.state=state;mark.textContent=item.done?'✓':state==='current'?'→':String(i+1)+'.';name.textContent=item.text;li.append(mark,name);return li;}));
+ $('inlineQuest').hidden=!list.length||s.done;$('inlineChecklist').replaceChildren(...[...$('questChecklist').children].map(li=>li.cloneNode(true)));
+ const count=list.filter(x=>x.done).length;
+ $('objectiveProgress').textContent=list.length?count+' / '+list.length+' steps':'';const job=Q.activeJob(quests),running=!!job&&!a.done,remaining=running?remainingPercent(job,s.t):0;const track=$('deadlineTrack');track.hidden=!running;track.dataset.urgency=running?urgency(job):'normal';track.setAttribute('aria-valuenow',String(Math.round(remaining)));$('deadlineFill').style.width=remaining+'%';$('objectiveDeadline').textContent=running?timeLabel(job):'';$('objectiveDeadline').dataset.urgency=job?urgency(job):'normal';
+ if(s.done){track.hidden=true;$('objectiveTag').textContent=s.t>=s.day?'DAY COMPLETE':'SHIFT COMPLETE';$('objectiveDeadline').textContent='';$('objectiveProgress').textContent='';$('objectiveHeadline').textContent=s.t>=s.day?'Restaurant day complete':'Employee shift complete';$('objectiveHint').textContent=s.t>=s.day?'Your team scored '+s.score+' points. Start a new room to play again.':'Clock in for the next shift. Restaurant, tools and jobs are preserved.';b.hidden=false;b.disabled=false;b.textContent=s.t>=s.day?'Return to crew':'Clock in · next shift';return;}
+ if(!a||a.done){$('objectiveTag').textContent=a?'QUEST COMPLETE':'CURRENT OBJECTIVE';$('objectiveHeadline').textContent=a?(a.external?'Job already handled by crew':'✓ '+$('questTitle').textContent+' · +'+(job?.points||0)+' points'):'Choose a job from the alerts';$('objectiveHint').textContent=a?'Pick your next assignment from Jobs.':'Select a task from the job list before starting. The shift clock begins when you accept.';$('questLocation').textContent=a?'Assignment complete.':'Customers will create more jobs.';b.hidden=false;b.disabled=false;b.textContent='View job alerts';return;}
+ $('objectiveTag').textContent='DO THIS NOW';
+ const f=E.fixtures.find(f=>f.id===o.station),nearby=!f||E.adjacent(s,f.id),route=Q.route(s,E,o.station);
+ const d=describeObjective(o,f,route,nearby,document.documentElement.dataset.input==='touch');
+ $('objectiveHeadline').textContent=d.headline;
+ let hint=d.hint;
+ if(d.next){const dx=d.next[0]-s.p.x,dy=d.next[1]-s.p.y;hint+=' Next: '+(dx>0?'→ right':dx<0?'← left':dy>0?'↓ down':'↑ up')+'.';}
+ $('objectiveHint').textContent=hint;
+ $('questLocation').textContent='Current action: '+o.label+(f?' at '+f.label:'');
+ b.hidden=!d.ready;b.disabled=!d.ready;b.textContent=d.button||'';
+}
+function activateObjective(){
+ if(s.done){if(s.t<s.day)enqueue({op:'next'});else openTeam();return}
+ const o=Q.objective(quests,s);
+ if(!o){showJobs();return}
+ enqueue({op:'use',job:quests.active.jobId,kind:o.kind,station:o.station||'',item:o.item||''})
+}
+$('questAction').onclick=activateObjective;
+const itemOrder=['none','blue','green','red','mop','liner','bag'];
+const shortNames={none:'Hands',blue:'Blue cloth',green:'Green cloth',red:'Red cloth',mop:'Mop',liner:'Liner',bag:'Rubbish',trayDirty:'Dirty tray',trayEmpty:'Empty tray'};
+function itemArt(k){
+ const cloth={blue:'#4b91cf',green:'#53a56b',red:'#d35b4c'}[k];
+ let p=k==='trayDirty'||k==='trayEmpty'?'<rect x="2" y="7" width="26" height="17" rx="2" fill="#a77b51" stroke="#533822" stroke-width="2"/>'+ (k==='trayDirty'?'<rect x="6" y="10" width="11" height="9" fill="#eaddbb"/><rect x="20" y="9" width="5" height="11" fill="#c74e40"/>':''):cloth?'<path d="M4 7h21v14H4z" fill="'+cloth+'" stroke="#343a39" stroke-width="2"/><path d="M7 10h15M7 13h10M4 20l6-5h15" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>':({none:'<path d="M8 12V6h3v9h2V4h3v11h2V7h3v9h2v-4h3v9l-5 6H12l-7-9v-6z" fill="#d6a078" stroke="#4c392d" stroke-width="1.5"/>',mop:'<path d="M23 3L13 22" stroke="#9e723e" stroke-width="4"/><path d="M6 20h12l4 7H3z" fill="#e3ded0" stroke="#67635a" stroke-width="1.5"/><path d="M9 22l-2 5m6-5v5m4-5 2 5" stroke="#969187"/>',liner:'<rect x="4" y="8" width="22" height="14" rx="5" fill="#b4b8b3" stroke="#343a39" stroke-width="2"/><ellipse cx="8" cy="15" rx="4" ry="7" fill="#eee" stroke="#666"/><ellipse cx="8" cy="15" rx="2" ry="3" fill="#555"/>',bag:'<path d="M11 6h8l-3 5c6 2 10 9 9 13-4 4-16 4-20 0-1-5 3-11 9-13z" fill="#48504e" stroke="#242b2a" stroke-width="2"/><path d="M10 13h10M10 16l-2 6" stroke="#777f7c" stroke-width="2"/>'}[k]||'');
+ return '<svg viewBox="0 0 30 30" aria-hidden="true">'+p+'</svg>';
+}
+function inventorySlot(k,count,collect,highlight){
+ const active=!collect&&s.p.equipped===k,disabled=(k!=='none'&&!count)||s.done;
+ return '<button class="itemSlot'+(active?' active':'')+(highlight?' questTool':'')+'" '+(collect?'data-collect':'data-equip')+'="'+k+'" '+(disabled?'disabled':'')+' aria-label="'+(collect?'Collect ':'Equip ')+E.itemNames[k]+(k==='none'?'':' · '+count)+'" '+(!collect?'aria-pressed="'+active+'"':'')+'>'+(!collect?'<span class="hotkey">'+(itemOrder.indexOf(k)+1)+'</span>':'')+(k==='none'?'':'<span class="qty">'+count+'</span>')+itemArt(k)+'<span class="itemName">'+shortNames[k]+'</span></button>';
+}
+function meter(label,value,max,dirty=false){const pct=Math.max(0,Math.min(100,100*value/max));return '<div class="condition" data-direction="'+(dirty?'up':'down')+'"><span>'+label+' · '+Math.round(pct)+'%'+(dirty?' dirty':' left')+'</span><div class="meter" role="progressbar" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%;background:'+(dirty?(pct>=75?'#DA291C':pct>=40?'#e58d22':'#d2a01b'):(pct<20?'#DA291C':'#469b60'))+'"></i></div></div>';}
+function inspectSupplies(){const groups={stock:['sanitiser','floorSolution','soap','detergent','liner'],cart:['floorSolution','sanitiser'],wash:['soap'],utility:['detergent'],bin:['liner']};return Object.entries(groups).filter(([id])=>{const f=E.fixtures.find(f=>f.id===id);return E.distanceTo(f,s.p.x,s.p.y)<=2;}).map(([id,keys])=>'<div class="inspectGroup"><b>'+E.fixtures.find(f=>f.id===id).label+'</b>'+keys.map(k=>{if(k==='liner')return meter('Liners in supplies',s.stock.liner,5)+(id==='stock'&&E.adjacent(s,id)?'<button data-refill="liner">Refill liners ('+s.supplies.reserve.liner+' reserve)</button>':'');const v=s.supplies[k];return meter(E.supplyNames[k]+' '+v.amount+'/'+v.capacity+' ml',v.amount,v.capacity)+(id==='stock'&&E.adjacent(s,id)?'<button data-refill="'+k+'">Refill ('+s.supplies.reserve[k]+' ml reserve)</button>':'');}).join('')+'</div>').join('');}
+function renderInventory(){
+ const o=Q.objective(quests,s),held=E.itemNames[s.p.equipped];
+ $('heldLabel').innerHTML='HANDS: <b>'+(2-E.freeHands(s))+' / 2 occupied</b> · '+(s.p.equipped==='none'?'No tool selected':held+' selected')+' · '+(s.p.dirty?'Wash required':'Hands clean');
+ const two=s.p.hands[0]&&E.gripSize(s.p.hands[0])===2;
+ const handHTML=(two?[s.p.hands[0]]:s.p.hands).map((k,i)=>'<button class="itemSlot '+(k&&s.p.equipped===k&&(!s.p.gearHands[i]||s.p.selectedGear===s.p.gearHands[i])?'active':'')+(o?.kind==='equip'&&o.item===k?' questTool':'')+'" '+(k?'data-equip="'+k+'" data-hand="'+i+'"':'disabled')+' style="'+(two?'grid-column:span 2':'')+'" aria-label="'+(two?'Both hands':i===0?'Left hand':'Right hand')+': '+(k?E.itemNames[k]:'empty')+'">'+itemArt(k||'none')+'<span class="itemName">'+(two?'BOTH HANDS':i===0?'LEFT HAND':'RIGHT HAND')+' · '+(k?shortNames[k]:'Empty')+(k&&s.p.equipped===k&&(!s.p.gearHands[i]||s.p.selectedGear===s.p.gearHands[i])?' · EQUIPPED':'')+'</span>'+(s.p.gearHands[i]?meter('Dirt accumulated',s.gear.find(g=>g.id===s.p.gearHands[i]).dirt,100,true):'')+'</button>').join('');
+ if($('inventory').dataset.rendered!==handHTML){$('inventory').innerHTML=handHTML;$('inventory').dataset.rendered=handHTML;}
+ const nearRack=['stock','cart'].filter(id=>E.adjacent(s,id));
+ if(!pointerBusy)$('stock').innerHTML=nearRack.map(id=>{const available={...s.staged[id]};if(id==='stock')for(const [k,n] of Object.entries(s.stock))available[k]=(available[k]||0)+n;const pickup=Object.entries(available).filter(([k,n])=>n>0&&o?.kind==='collect'&&k===o.item&&o.station===id).map(([k,n])=>inventorySlot(k,n,true,o?.kind==='collect'&&o.item===k&&o.station===id).replace('data-collect=', 'data-rack="'+id+'" data-collect='));const drop=[...new Set(s.p.hands.filter(k=>k&&!['bag','trayDirty','trayEmpty'].includes(k)))].map(k=>'<button data-place="'+k+'" data-rack="'+id+'">Put down '+E.itemNames[k]+'</button>');return '<h2>'+E.fixtures.find(f=>f.id===id).label+' · pick up / put down</h2><div class="itemGrid">'+pickup.join('')+'</div>'+s.gear.filter(g=>g.loc===id).map(g=>meter(g.id+' '+E.itemNames[g.type]+' dirt',g.dirt,100,true)).join('')+'<div class="row">'+drop.join('')+'</div>';}).join('')+inspectSupplies()+(E.adjacent(s,'utility')?s.gear.filter(g=>g.loc==='player').map(g=>'<button data-clean="'+g.type+'">Wash '+E.itemNames[g.type]+'</button>').join(''):'');
+}
+function selectItem(k,hand){if(k)enqueue({op:'equip',hand})}
+function clockLabel(seconds){const n=Math.max(0,Math.ceil(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
+function renderTimers(){$('mobileJobs').disabled=s.done;const day=Math.max(0,s.day-s.t),shift=Math.max(0,s.shift-s.t),d=day/s.day,f=shift/Math.max(1,s.shift-s.shiftStart);$('dayRemaining').textContent=clockLabel(day);$('shiftRemaining').textContent=clockLabel(shift);$('dayTimer').dataset.urgent=day<=60;$('shiftTimer').dataset.urgent=shift<=60;$('sandTop').setAttribute('y',28-20*d);$('sandTop').setAttribute('height',20*d);$('sandBottom').setAttribute('y',48-20*(1-d));$('sandBottom').setAttribute('height',20*(1-d));$('sandStream').style.visibility=quests.started&&!s.done?'visible':'hidden';$('watchArc').setAttribute('stroke-dasharray',(100*f)+' 100');$('watchArc').setAttribute('stroke',shift<=60?'#ff9a79':'#93dfad');$('watchHand').setAttribute('transform','rotate('+(360*f)+' 23 28.5)');$('dayTimer').title='Restaurant day · '+clockLabel(day)+' remaining';$('shiftTimer').title='Employee shift '+s.shiftNumber+' · '+clockLabel(shift)+' remaining';}
+function render(){renderTimers();if(s.done){$('jobBoard').open=false;document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}renderJobs();renderQuest();draw();$('mobileStats').innerHTML='<b>'+s.score+' pts</b><span class="statusValues">⚡ '+Math.round(s.p.energy)+'% · ☺ '+Math.round(s.satisfaction)+'%</span><span class="satisfactionTrack" title="Guest satisfaction"><i style="width:'+s.satisfaction+'%"></i></span>';$('profileinfo').textContent=s.p.name+' · '+s.p.height+' cm · '+s.p.style+' shirt · estimated reach cost varies by task';$('profile').value=String(s.p.profile);$('profile').disabled=true;$('stats').innerHTML=[['Clock',s.t.toFixed(1)+'s'],['Energy',Math.round(s.p.energy)+'%'],['Distance',(s.steps*.6).toFixed(1)+'m'],['Points',s.score],['Satisfaction',Math.round(s.satisfaction)+'%']].map(([a,b])=>'<div class="stat"><small>'+a+'</small><b>'+b+'</b></div>').join('');$('msg').dataset.kind=feedback.kind;$('msg').textContent=({success:'✓ DONE · ',blocked:'✗ NOT DONE · ',info:'→ '})[feedback.kind]+feedback.text;$('objectiveResult').dataset.kind=feedback.kind;$('objectiveResult').textContent=feedback.kind==='info'?'':$('msg').textContent;$('objectiveResult').title=$('objectiveResult').textContent;renderInventory();$('inspectToggle').disabled=!$('stock').innerHTML.trim();if($('inspectToggle').disabled){document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}$('inspectToggle').textContent=$('stock').innerHTML.trim()?'Nearby !':'Nearby';$('itemTray').style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');document.documentElement.style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');updateCamera();$('tasks').innerHTML=Object.entries(s.tables).map(([k,v])=>'<div>Table '+k.slice(1)+': '+['clean','needs wiping','clear tray first'][v]+'</div>').join('')+'<div>Toilet: '+(s.toilet?'needs cleaning':'clean')+'</div><div>Bin: '+(s.binLined?s.bin+'% full':'needs new liner')+'</div><div>Hands: '+(s.p.dirty?'wash required':'clean')+'</div>';$('report').innerHTML='Walking: '+(s.steps*.6).toFixed(1)+' metres / '+(s.steps*.6).toFixed(1)+' seconds<br>Events recorded: '+s.events.length+'<br>Day: '+clockLabel(s.day-s.t)+' remaining · Shift '+s.shiftNumber+': '+clockLabel(s.shift-s.t)+' remaining<br>NPC customers present: '+s.customers.length;const nearby=E.fixtures.filter(f=>E.adjacent(s,f.id));$('interact').textContent=near()?'Interact · '+near().label:'Interact';$('interact').disabled=!near()||s.done;
+$('nearActions').innerHTML=nearby.map(f=>'<button data-station="'+f.id+'">'+actionLabel(f)+'</button>').join('');}
+let session=null,me=0,partner=null,seq=0,personal=0,pointerBusy=false,queue=Promise.resolve(),pending=0,toastTimer,lastSent=0,failed=0;
+const lobby=$('lobby'),key='crew-shift-18';
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3200)}
+function drawPartner(){
+ if(!partner?.online)return;
+ const p=partner.p,x=p.x*T,y=p.y*T;
+ c.save();
+ if(p.x===s.p.x&&p.y===s.p.y)c.translate(x<480?17:-17,0);
+ sprite(x,y,p.skin,p.shirt,p.hair,p.dir,Math.round(23+(p.height-150)/5),p.style);
+ if(p.equipped!=='none')equipmentArt(p.equipped,x+27,y+18,.95,true,0);
+ mapLabel(p.name,x+16,Math.max(11,y-2),'#00594d','#fff',10);
+ c.restore()
+}
+function saveSession(){try{if(session)sessionStorage.setItem(key,JSON.stringify(session));else sessionStorage.removeItem(key)}catch{}}
+function showLobby(){
+ $('welcome').hidden=!!session;$('roomView').hidden=!session;
+ if(!lobby.open)lobby.showModal();
+}
+function openTeam(){closePanels();$('notice').textContent='';showLobby()}
+function closePanels(){document.documentElement.dataset.menu='closed';document.documentElement.dataset.inspect='closed';$('mobileMenu').setAttribute('aria-expanded','false');$('inspectToggle').setAttribute('aria-expanded','false');$('jobBoard').open=false}
+function disconnected(message){$('host').hidden=false;$('inviteField').value='';walkToken++;session=null;saveSession();partner=null;me=0;seq=0;s=E.create();quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:''};closePanels();render();showLobby();$('notice').textContent=message}
+function roster(){
+ $('roomTitle').textContent=partner?'Your crew':'Invite a teammate';
+ $('roster').replaceChildren();
+ const label=partner?.job?E.fixtures.find(f=>f.id===partner.job)?.label:'Choosing a job';
+ for(const t of [s.p.name+' (you) · '+personal+' pts',partner?partner.p.name+' · '+(partner.online?label:'Away')+' · '+partner.points+' pts':'Waiting for player two']){
+  const el=document.createElement('div');el.textContent=t;$('roster').append(el)
+ }
+ $('team').textContent=partner?.online?'2/2':'1/2';
+ $('team').title=partner?.online?partner.p.name+' · '+label:'Open crew and invite';
+ $('reinvite').hidden=!!me||!!partner&&!partner.replaceable;
+ $('inviteBlock').hidden=!session?.invite||!!partner;
+ if(!$('inviteBlock').hidden)$('inviteField').value=location.origin+'/#join='+session.invite;
+ else $('inviteField').value='';
+ $('crewHint').textContent=quests.started?'Team score · '+s.score+' pts. The clock keeps running.':'The first job starts the shared clock.';
+ $('goPlay').textContent=quests.started?'Back to floor':'Choose a job';
+ $('leave').textContent=me?'Leave room':'Close room for both players';
+}
+async function request(body,auth){
+ const headers={'content-type':'application/json','x-crew':'1'};
+ if(auth)headers['x-crew-session']=auth;
+ const res=await fetch('/crew',{method:'POST',body:JSON.stringify(body),headers,credentials:'same-origin',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(9000)});
+ if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Service temporarily unavailable.');
+ const data=await res.json();
+ if(!res.ok)throw Object.assign(Error(data.error||'Please retry.'),{status:res.status});
+ return data;
+}
+function applyState(data,op){
+ const wasDone=quests.active?.done,prior=partner?.online;
+ s=data.s;quests=data.q;partner=data.other;me=data.me;personal=data.points;seq=data.seq;
+ if(partner&&session.invite){delete session.invite;saveSession()}
+ if(data.invite){session.invite=data.invite;saveSession()}
+ if(partner?.online&&!prior&&op==='poll')toast(partner.p.name+' joined your shift');
+ if(data.feedback)feedback={kind:data.ok?'success':'blocked',text:data.feedback};
+ if(op==='claim'&&data.ok)closePanels();
+ if(data.ok&&['drop','refill','clean','use'].includes(op))closePanels();
+ if(!wasDone&&quests.active?.done&&data.ok)toast(data.feedback||'Job complete');
+ if(data.ok===false)toast(data.feedback);if(data.ok&&op==='step'&&feedback.kind==='blocked')feedback={kind:'info',text:''};
+ if(s.done)closePanels();
+ roster();render();
+}
+async function start(body){
+ if(session)return;
+ $('notice').textContent='Connecting…';$('host').disabled=$('joinBtn').disabled=true;
+ try{
+  const d=await request(body);session={room:d.room,token:d.token,invite:d.invite};saveSession();
+  $('notice').textContent='';$('linkField').value='';applyState(d,body.op);
+  if(body.op==='join'){lobby.close();showJobs()}else showLobby()
+ }catch(e){$('host').hidden=false;$('notice').textContent=e.status?e.message:'Could not connect. Please try again.'}
+ finally{$('host').disabled=$('joinBtn').disabled=false}
+}
+function enqueue(cmd){
+ const current=session;
+ if(!current||pending>=8||cmd.op==='poll'&&pending)return Promise.resolve(false);
+ pending++;
+ const task=queue.then(async()=>{
+  if(current!==session)return false;
+  if(cmd.op!=='poll'){
+   const gap=(cmd.op==='step'?115:275)-(Date.now()-lastSent);
+   if(gap>0)await new Promise(resolve=>setTimeout(resolve,gap));
+   cmd.seq=seq+1;lastSent=Date.now();
+  }
+  try{
+   const data=await request({...cmd,room:current.room},current.token);
+   if(current!==session)return false;
+   if(data.left){disconnected('You left the room.');return true}
+   if(failed){failed=0;$('notice').textContent='';toast('Reconnected')}
+   applyState(data,cmd.op);
+   return data.ok!==false;
+  }catch(e){
+   if(e.status===403){disconnected(e.message);return false}
+   const t=e.status?e.message:'Connection interrupted. Reconnecting…';
+   if(!failed||e.status)toast(t);failed++;$('team').textContent='…';if(lobby.open)$('notice').textContent=t;return false;
+  }
+ }).finally(()=>pending--);
+ queue=task.catch(()=>false);return task;
+}
+$('reinvite').onclick=()=>enqueue({op:'invite'}).then(ok=>{if(ok)$('notice').textContent='Previous link revoked. Share the new link.'});
+$('host').onclick=()=>start({op:'create'});
+$('joinForm').onsubmit=ev=>{
+ ev.preventDefault();const invite=$('linkField').value.trim().split('#join=').pop();
+ if(!/^[a-f0-9]{32}$/.test(invite)){$('notice').textContent='Check the invite link and try again.';return}
+ start({op:'join',invite});
+};
+$('goPlay').onclick=()=>{lobby.close();if(!quests.active||quests.active.done)showJobs()};
+$('leave').onclick=()=>{if(confirm(me?'Leave this room? You will need another invite to return.':'Close this restaurant for both players?'))enqueue({op:'leave'})};
+$('team').onclick=$('teamMenu').onclick=openTeam;
+$('copyInvite').onclick=async()=>{try{await navigator.clipboard.writeText($('inviteField').value);$('notice').textContent='Invite link copied.'}catch{$('inviteField').select();$('notice').textContent='Copy the selected link.'}};
+$('inviteField').onclick=()=>$('inviteField').select();
+lobby.oncancel=e=>{if(!session)e.preventDefault()};
+$('mobileMenu').onclick=()=>{const open=document.documentElement.dataset.menu!=='open';closePanels();if(open){document.documentElement.dataset.menu='open';$('mobileMenu').setAttribute('aria-expanded','true')}};
+$('mobileJobs').onclick=()=>{const open=!$('jobBoard').open;closePanels();if(open)showJobs()};
+$('inspectToggle').onclick=()=>{const open=document.documentElement.dataset.inspect!=='open';closePanels();if(open){document.documentElement.dataset.inspect='open';$('inspectToggle').setAttribute('aria-expanded','true')}};
+$('mobileRest').onclick=()=>enqueue({op:'rest'});
+$('viewToggle').onclick=()=>{mapFocus=!mapFocus;$('viewToggle').textContent=mapFocus?'−':'＋';$('viewToggle').setAttribute('aria-pressed',String(mapFocus));$('viewToggle').setAttribute('aria-label',mapFocus?'Show full restaurant':'Zoom in on player');updateCamera()};
+document.addEventListener('pointerdown',()=>pointerBusy=true,true);
+for(const k of ['pointerup','pointercancel'])document.addEventListener(k,()=>pointerBusy=false,true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||lobby.open||!session)return;
+ const d=b.dataset;
+ if(d.job)chooseJob(Number(d.job));
+ if(d.equip)selectItem(d.equip,Number(d.hand));
+ if(d.collect)activateObjective();
+ if(d.place)enqueue({op:'drop',item:d.place,rack:d.rack});
+ if(d.clean)enqueue({op:'clean',item:d.clean});
+ if(d.refill)enqueue({op:'refill',item:d.refill});
+});
+document.addEventListener('keydown',e=>{
+ if(lobby.open||!session||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='Escape'){closePanels();return}
+ if(document.documentElement.dataset.menu==='open'||$('jobBoard').open)return;
+ const k=e.key.toLowerCase(),d={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k];
+ if(d){e.preventDefault();walkToken++;if(!e.repeat||pending<2)move(...d)}
+ if(k==='e'&&!e.repeat)activateObjective();
+ if(k==='1'||k==='2')selectItem(s.p.hands[Number(k)-1],Number(k)-1)
+});
+$('profile').innerHTML=E.profiles.map((p,i)=>'<option value="'+i+'">'+p.name+'</option>').join('');
+render();
+window.addEventListener('hashchange',()=>{
+ const code=location.hash.slice(1);
+ if(!code)return;
+ history.replaceState(null,'',location.pathname);
+ if(!/^join=[a-f0-9]{32}$/.test(code))return;
+ if(session){openTeam();$('notice').textContent='Open the new invite in a separate tab to keep this session.';return}
+ $('host').hidden=true;$('notice').textContent='';$('linkField').value=code.slice(5);showLobby()
+});
+const incoming=location.hash.slice(1);
+if(incoming)history.replaceState(null,'',location.pathname);
+if(/^join=[a-f0-9]{32}$/.test(incoming)){
+ $('linkField').value=incoming.slice(5);$('host').hidden=true;$('joinBtn').textContent='Join';showLobby();
+}else{
+ try{session=JSON.parse(sessionStorage.getItem(key))}catch{}
+ if(session)enqueue({op:'poll'}).then(ok=>{if(ok&&(!partner||!quests.started))openTeam();else if(!ok&&session)openTeam()});
+ else showLobby();
+}
+setInterval(()=>{if(session&&!document.hidden&&!pending&&(!failed||Date.now()-lastSent>Math.min(15000,1000*failed))){lastSent=failed?Date.now():lastSent;enqueue({op:'poll'})}},850);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)enqueue({op:'poll'})});
