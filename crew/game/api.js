@@ -27,6 +27,7 @@ function valid(b){
     case 'rename':return fields('nick')&&Q.nameOK(b.nick);
     case 'say':return fields('code')&&Number.isInteger(b.code)&&b.code>=0&&b.code<Q.signals.length;
     case 'step':return fields('x','y')&&Number.isInteger(b.x)&&Number.isInteger(b.y)&&Math.abs(b.x)+Math.abs(b.y)===1;
+    case 'pick':return fields('job','field','choice')&&num(b.job)&&['size','drink','ice'].includes(b.field)&&Number.isInteger(b.choice)&&b.choice>=0&&b.choice<3;
     case 'cook':return fields('job','choice')&&num(b.job)&&Number.isInteger(b.choice)&&b.choice>=0&&b.choice<7;
     case 'tables':return fields();
     case 'queue':case 'unqueue':case 'claim':return fields('job')&&num(b.job);

@@ -54,16 +54,31 @@ function drawFixture(f){
 }
 // Draw the working appliance and the actual order, including its intermediate states.
 // Coordinates are in the illustrated counter's 540 by 378 drawing space.
+// The painted controls and the pointer hit test share the same rectangles.
+function pickRect(field,i){
+ if(field==='size')return [345+55*i,153,54,83];
+ if(field==='drink')return [116+156*i,36,152,48];
+ return [113+159*i,310,155,52];
+}
+function pickAt(j,steps,x,y){
+ if(!Q.editable(j,steps))return null;
+ for(const step of steps)if(step.field){
+  if(step.field==='ice'&&x>=16&&x<=91&&y>=80&&y<=159)return {field:'ice',choice:0};
+  for(let choice=0;choice<step.choices.length;choice++){
+   const [l,t,w,h]=pickRect(step.field,choice);
+   if(x>=l&&x<=l+w&&y>=t&&y<=t+h)return {field:step.field,choice};
+  }
+ }
+ return null;
+}
 function counterTarget(j,step,level){
  if(!step||j.closed)return null;
  const hot=j.type==='hot',label=step.label;
  const box=(x,y,w,h,tag,below=false)=>({x,y,w,h,tag,below});
- if(step.ms&&level>=1)return null;
+ if(step.ms&&level>=1||step.field)return null;
  if(hot||j.type==='cold'){
   if(label==='Paper cup'||label==='Cold cup')return box(23,181,63,103,'Cup');
-  if(label==='Add ice')return box(19,83,70,74,'Ice');
   if(label==='Add milk')return box(23,71,62,88,'Milk');
-  if(['Coffee','Cocoa','Cola','Lemon soda'].includes(label))return box(116,35,308,50,label);
   if(label==='Take lid')return box(454,211,74,68,'Take lid');
   if(label==='Fit lid')return box(204,147,132,56,'Fit lid',true);
   if(label==='Add straw')return box(458,64,66,97,'Straw');
@@ -76,9 +91,8 @@ function counterTarget(j,step,level){
  }
  if(j.type==='fries'){
   if(label==='Load basket'||step.ms)return box(73,100,195,130,step.ms&&j.prep.start!=null?(level<.6?'Wait':'Lift'):'Basket');
-  if(step.choices.length===3)return box(347+j.variant%3*55,157,50,77,'Box');
   if(label==='Drain fries'||label==='Salt')return box(347,53,160,91,label==='Salt'?'Salt':'Drain');
-  if(label==='Fill box')return box(385,154,86,83,'Fill');
+  if(label==='Fill box')return box(347,53,160,91,'Fill');
   if(label==='Place on shelf')return box(31+162*Q.meals(quests).findIndex(t=>t.orderId===j.orderId),263,151,71,'Shelf',true);
  }
  if(j.type==='burger'){
@@ -108,6 +122,20 @@ function highlightCounter(ctx,j,pct,now){
 
 function drawCounter(j,level,now){
  const ctx=$('food').getContext('2d'),p=j.prep,{steps}=Q.recipe(j);
+ const picks=Q.selections(j,steps),editable=Q.editable(j,steps);
+ function paintOptions(field){
+  const t=steps.find(t=>t.field===field);
+  t.choices.forEach((label,i)=>{
+   const [x,y,w,h]=pickRect(field,i),active=picks[field]===label;
+   const match=label===t.label,focused=steps[p.index]===t&&match;
+   const fill=active?(match?'#216250':'#a43320'):cream;
+   box(x+2,y+2,w-4,h-4,8,fill,focused?gold:dark,focused?4:2);
+   if(field==='size'){
+    ctx.save();ctx.translate(x+w/2,y+57);ctx.scale(.72,.82);carton(0,0,i,false);ctx.restore();
+    if(active)word(match?'✓':'!',x+w/2,y+19,17,cream);
+   }else word((active?(match?'✓ ':'! '):'')+label,x+w/2,y+h/2+6,18,active?cream:dark);
+  });
+ }
  const done=name=>steps.slice(0,p.index).some(step=>step.label===name);
  const dark='#48291e',red='#bd3928',gold='#ffbd36',cream='#fff4d5',steel='#b9caca',light='#eef5e9';
  const run=p.start!=null&&level<1;
@@ -208,23 +236,22 @@ function drawCounter(j,level,now){
  }
  const hot=j.type==='hot';
  if(hot||j.type==='cold'){
-  const drink=hot?(j.variant%2?'Cocoa':'Coffee'):(j.variant%2?'Lemon soda':'Cola');
+  const drink=picks.drink;
   const liquid=hot?(done('Add milk')?'#c78b55':drink==='Coffee'?'#633523':'#8d4929'):drink==='Cola'?'#763322':'#f4bd29';
   const pouring=hot?'Start brewing':'Start pouring';
   const cup=p.index>0,lid=done('Fit lid');
   box(101,22,338,286,22,'#853127');box(98,15,344,280,20,red);
   box(106,22,328,12,6,'#ef7750',null);
   box(116,83,308,198,13,'#652b22');box(128,94,284,180,9,'#473634');
-  box(119,35,302,50,12,cream);
-  word(hot?'HOT   •   BAR':'ICE   •   BAR',270,68,23,'#973323');
-  for(const x of [139,401])oval(x,59,6,6,gold,dark);
+  if(editable)paintOptions('drink');
+  else {box(119,35,302,50,12,cream);word(drink.toUpperCase(),270,68,21,'#973323')}
   for(let i=0;i<3;i++)box(142,112+20*i,40,8,4,'#241d1a',null);
   box(352,106,43,65,9,'#1d2222');oval(374,123,8,8,run?'#a2dfa0':'#ffbe55');
   box(366,143,16,15,3,steel);box(208,85,124,30,6,steel);box(214,89,112,8,3,light,null);
   box(247,114,46,16,5,'#819391');box(258,128,24,11,3,dark);
   box(93,274,354,34,9,steel);box(97,277,346,6,3,light,null);
   for(let k=0;k<19;k++)box(110+17*k,289,8,9,4,'#495553',null);
-  if(done('No ice')){box(22,99,64,45,6,cream);word('NO ICE',54,126,14,red)}
+  if(!hot&&editable)paintOptions('ice');
   if(!cup){
    box(213,235,114,30,12,'#fff5dd30','#ffdc91',1.5);word('Place cup',270,255,14,cream);
   }else{
@@ -236,7 +263,7 @@ function drawCounter(j,level,now){
    ctx.fillStyle=hot?'#fff5da':'#deeff0dc';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=dark;ctx.stroke();
    ctx.save();ctx.clip();
    if(fill)box(213,269-94*fill,116,98,1,liquid,null);
-   if(done('Add ice'))for(let i=0;i<5;i++){
+   if(picks.ice==='Add ice')for(let i=0;i<5;i++){
     const x=239+(i*37)%63,y=244-i%3*13-fill*55;
     box(x-8,y,18,16,4,'#dcf6f8bf','#f9ffff',1.5)
    }
@@ -277,9 +304,9 @@ function drawCounter(j,level,now){
    }
    box(466,110,50,47,7,red);box(464,107,54,9,3,cream);
   }
-  const base=steps.find(t=>t.choices.includes(drink));
-  if(steps[p.index]===base||done(drink)){
-   box(122,40,296,40,8,cream,null);word(drink.toUpperCase(),270,67,20,'#84281c');
+  if(!hot&&!editable){
+   box(194,316,152,37,9,cream);
+   word(picks.ice==='No ice'?'NO ICE':'WITH ICE',270,341,17,dark);
   }
   if(steps[p.index]?.ms){
    box(363,177,22,90,6,'#fff3ce',dark,2);
@@ -291,7 +318,7 @@ function drawCounter(j,level,now){
   }
 
  }else if(j.type==='fries'){
-  const size=j.variant%3,chosen=done(Q.sizes[size]+' box'),filled=done('Fill box');
+  const size=j.variant%3,filled=done('Fill box');
   box(26,43,296,201,18,steel);box(34,52,280,40,9,red);
   word('FRY',69,79,17,cream);oval(287,71,9,9,run?'#93bf5e':gold,dark);
   box(40,104,268,109,12,dark);box(48,111,252,95,9,'#d37a1f',null);
@@ -311,9 +338,8 @@ function drawCounter(j,level,now){
    ctx.save();ctx.translate(428,121);ctx.scale(.8,.8);batch(0,0);ctx.restore();
    if(done('Salt'))for(let i=0;i<20;i++)oval(384+i*33%88,80+i*19%43,2,2,'white');
   }else word(filled?'BOXED':'DRAIN',427,104,16,cream);
-  if(!chosen){
-   for(let i=0;i<3;i++)carton(372+55*i,212,i,false);
-  }else carton(428,218,size,filled);
+  if(editable)paintOptions('size');
+  else carton(428,218,size,filled);
   box(23,256,494,88,12,'#3d5149');
   Q.meals(quests).forEach((m,i)=>{
    const x=32+i*162,part=m.parts.find(t=>t.type==='fries');
@@ -757,7 +783,8 @@ function remainingPercent(j,t){return Math.max(0,Math.min(100,(j.due-t)/(j.due-j
 function timeLabel(j){const v=Math.ceil(j.due-s.t);const seconds=Math.abs(v);return (v<=0?'LATE +':'')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
 function urgency(j){const rem=j.due-s.t;return rem<=0?'late':rem<=20?'urgent':rem<=45?'soon':'normal';}
 function jobName(j){const f=E.fixtures.find(f=>f.id===j.target);return {table:'Clean '+f.label,spill:'Mop floor spill',bin:'Empty lobby bin',toilet:'Clean restroom',shelf:'Wipe service shelf'}[j.type];}
-function sendKitchen(job,choice){return enqueue({op:'cook',job,choice})}
+function sendKitchen(job,choice){return enqueue({op:'cook',job,choice},Q.activeJob(quests)?.prep?.index)}
+function sendPick(job,field,choice){return enqueue({op:'pick',job,field,choice})}
 const counter=$('counter');
 let inStation=0,serverDelta=0,kitchenBusy=false,sceneFrame=0,kitchenKey='',counterError='';
 function orderIcon(type){
@@ -860,14 +887,14 @@ function stationCheck(){
 function counterSpot(ev){
  const j=Q.activeJob(quests);
  if(!counter.open||j?.id!==inStation||j.closed)return null;
- const step=Q.recipe(j).steps[j.prep.index],pct=j.prep.start==null?0:(Date.now()+serverDelta-j.prep.start)/step.ms;
+ const steps=Q.recipe(j).steps,step=steps[j.prep.index],pct=j.prep.start==null?0:(Date.now()+serverDelta-j.prep.start)/step.ms;
  const a=counterTarget(j,step,pct);
  const b=$('food').getBoundingClientRect(),k=Math.min(b.width/540,b.height/378);
  const x=(ev.clientX-b.left-b.width/2)/k+270,y=(ev.clientY-b.top-b.height/2)/k+189;
  if(j.type==='pack'&&j.prep.index<j.parts.length&&y>=78&&y<=179){
   const i=Math.floor((x-20)/100);return j.parts[i]?.state==='ready'?i:null;
  }
- if(j.type==='fries'&&step.choices.length===3&&x>=344&&x<509&&y>=146&&y<241)return Math.floor((x-344)/55);
+ const pick=pickAt(j,steps,x,y);if(pick)return pick;
  if(!a)return null;
  // Pad small dispensers for touch and include the label itself.
  const dx=Math.abs(x-a.x-a.w/2),dy=Math.abs(y-a.y-a.h/2);
@@ -878,7 +905,7 @@ function counterSpot(ev){
  return null;
 }
 $('food').addEventListener('pointermove',e=>$('food').classList.toggle('aim',counterSpot(e)!=null));
-$('food').addEventListener('click',e=>{const i=counterSpot(e);if(i!=null)counterInput(i)});
+$('food').addEventListener('click',e=>{const i=counterSpot(e);if(i?.field)pickInput(i.field,i.choice);else if(i!=null)counterInput(i)});
 function kitchenHint(j,step,running){
  if(j.type==='pack'&&step.label!=='Hand over order')return 'Pull ready items in any order. The shelf updates as your crew cooks.';
  if(step.label==='Sear second side')return 'Side two is cooking. Lift in the striped zone.';
@@ -893,19 +920,54 @@ function kitchenHint(j,step,running){
   case 'Add straw':return 'Take a straw from the holder on the right.';
   case 'Paper cup':case 'Cold cup':return 'Tap the glowing cup stack on the left.';
   case 'Add milk':return 'Tap the milk carton to top up the cup.';
-  case 'Add ice':return 'Tap the ice bin above the cups.';
-  case 'No ice':return 'Leave the cup empty. Choose No ice below.';
   case 'Place on shelf':return 'Send this item to the shelf for #'+j.orderId+'.';
-  case 'Fill box':return 'Tap the box to fill it with fries.';
+  case 'Fill box':return 'Tap the fries to fill your selected box.';
   case 'Hand over order':return 'Tap the tray to hand over the complete order.';
  }
  return step.choices.length>1?'Match the highlighted item to the ticket.':'Tap the glowing item or use the button.';
 }
 
+async function pickInput(field,choice){
+ // Enqueue independent picks even while another tap is in flight.
+ const job=inStation;if(!job)return;
+ counterError='';
+ const ok=await sendPick(job,field,choice);
+ if(job===inStation)counterError=ok?'':'Selection unavailable. Check the current step.';
+ stationCheck();
+}
+function updatePicks(j,steps,step){
+ const panel=$('picks'),values=Q.selections(j,steps),enabled=Q.editable(j,steps);
+ panel.hidden=!enabled;
+ if(!enabled)return '';
+ // Preserve button nodes across ticks and multiplayer acknowledgements.
+ if(panel.dataset.job!==String(j.id)||panel.dataset.type!==j.type){
+  panel.dataset.job=j.id;panel.dataset.type=j.type;panel.replaceChildren();
+  for(const t of steps.filter(t=>t.field).reverse()){
+   const group=document.createElement('div');
+   group.setAttribute('role','group');group.setAttribute('aria-label',({size:'Box size',ice:'Ice',drink:'Drink'})[t.field]);
+   t.choices.forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.textContent=label;b.setAttribute('aria-label',label);b.dataset.field=t.field;
+    b.onclick=()=>pickInput(t.field,i);group.append(b);
+   });
+   panel.append(group);
+  }
+ }
+ for(const b of panel.querySelectorAll('button')){
+  const t=steps.find(t=>t.field===b.dataset.field);
+  const selected=values[t.field]===b.textContent;
+  b.setAttribute('aria-pressed',String(selected));
+  b.classList.toggle('mismatch',selected&&t.label!==b.textContent);
+  b.classList.toggle('suggest',t===step&&t.label===b.textContent);
+ }
+ const wrong=steps.find(t=>t.field&&values[t.field]&&t.label!==values[t.field]);
+ const optionName=value=>value==='Add ice'?'With ice':value;
+ return wrong?optionName(values[wrong.field])+' selected. Change to '+optionName(wrong.label).toLowerCase()+' for #'+j.orderId+'.':'';
+}
 function updateStation(){
  const j=Q.activeJob(quests);if(!counter.open||j?.id!==inStation)return;
  const p=j.prep,order=Q.recipe(j),step=order.steps[p.index],running=p.start!=null;
- const key=[j.id,p.index,p.start,p.note,j.closed,counterError,j.parts?.map(t=>t.state).join()].join('/');
+ const key=[j.id,p.index,p.start,p.note,p.picks?.size,p.picks?.drink,p.picks?.ice,j.closed,counterError,j.parts?.map(t=>t.state).join()].join('/');
  $('orderTime').textContent=j.closed?'+'+j.points+' pts':timeLabel(j);
  const energy=Math.round(s.p.energy);
  $('energyChip').style.setProperty('--value',energy+'%');
@@ -915,6 +977,7 @@ function updateStation(){
  if(kitchenKey===key)return;
  kitchenKey=key;
  $('stationName').textContent=Q.stationNames[j.type];
+ const mismatch=updatePicks(j,order.steps,step);
  const packing=j.type==='pack',pulling=packing&&p.index<j.parts.length;
  $('ticketID').textContent='Order #'+j.orderId+'   /   '+(j.closed?(packing?'Served':'On shelf'):'Step '+(p.index+1)+' of '+order.steps.length);
  $('orderName').textContent=order.name;
@@ -923,11 +986,14 @@ function updateStation(){
  $('stamps').innerHTML=order.steps.map((_,i)=>'<i class="'+(i<p.index?'filled':i===p.index?'here':'')+'"></i>').join('');
  $('instruction').textContent=j.closed?(packing?'Order served!':'On shelf · #'+j.orderId):p.failed?'Reset the station':running?(p.index===1&&j.type==='burger'?'Searing side two':'Watch the marker'):
   pulling?(step.label==='Waiting for food'?'Waiting for food':'Pull from shelf'):
+  step.field?({size:'Choose a box',ice:'Choose ice or no ice',drink:'Choose a drink'})[step.field]:
   j.type==='burger'&&step.choices.length>1?'Add '+step.label.toLowerCase():step.label;
- $('counterHint').classList.toggle('warn',!!p.note||!!counterError);
- $('counterHint').textContent=counterError||p.note||(j.closed?(packing?'Meal handed over.':'Ready for Assembly.')+' +'+j.points+' pts':kitchenHint(j,step,running));
+ $('counterHint').classList.toggle('warn',!!p.note||!!counterError||!!mismatch&&!running);
+ $('counterHint').textContent=counterError||p.note||(!running&&mismatch)||(step?.field?'Match the ticket. You can change your selection.':j.closed?(packing?'Meal handed over.':'Ready for Assembly.')+' +'+j.points+' pts':kitchenHint(j,step,running));
  $('band').hidden=!step?.ms;
  $('choices').classList.toggle('packing',pulling);
+ $('choices').hidden=!!step?.field;
+ if(step?.field){$('choices').replaceChildren();return}
  const opts=j.closed?['Order board']:running?[p.failed?'Reset timer':step.stop]:step.choices;
  $('choices').replaceChildren(...opts.map((label,i)=>{
   const b=document.createElement('button');b.textContent=label;b.className=running?'stop':'';
@@ -1223,12 +1289,14 @@ async function start(body){
  }catch(e){$('host').hidden=false;$('notice').textContent=e.status?e.message:'Could not connect. Please try again.'}
  finally{$('host').disabled=$('joinBtn').disabled=false}
 }
-function enqueue(cmd){
+function enqueue(cmd,expectedStep){
  const current=session;
  if(!current||pending>=8||cmd.op==='poll'&&pending)return Promise.resolve(false);
  pending++;
  const task=queue.then(async()=>{
   if(current!==session)return false;
+  // An earlier pick can change the active step while a tap waits in the queue.
+  if(cmd.op==='cook'&&Q.activeJob(quests)?.prep?.index!==expectedStep)return false;
   if(cmd.op==='step'&&!stepAllowed(cmd.x,cmd.y))return false;
   if(cmd.op!=='poll'){
    const gap=(cmd.op==='step'?115:275)-(Date.now()-lastSent);
@@ -1236,7 +1304,18 @@ function enqueue(cmd){
    cmd.seq=seq+1;lastSent=Date.now();
   }
   try{
-   const data=await request({...cmd,room:current.room},current.token);
+   const body={...cmd,room:current.room};
+   let data;
+   try{data=await request(body,current.token)}
+   catch(err){
+    // Network jitter may squeeze two otherwise spaced inputs into one rate
+    // window. Retry a rejected selection once with the same sequence number.
+    if(err.status!==429||cmd.op!=='pick')throw err;
+    await new Promise(resolve=>setTimeout(resolve,300));
+    if(current!==session||cmd.job!==inStation)return false;
+    lastSent=Date.now();
+    data=await request(body,current.token);
+   }
    if(current!==session)return false;
    if(data.left){disconnected('You left the room.');return true}
    if(failed){failed=0;$('notice').textContent='';toast('Reconnected')}

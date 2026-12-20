@@ -565,12 +565,33 @@ html[data-layout=mobile] #stock .itemName{font-size:12px}
 #dismissHint[hidden]{display:none!important}
 html[data-layout=mobile] #stock .itemSlot.questTool{outline:2px solid #fffbd5;outline-offset:-3px;background:#ffcf55;box-shadow:0 0 9px 3px #ffb51caa}
 @media(max-width:420px){#objectiveHUD #ordersBtn{font-size:11px;padding:5px 6px}#objectiveHUD #objectiveProgress{display:none}}
-</style></head><body><main><header><div><small>DEVELOPMENT BUILD / 0.0.27</small><h1>MockDonald's · First Shift</h1></div><span>Lobby crew · Singapore <span id="modeBadge">Controls</span></span></header><div class="panel" id="crewPanel" style="margin-top:12px"><label for="profile"><b>Choose your crew member</b></label> <select id="profile" style="font:inherit;padding:7px;border:1px solid #b6a991;border-radius:5px"></select><div class="caption" id="profileinfo"></div></div><div class="stats" id="stats"></div><nav id="mobileBar" aria-label="Game controls"><div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.27</small></div><div id="timers"><div class="timepiece" id="dayTimer"><svg viewBox="0 0 44 56" aria-hidden="true"><defs><clipPath id="glassTop"><path d="M9 8H35V14Q35 19 25 25L22 28L19 25Q9 19 9 14Z"/></clipPath><clipPath id="glassBottom"><path d="M22 28L25 31Q35 37 35 42V48H9V42Q9 37 19 31Z"/></clipPath><linearGradient id="glassMetal" x2="0" y2="1"><stop stop-color="#fff0ab"/><stop offset=".5" stop-color="#b17d36"/><stop offset="1" stop-color="#6f4828"/></linearGradient></defs><path d="M9 7H35V14Q35 19 25 25L22 28L25 31Q35 37 35 42V49H9V42Q9 37 19 31L22 28L19 25Q9 19 9 14Z" fill="#d5e3de" stroke="#27383a" stroke-width="2"/><rect id="sandTop" x="8" y="8" width="28" height="20" fill="#f8c64b" clip-path="url(#glassTop)"/><rect id="sandBottom" x="8" y="48" width="28" height="0" fill="#f8c64b" clip-path="url(#glassBottom)"/><path id="sandStream" d="M22 27V46" stroke="#d99525" stroke-width="1.8" stroke-dasharray="1.5 2"/><path d="M12 10V14Q12 18 17 21M12 46V42Q12 38 17 35" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="3" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/><rect x="5" y="47" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/></svg><div class="timerText"><span class="timerTitle">Day</span><output id="dayRemaining" aria-label="Day time remaining">24:00</output></div></div><div class="timepiece" id="shiftTimer"><svg viewBox="0 0 46 57" aria-hidden="true"><rect x="13" y="0" width="20" height="57" rx="4" fill="#232e33" stroke="#0d1a20"/><path d="M16 4H30M16 8H30M16 49H30M16 53H30" stroke="#69767a" stroke-width="2"/><path d="M12 9H34L41 16V41L34 48H12L5 41V16Z" fill="#48555a" stroke="#16252a" stroke-width="2"/><path d="M13 12H33L38 17V40L33 45H13L8 40V17Z" fill="#18292e" stroke="#74858a" stroke-width="1"/><circle cx="23" cy="28.5" r="13" fill="#e9e4ce"/><circle cx="23" cy="28.5" r="14.5" fill="none" stroke="#596c68" stroke-width="2.6"/><circle id="watchArc" cx="23" cy="28.5" r="14.5" pathLength="100" stroke="#93dfad" stroke-width="2.6" stroke-dasharray="100 100" transform="rotate(-90 23 28.5)" fill="none"/><g stroke="#566061" stroke-width="1.2"><path d="M23 17V19.5M23 37.5V40M11.5 28.5H14M32 28.5H34.5"/><path d="M17.3 18.6L18.5 20.6M28.7 18.6L27.5 20.6M17.3 38.4L18.5 36.4M28.7 38.4L27.5 36.4"/></g><path d="M23 28.5L27 24" stroke="#33454b" stroke-width="2.5" stroke-linecap="round"/><path id="watchHand" d="M23 29V19" stroke="#b83926" stroke-width="1.9" stroke-linecap="round"/><circle cx="23" cy="28.5" r="2" fill="#27383a"/><rect x="41" y="25" width="3" height="7" rx="1" fill="#b4c0be"/></svg><div class="timerText"><span class="timerTitle">Shift</span><output id="shiftRemaining" aria-label="Employee shift remaining">8:00</output></div></div></div><span id="mobileStats"></span><button id="mobileJobs">Jobs</button><button id="mobileMenu" aria-expanded="false" aria-label="Game menu">☰</button></nav><div class="layout"><div><details id="jobBoard"><summary id="jobSummary">Job alerts</summary><div id="walkHint">Move with <kbd>WASD</kbd> or <kbd>← ↑ ↓ →</kbd> or click the floor</div><button id="editName" aria-haspopup="dialog"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/></svg><span id="nameLabel">Set your name</span></button><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><section id="stackPanel" aria-label="Job queue">
+
+#counter #picks[hidden],#counter #choices[hidden]{display:none}
+#picks,#picks>div{display:grid;gap:8px}
+#picks>div{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#counter #picks button{min-height:48px;background:#fffaf0;color:#552818;box-shadow:0 2px #c29c61;border:2px solid #e4bf83;padding:7px 2px;font-size:clamp(14px,1.24vw,18px)}
+#counter #picks button.suggest{border-color:#cd790b;background:#ffe5a0;box-shadow:0 0 9px #ffc135}
+#counter #picks button[aria-pressed=true]{color:white;background:#216250;box-shadow:0 2px #153a36;border-color:#153a36}
+#counter #picks button[aria-pressed=true]::before{content:'✓ ';font-weight:900}
+#counter #picks button.mismatch{background:#a43320;border-color:#702213;box-shadow:0 2px #702213}
+#counter #picks button.mismatch::before{content:'! '}
+#ticket:has(#picks:not([hidden])){gap:clamp(8px,2vh,20px)}
+@media(max-width:960px),(max-height:670px){
+ #counter #picks button{font-size:14px;min-height:42px;padding:5px 1px}
+ #counter #picks,#counter #picks>div{gap:6px}
+ #counter #ticket:has(#picks:not([hidden])){gap:8px;padding:10px}
+}
+@media(max-height:500px){
+ #counter #ticket:has(#picks:not([hidden])) :is(#ingredients,#stamps){display:none}
+ #counter #picks button{min-height:36px}
+ #counter #ticket:has(#picks:not([hidden])){gap:6px;padding:6px 10px}
+}
+</style></head><body><main><header><div><small>DEVELOPMENT BUILD / 0.0.28</small><h1>MockDonald's · First Shift</h1></div><span>Lobby crew · Singapore <span id="modeBadge">Controls</span></span></header><div class="panel" id="crewPanel" style="margin-top:12px"><label for="profile"><b>Choose your crew member</b></label> <select id="profile" style="font:inherit;padding:7px;border:1px solid #b6a991;border-radius:5px"></select><div class="caption" id="profileinfo"></div></div><div class="stats" id="stats"></div><nav id="mobileBar" aria-label="Game controls"><div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.28</small></div><div id="timers"><div class="timepiece" id="dayTimer"><svg viewBox="0 0 44 56" aria-hidden="true"><defs><clipPath id="glassTop"><path d="M9 8H35V14Q35 19 25 25L22 28L19 25Q9 19 9 14Z"/></clipPath><clipPath id="glassBottom"><path d="M22 28L25 31Q35 37 35 42V48H9V42Q9 37 19 31Z"/></clipPath><linearGradient id="glassMetal" x2="0" y2="1"><stop stop-color="#fff0ab"/><stop offset=".5" stop-color="#b17d36"/><stop offset="1" stop-color="#6f4828"/></linearGradient></defs><path d="M9 7H35V14Q35 19 25 25L22 28L25 31Q35 37 35 42V49H9V42Q9 37 19 31L22 28L19 25Q9 19 9 14Z" fill="#d5e3de" stroke="#27383a" stroke-width="2"/><rect id="sandTop" x="8" y="8" width="28" height="20" fill="#f8c64b" clip-path="url(#glassTop)"/><rect id="sandBottom" x="8" y="48" width="28" height="0" fill="#f8c64b" clip-path="url(#glassBottom)"/><path id="sandStream" d="M22 27V46" stroke="#d99525" stroke-width="1.8" stroke-dasharray="1.5 2"/><path d="M12 10V14Q12 18 17 21M12 46V42Q12 38 17 35" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="3" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/><rect x="5" y="47" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/></svg><div class="timerText"><span class="timerTitle">Day</span><output id="dayRemaining" aria-label="Day time remaining">24:00</output></div></div><div class="timepiece" id="shiftTimer"><svg viewBox="0 0 46 57" aria-hidden="true"><rect x="13" y="0" width="20" height="57" rx="4" fill="#232e33" stroke="#0d1a20"/><path d="M16 4H30M16 8H30M16 49H30M16 53H30" stroke="#69767a" stroke-width="2"/><path d="M12 9H34L41 16V41L34 48H12L5 41V16Z" fill="#48555a" stroke="#16252a" stroke-width="2"/><path d="M13 12H33L38 17V40L33 45H13L8 40V17Z" fill="#18292e" stroke="#74858a" stroke-width="1"/><circle cx="23" cy="28.5" r="13" fill="#e9e4ce"/><circle cx="23" cy="28.5" r="14.5" fill="none" stroke="#596c68" stroke-width="2.6"/><circle id="watchArc" cx="23" cy="28.5" r="14.5" pathLength="100" stroke="#93dfad" stroke-width="2.6" stroke-dasharray="100 100" transform="rotate(-90 23 28.5)" fill="none"/><g stroke="#566061" stroke-width="1.2"><path d="M23 17V19.5M23 37.5V40M11.5 28.5H14M32 28.5H34.5"/><path d="M17.3 18.6L18.5 20.6M28.7 18.6L27.5 20.6M17.3 38.4L18.5 36.4M28.7 38.4L27.5 36.4"/></g><path d="M23 28.5L27 24" stroke="#33454b" stroke-width="2.5" stroke-linecap="round"/><path id="watchHand" d="M23 29V19" stroke="#b83926" stroke-width="1.9" stroke-linecap="round"/><circle cx="23" cy="28.5" r="2" fill="#27383a"/><rect x="41" y="25" width="3" height="7" rx="1" fill="#b4c0be"/></svg><div class="timerText"><span class="timerTitle">Shift</span><output id="shiftRemaining" aria-label="Employee shift remaining">8:00</output></div></div></div><span id="mobileStats"></span><button id="mobileJobs">Jobs</button><button id="mobileMenu" aria-expanded="false" aria-label="Game menu">☰</button></nav><div class="layout"><div><details id="jobBoard"><summary id="jobSummary">Job alerts</summary><div id="walkHint">Move with <kbd>WASD</kbd> or <kbd>← ↑ ↓ →</kbd> or click the floor</div><button id="editName" aria-haspopup="dialog"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/></svg><span id="nameLabel">Set your name</span></button><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><section id="stackPanel" aria-label="Job queue">
  <div id="stackControls"><button id="allTables"></button><button id="stackMode" aria-pressed="false">Stack jobs</button></div>
  <div id="stackOrder" aria-live="polite"></div>
  <div id="stackHint" hidden></div>
 </section>
-<div id="kitchenJobs" aria-label="Kitchen orders"></div><div id="jobList" aria-label="Available jobs"></div><div class="caption" id="jobHelp">Work in any order. Tap a job for directions or × to unpin.</div></details><section id="objectiveHUD" aria-label="Current objective"><div class="objectiveTop"><span id="objectiveTag">CURRENT OBJECTIVE</span><button id="dismissHint" hidden aria-label="Dismiss hint">×</button><span id="objectiveProgress"></span><span id="objectiveDeadline"></span><button id="ordersBtn">Orders</button></div><div id="deadlineTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100" hidden><i id="deadlineFill"></i></div><div id="objectiveHeadline"></div><div id="objectiveHint"></div><button id="questAction"></button><div id="objectiveResult" aria-live="polite"></div><div id="inlineQuest" hidden><h2>Assignment steps</h2><ol id="inlineChecklist"></ol></div></section><div id="mapWrap"><div id="viewport"><div id="walkNotice" role="status" hidden></div><canvas id="map" width="1152" height="768" aria-label="Top-down restaurant map"></canvas><img id="mapImage" width="576" height="384" alt="Interactive restaurant map" draggable="false"><div id="mateTag" dir="auto" hidden></div><div class="quip" role="img" id="mateBubble" hidden><span></span></div><div class="quip" role="img" id="myBubble" hidden><span></span></div><div id="mateSignal" hidden></div><div id="youTag"><b id="yourName" dir="auto">YOU</b><span id="carriedItem"></span><i></i></div><div id="edgeMarker" hidden></div><button id="viewToggle" title="Toggle full map / player focus" aria-label="Zoom in on player" aria-pressed="false">＋</button></div><div id="mapLegend">Red tag: you · Gold: active objective · bars: time remaining · people: energy / guest satisfaction · dots: route</div></div><section id="itemTray" aria-label="Inventory"><div id="handBar"><div id="heldLabel"></div><button id="talk" aria-label="Name and emoji" title="Name and emoji" aria-haspopup="dialog"><svg aria-hidden="true" width="24" height="23" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h10a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-5l-6 4v-4a6 6 0 0 1-5-6V8a6 6 0 0 1 6-6Z" fill="#fffdf2"/><path d="M9 8v1m8-1v1m-8 4q4 4 8 0"/></svg><span>Emoji</span></button><button id="inspectToggle" aria-expanded="false">Nearby</button><button id="mobileRest">Rest</button></div><div id="inventory" class="itemGrid"></div><div id="stock"></div></section><div class="msg" id="msg" aria-live="polite"></div><div id="controlHint" class="caption"></div><div class="row" id="desktopVerbs"><button id="interact">Interact (E)</button><button id="trail">Walking trails: off</button><button id="rest">Rest</button></div><div id="nearActions" aria-label="Nearby actions"></div><div class="dpad" id="movementButtons"><span></span><button data-dir="0,-1">↑</button><span></span><button data-dir="-1,0">←</button><button data-dir="0,1">↓</button><button data-dir="1,0">→</button></div><div class="caption" id="desktopFootnote">Stand next to a station to work. Clock runs during play; actions add simulated time.</div></div><aside id="gameMenu"><button id="menuName">Name &amp; emoji</button><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><p id="menuHelp">v0.0.27 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. Both start when you accept a job and pause in this menu.</p><section id="questPanel" class="panel" aria-label="Active quest"><div id="questCounter" class="caption"></div><h2 id="questTitle"></h2><ol id="questChecklist"></ol><div id="questLocation" class="caption"></div><div id="questHistory" class="caption"></div></section><details class="panel"><summary>Other jobs around the restaurant</summary><div id="tasks"></div></details><details class="panel"><summary>Time & motion</summary><div id="report"></div><div class="row" style="margin-top:10px"><button id="export">Export event log</button><button id="restart">Replay</button></div></details></aside></div><footer>Independent fictional restaurant simulation; not affiliated with McDonald's. Prototype timings and colour conventions are design assumptions, not official SOPs. No data leaves this browser. <a href="LICENSE">AGPL-3.0 licence</a>.</footer></main><dialog id="social" aria-labelledby="sayTitle">
+<div id="kitchenJobs" aria-label="Kitchen orders"></div><div id="jobList" aria-label="Available jobs"></div><div class="caption" id="jobHelp">Work in any order. Tap a job for directions or × to unpin.</div></details><section id="objectiveHUD" aria-label="Current objective"><div class="objectiveTop"><span id="objectiveTag">CURRENT OBJECTIVE</span><button id="dismissHint" hidden aria-label="Dismiss hint">×</button><span id="objectiveProgress"></span><span id="objectiveDeadline"></span><button id="ordersBtn">Orders</button></div><div id="deadlineTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100" hidden><i id="deadlineFill"></i></div><div id="objectiveHeadline"></div><div id="objectiveHint"></div><button id="questAction"></button><div id="objectiveResult" aria-live="polite"></div><div id="inlineQuest" hidden><h2>Assignment steps</h2><ol id="inlineChecklist"></ol></div></section><div id="mapWrap"><div id="viewport"><div id="walkNotice" role="status" hidden></div><canvas id="map" width="1152" height="768" aria-label="Top-down restaurant map"></canvas><img id="mapImage" width="576" height="384" alt="Interactive restaurant map" draggable="false"><div id="mateTag" dir="auto" hidden></div><div class="quip" role="img" id="mateBubble" hidden><span></span></div><div class="quip" role="img" id="myBubble" hidden><span></span></div><div id="mateSignal" hidden></div><div id="youTag"><b id="yourName" dir="auto">YOU</b><span id="carriedItem"></span><i></i></div><div id="edgeMarker" hidden></div><button id="viewToggle" title="Toggle full map / player focus" aria-label="Zoom in on player" aria-pressed="false">＋</button></div><div id="mapLegend">Red tag: you · Gold: active objective · bars: time remaining · people: energy / guest satisfaction · dots: route</div></div><section id="itemTray" aria-label="Inventory"><div id="handBar"><div id="heldLabel"></div><button id="talk" aria-label="Name and emoji" title="Name and emoji" aria-haspopup="dialog"><svg aria-hidden="true" width="24" height="23" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h10a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-5l-6 4v-4a6 6 0 0 1-5-6V8a6 6 0 0 1 6-6Z" fill="#fffdf2"/><path d="M9 8v1m8-1v1m-8 4q4 4 8 0"/></svg><span>Emoji</span></button><button id="inspectToggle" aria-expanded="false">Nearby</button><button id="mobileRest">Rest</button></div><div id="inventory" class="itemGrid"></div><div id="stock"></div></section><div class="msg" id="msg" aria-live="polite"></div><div id="controlHint" class="caption"></div><div class="row" id="desktopVerbs"><button id="interact">Interact (E)</button><button id="trail">Walking trails: off</button><button id="rest">Rest</button></div><div id="nearActions" aria-label="Nearby actions"></div><div class="dpad" id="movementButtons"><span></span><button data-dir="0,-1">↑</button><span></span><button data-dir="-1,0">←</button><button data-dir="0,1">↓</button><button data-dir="1,0">→</button></div><div class="caption" id="desktopFootnote">Stand next to a station to work. Clock runs during play; actions add simulated time.</div></div><aside id="gameMenu"><button id="menuName">Name &amp; emoji</button><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><p id="menuHelp">v0.0.28 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. Both start when you accept a job and pause in this menu.</p><section id="questPanel" class="panel" aria-label="Active quest"><div id="questCounter" class="caption"></div><h2 id="questTitle"></h2><ol id="questChecklist"></ol><div id="questLocation" class="caption"></div><div id="questHistory" class="caption"></div></section><details class="panel"><summary>Other jobs around the restaurant</summary><div id="tasks"></div></details><details class="panel"><summary>Time & motion</summary><div id="report"></div><div class="row" style="margin-top:10px"><button id="export">Export event log</button><button id="restart">Replay</button></div></details></aside></div><footer>Independent fictional restaurant simulation; not affiliated with McDonald's. Prototype timings and colour conventions are design assumptions, not official SOPs. No data leaves this browser. <a href="LICENSE">AGPL-3.0 licence</a>.</footer></main><dialog id="social" aria-labelledby="sayTitle">
  <div class="cap"><h2 id="sayTitle">Name &amp; emoji</h2><button type="button" id="dismiss" aria-label="Close" autofocus>×</button></div>
  <div class="inside">
  <form id="nameForm"><label for="nickname">Display name</label><div class="nameRow"><input id="nickname" placeholder="YOU" maxlength="32" dir="auto" autocomplete="off" spellcheck="false" aria-describedby="nameHelp"><button id="keepName" type="submit">Save</button></div><small id="nameHelp">Up to 12 characters. Clear to use YOU.</small><div role="alert" id="nameError"></div></form>
@@ -589,6 +610,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool{outline:2px solid #fffbd5;ou
   <section id="ticket">
    <div class="slip"><div id="ticketID"></div><h2 id="orderName"></h2><div id="ingredients"></div><div id="stamps"></div></div>
    <div id="work"><div id="instruction" role="status"></div><div id="band" hidden><i></i><b></b></div><p id="counterHint"></p></div>
+   <div id="picks" hidden></div>
    <div id="choices"></div>
   </section>
  </div>
@@ -603,7 +625,7 @@ const tools=['blue','green','red','liner','bag','mop','trayDirty','trayEmpty','n
 const itemNames={blue:'Blue cloth',green:'Green cloth',red:'Red cloth',liner:'Bin liner',bag:'Full rubbish bag',mop:'Mop',trayDirty:'Dirty tray',trayEmpty:'Empty tray',none:'Empty hands'};
 const taskLabels={clear:'Picked up dirty tray',emptyTray:'Emptied tray into bin',returnTray:'Returned empty tray',parkTray:'Parked dirty tray',retrieveTray:'Retrieved dirty tray',wipe:'Wipe surface',wipeAround:'Surface clean · tray still on table',toilet:'Clean restroom',remove:'Remove full liner',replace:'Fit fresh liner',dispose:'Dispose of waste',wash:'Wash hands',collect:'Collect equipment',rest:'Take a breather',mop:'Mop floor',inside:'Clean service shelf'};
 const profiles=[{name:'Nurul',height:155,skin:'#a56e48',shirt:'#e9ba36',hair:'#332923',style:'tucked'},{name:'Arun',height:183,skin:'#835337',shirt:'#343b40',hair:'#302723',style:'loose'},{name:'Wei Jie',height:171,skin:'#e0ae84',shirt:'#bf4a40',hair:'#3b3029',style:'tucked'},{name:'Siti',height:164,skin:'#bf855b',shirt:'#343b40',hair:'#35302b',style:'loose'},{name:'Priya',height:176,skin:'#975b40',shirt:'#e9ba36',hair:'#322725',style:'tucked'},{name:'Hafiz',height:190,skin:'#b47c52',shirt:'#bf4a40',hair:'#332c27',style:'loose'}];
-function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.27',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:5,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
+function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.28',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:5,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
 const site=id=>fixtures.find(f=>f.id===id);const adjacent=(s,id)=>{let f=site(id);return f&&distanceTo(f,s.p.x,s.p.y)<=1;};
 function emit(s,type,detail){s.events.push({seq:s.events.length+1,sim_seconds:+s.t.toFixed(3),actor_kind:'human',type,...detail});}
 function advance(s,seconds,cost=0){if(s.done)return;seconds=Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));s.t+=seconds;s.p.energy=Math.max(0,s.p.energy-cost);const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);s.satisfaction=Math.max(0,Math.min(100,s.satisfaction+(target-s.satisfaction)*Math.min(1,seconds/35)));for(const guest of s.customers)guest.satisfaction=Math.max(0,Math.min(100,guest.satisfaction+(target-guest.satisfaction)*Math.min(1,seconds/25)));tickCrew(s);while(s.nextArrival<=s.t){const i=s.arrival,preferred=['t3','t4','t1','t2'];const target=[...preferred.slice(i%4),...preferred.slice(0,i%4)].find(id=>s.tables[id]===0&&s.claimedTarget!==id&&!s.customers.some(c=>c.table===id));if(!target){s.nextArrival=s.t+5;break;}s.arrival++;s.customers.push({id:i+1,name:['Nurul','Arun','Wei Jie','Siti','Priya','Hafiz'][i%6],table:target,satisfaction:s.satisfaction,leave:s.nextArrival+25+(i%3)*5});emit(s,'npc_arrival',{actor_kind:'npc',customer:i+1,table:target});s.nextArrival+=20+(i%4)*5;}for(const c of s.customers.filter(c=>c.leave<=s.t)){s.tables[c.table]=2;if(c.id%3===0)s.spill=1;if(c.id%4===0)s.toilet=1;emit(s,'npc_departure',{actor_kind:'npc',customer:c.id,table:c.table});}s.customers=s.customers.filter(c=>c.leave>s.t);if(s.t>=s.day||s.t>=s.shift){s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});}}
@@ -687,7 +709,7 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
  }
  function recipe(j){
   const v=j.variant||0,hot=j.type==='hot',iced=j.type==='cold';
-  const step=(label,choices=[label])=>({label,choices});
+  const step=(label,choices=[label],field)=>({label,choices,field});
   const timer=(label,stop,ms)=>({label,stop,ms,choices:[label]});
   const shelf=step('Place on shelf');
   if(j.type==='pack'){
@@ -703,14 +725,14 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
    const base=bases[v%2],milk=hot&&(v%2===1||v%3!==2),ice=v%3!==1;
    return {name:hot?base+(milk?' with milk':' · black'):base+(ice?' · ice':' · no ice'),steps:[
     step(hot?'Paper cup':'Cold cup',['Paper cup','Cold cup']),
-    ...(iced?[step(ice?'Add ice':'No ice',['Add ice','No ice'])]:[]),step(base,bases),
+    ...(iced?[step(ice?'Add ice':'No ice',['Add ice','No ice'],'ice')]:[]),step(base,bases,'drink'),
     timer(hot?'Start brewing':'Start pouring',hot?'Stop brewing':'Stop pouring',hot?5400:4400),
     ...(milk?[step('Add milk')]:[]),step('Take lid'),step('Fit lid'),...(iced?[step('Add straw')]:[]),shelf]};
   }
   if(j.type==='fries'){
    const size=sizes[v%3];
    return {name:size+' fries',size,steps:[step('Load basket'),timer('Lower basket','Lift basket',5900),
-    step('Drain fries'),step('Salt'),step(size+' box',sizes.map(k=>k+' box')),step('Fill box'),shelf]};
+    step('Drain fries'),step('Salt'),step(size+' box',sizes.map(k=>k+' box'),'size'),step('Fill box'),shelf]};
   }
   const toppings=v%2?['Lettuce','Tomato']:['Cheese','Pickles'],bun=v%2?'Plain bun':'Sesame bun';
   return {name:(v%2?'Garden burger':'Cheeseburger')+' · '+bun.toLowerCase(),bun,steps:[
@@ -754,6 +776,39 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
   }else p.note='Cup overflowed. Reset and pour again.';
   return true;
  }
+ // Options can be set before their recipe step. A matching selection advances
+ // only when the preceding work is done. Retain completed picks in older rooms.
+ function selections(j,steps=recipe(j).steps){
+  const p=j.prep,values={};
+  for(const [i,t] of steps.entries())if(t.field)
+   values[t.field]=p.picks?.[t.field]??(i<p.index?t.label:null);
+  return values;
+ }
+ function editable(j,steps=recipe(j).steps){
+  if(j.closed||!j.prep)return false;
+  const last=steps.findLastIndex(t=>t.field);
+  return last>=0&&j.prep.index<=last+1&&
+   (j.type==='fries'||j.prep.start==null);
+ }
+ function advancePicks(p,steps){
+  while(steps[p.index]?.field&&p.picks?.[steps[p.index].field]===steps[p.index].label)p.index++;
+ }
+ function pick(q,s,id,field,choice){
+  const j=activeJob(q);
+  if(!j||j.id!==id||!j.prep||s.done||!adjacentToCounter(s,j))return false;
+  const {steps}=recipe(j),p=j.prep;
+  const i=steps.findIndex(t=>t.field&&t.field===field);
+  if(i<0||!editable(j,steps)||!Number.isInteger(choice)||choice<0||choice>=steps[i].choices.length)return false;
+  p.picks=selections(j,steps);
+  p.picks[field]=steps[i].choices[choice];
+  // Changing an earlier option may reopen its step, but never skip the timer.
+  if(p.start==null){
+   p.note='';
+   p.index=Math.min(p.index,i);
+   advancePicks(p,steps);
+  }
+  return true;
+ }
  function cook(q,s,id,choice,now){
   const j=activeJob(q);
   if(!j||j.id!==id||!counters[j.type]||j.closed||s.done||!adjacentToCounter(s,j))return false;
@@ -764,6 +819,7 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
    choice=0;
   }
   if(!step||!Number.isInteger(choice)||choice<0||choice>=step.choices.length)return false;
+  if(step.field)return pick(q,s,id,step.field,choice);
   if(j.type==='pack'){
    if(p.index<j.parts.length){
     const part=j.parts[choice];
@@ -793,7 +849,7 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
   }else if(step.choices[choice]!==step.label){
    p.note='Check the ticket. Next up is '+step.label.toLowerCase()+'.';p.misses++;return true;
   }
-  p.index++;
+  p.index++;advancePicks(p,order.steps);
   if(j.type==='burger'&&p.index===1)p.start=now;
   if(p.index===order.steps.length){
    if(j.type==='pack'){
@@ -997,7 +1053,7 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
  }
  function resolve(q,s){const o=objective(q,s);if(o?.kind!=="resolve")return false;const a=q.active;a.step++;a.cursor=s.events.length;if(a.step===templates[a.type].steps.length){a.done=true;q.completed++;q.history.push({type:a.type,target:a.target,sim_seconds:s.t,resolvedByState:true});finish(q,s,a);}return true;}
  function route(s,E,target){if(!target)return [];const f=E.fixtures.find(f=>f.id===target);if(!f)return [];const queue=[[s.p.x,s.p.y,[]]],seen=new Set([s.p.x+","+s.p.y]);for(let i=0;i<queue.length;i++){const [x,y,path]=queue[i];if(E.distanceTo(f,x,y)<=1)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=nx+","+ny;if(!seen.has(key)&&E.valid(s,nx,ny)){seen.add(key);queue.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
- return {assist,meals,sizes,work,line,reserved,unqueue,addJob,stackTables,takeNext,availableTables,signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
+ return {pick,selections,editable,assist,meals,sizes,work,line,reserved,unqueue,addJob,stackTables,takeNext,availableTables,signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
 })();let quests=Q.newState(),feedback={kind:'info',text:'Welcome to your first shift.'};Q.sync(quests,s);const T=32;c.setTransform(2,0,0,2,0,0);const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};function ellipse(x,y,rx,ry,fill,stroke=null){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}}
 function line(x,y,x2,y2,color,width=1){c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();c.lineCap='butt';}
 function shape(points,color,outline='#302a26'){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();if(outline){c.strokeStyle=outline;c.lineWidth=1;c.stroke();}}
@@ -1053,16 +1109,31 @@ function drawFixture(f){
 }
 // Draw the working appliance and the actual order, including its intermediate states.
 // Coordinates are in the illustrated counter's 540 by 378 drawing space.
+// The painted controls and the pointer hit test share the same rectangles.
+function pickRect(field,i){
+ if(field==='size')return [345+55*i,153,54,83];
+ if(field==='drink')return [116+156*i,36,152,48];
+ return [113+159*i,310,155,52];
+}
+function pickAt(j,steps,x,y){
+ if(!Q.editable(j,steps))return null;
+ for(const step of steps)if(step.field){
+  if(step.field==='ice'&&x>=16&&x<=91&&y>=80&&y<=159)return {field:'ice',choice:0};
+  for(let choice=0;choice<step.choices.length;choice++){
+   const [l,t,w,h]=pickRect(step.field,choice);
+   if(x>=l&&x<=l+w&&y>=t&&y<=t+h)return {field:step.field,choice};
+  }
+ }
+ return null;
+}
 function counterTarget(j,step,level){
  if(!step||j.closed)return null;
  const hot=j.type==='hot',label=step.label;
  const box=(x,y,w,h,tag,below=false)=>({x,y,w,h,tag,below});
- if(step.ms&&level>=1)return null;
+ if(step.ms&&level>=1||step.field)return null;
  if(hot||j.type==='cold'){
   if(label==='Paper cup'||label==='Cold cup')return box(23,181,63,103,'Cup');
-  if(label==='Add ice')return box(19,83,70,74,'Ice');
   if(label==='Add milk')return box(23,71,62,88,'Milk');
-  if(['Coffee','Cocoa','Cola','Lemon soda'].includes(label))return box(116,35,308,50,label);
   if(label==='Take lid')return box(454,211,74,68,'Take lid');
   if(label==='Fit lid')return box(204,147,132,56,'Fit lid',true);
   if(label==='Add straw')return box(458,64,66,97,'Straw');
@@ -1075,9 +1146,8 @@ function counterTarget(j,step,level){
  }
  if(j.type==='fries'){
   if(label==='Load basket'||step.ms)return box(73,100,195,130,step.ms&&j.prep.start!=null?(level<.6?'Wait':'Lift'):'Basket');
-  if(step.choices.length===3)return box(347+j.variant%3*55,157,50,77,'Box');
   if(label==='Drain fries'||label==='Salt')return box(347,53,160,91,label==='Salt'?'Salt':'Drain');
-  if(label==='Fill box')return box(385,154,86,83,'Fill');
+  if(label==='Fill box')return box(347,53,160,91,'Fill');
   if(label==='Place on shelf')return box(31+162*Q.meals(quests).findIndex(t=>t.orderId===j.orderId),263,151,71,'Shelf',true);
  }
  if(j.type==='burger'){
@@ -1107,6 +1177,20 @@ function highlightCounter(ctx,j,pct,now){
 
 function drawCounter(j,level,now){
  const ctx=$('food').getContext('2d'),p=j.prep,{steps}=Q.recipe(j);
+ const picks=Q.selections(j,steps),editable=Q.editable(j,steps);
+ function paintOptions(field){
+  const t=steps.find(t=>t.field===field);
+  t.choices.forEach((label,i)=>{
+   const [x,y,w,h]=pickRect(field,i),active=picks[field]===label;
+   const match=label===t.label,focused=steps[p.index]===t&&match;
+   const fill=active?(match?'#216250':'#a43320'):cream;
+   box(x+2,y+2,w-4,h-4,8,fill,focused?gold:dark,focused?4:2);
+   if(field==='size'){
+    ctx.save();ctx.translate(x+w/2,y+57);ctx.scale(.72,.82);carton(0,0,i,false);ctx.restore();
+    if(active)word(match?'✓':'!',x+w/2,y+19,17,cream);
+   }else word((active?(match?'✓ ':'! '):'')+label,x+w/2,y+h/2+6,18,active?cream:dark);
+  });
+ }
  const done=name=>steps.slice(0,p.index).some(step=>step.label===name);
  const dark='#48291e',red='#bd3928',gold='#ffbd36',cream='#fff4d5',steel='#b9caca',light='#eef5e9';
  const run=p.start!=null&&level<1;
@@ -1207,23 +1291,22 @@ function drawCounter(j,level,now){
  }
  const hot=j.type==='hot';
  if(hot||j.type==='cold'){
-  const drink=hot?(j.variant%2?'Cocoa':'Coffee'):(j.variant%2?'Lemon soda':'Cola');
+  const drink=picks.drink;
   const liquid=hot?(done('Add milk')?'#c78b55':drink==='Coffee'?'#633523':'#8d4929'):drink==='Cola'?'#763322':'#f4bd29';
   const pouring=hot?'Start brewing':'Start pouring';
   const cup=p.index>0,lid=done('Fit lid');
   box(101,22,338,286,22,'#853127');box(98,15,344,280,20,red);
   box(106,22,328,12,6,'#ef7750',null);
   box(116,83,308,198,13,'#652b22');box(128,94,284,180,9,'#473634');
-  box(119,35,302,50,12,cream);
-  word(hot?'HOT   •   BAR':'ICE   •   BAR',270,68,23,'#973323');
-  for(const x of [139,401])oval(x,59,6,6,gold,dark);
+  if(editable)paintOptions('drink');
+  else {box(119,35,302,50,12,cream);word(drink.toUpperCase(),270,68,21,'#973323')}
   for(let i=0;i<3;i++)box(142,112+20*i,40,8,4,'#241d1a',null);
   box(352,106,43,65,9,'#1d2222');oval(374,123,8,8,run?'#a2dfa0':'#ffbe55');
   box(366,143,16,15,3,steel);box(208,85,124,30,6,steel);box(214,89,112,8,3,light,null);
   box(247,114,46,16,5,'#819391');box(258,128,24,11,3,dark);
   box(93,274,354,34,9,steel);box(97,277,346,6,3,light,null);
   for(let k=0;k<19;k++)box(110+17*k,289,8,9,4,'#495553',null);
-  if(done('No ice')){box(22,99,64,45,6,cream);word('NO ICE',54,126,14,red)}
+  if(!hot&&editable)paintOptions('ice');
   if(!cup){
    box(213,235,114,30,12,'#fff5dd30','#ffdc91',1.5);word('Place cup',270,255,14,cream);
   }else{
@@ -1235,7 +1318,7 @@ function drawCounter(j,level,now){
    ctx.fillStyle=hot?'#fff5da':'#deeff0dc';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=dark;ctx.stroke();
    ctx.save();ctx.clip();
    if(fill)box(213,269-94*fill,116,98,1,liquid,null);
-   if(done('Add ice'))for(let i=0;i<5;i++){
+   if(picks.ice==='Add ice')for(let i=0;i<5;i++){
     const x=239+(i*37)%63,y=244-i%3*13-fill*55;
     box(x-8,y,18,16,4,'#dcf6f8bf','#f9ffff',1.5)
    }
@@ -1276,9 +1359,9 @@ function drawCounter(j,level,now){
    }
    box(466,110,50,47,7,red);box(464,107,54,9,3,cream);
   }
-  const base=steps.find(t=>t.choices.includes(drink));
-  if(steps[p.index]===base||done(drink)){
-   box(122,40,296,40,8,cream,null);word(drink.toUpperCase(),270,67,20,'#84281c');
+  if(!hot&&!editable){
+   box(194,316,152,37,9,cream);
+   word(picks.ice==='No ice'?'NO ICE':'WITH ICE',270,341,17,dark);
   }
   if(steps[p.index]?.ms){
    box(363,177,22,90,6,'#fff3ce',dark,2);
@@ -1290,7 +1373,7 @@ function drawCounter(j,level,now){
   }
 
  }else if(j.type==='fries'){
-  const size=j.variant%3,chosen=done(Q.sizes[size]+' box'),filled=done('Fill box');
+  const size=j.variant%3,filled=done('Fill box');
   box(26,43,296,201,18,steel);box(34,52,280,40,9,red);
   word('FRY',69,79,17,cream);oval(287,71,9,9,run?'#93bf5e':gold,dark);
   box(40,104,268,109,12,dark);box(48,111,252,95,9,'#d37a1f',null);
@@ -1310,9 +1393,8 @@ function drawCounter(j,level,now){
    ctx.save();ctx.translate(428,121);ctx.scale(.8,.8);batch(0,0);ctx.restore();
    if(done('Salt'))for(let i=0;i<20;i++)oval(384+i*33%88,80+i*19%43,2,2,'white');
   }else word(filled?'BOXED':'DRAIN',427,104,16,cream);
-  if(!chosen){
-   for(let i=0;i<3;i++)carton(372+55*i,212,i,false);
-  }else carton(428,218,size,filled);
+  if(editable)paintOptions('size');
+  else carton(428,218,size,filled);
   box(23,256,494,88,12,'#3d5149');
   Q.meals(quests).forEach((m,i)=>{
    const x=32+i*162,part=m.parts.find(t=>t.type==='fries');
@@ -1750,6 +1832,9 @@ function timeLabel(j){const v=Math.ceil(j.due-s.t);const seconds=Math.abs(v);ret
 function urgency(j){const rem=j.due-s.t;return rem<=0?'late':rem<=20?'urgent':rem<=45?'soon':'normal';}
 function jobName(j){const f=E.fixtures.find(f=>f.id===j.target);return {table:'Clean '+f.label,spill:'Mop floor spill',bin:'Empty lobby bin',toilet:'Clean restroom',shelf:'Wipe service shelf'}[j.type];}
 const me=0;
+async function sendPick(job,field,choice){
+ const ok=Q.pick(quests,s,job,field,choice);render();return ok;
+}
 async function sendKitchen(job,choice){
  const ok=Q.cook(quests,s,job,choice,Date.now());render();return ok;
 }
@@ -1855,14 +1940,14 @@ function stationCheck(){
 function counterSpot(ev){
  const j=Q.activeJob(quests);
  if(!counter.open||j?.id!==inStation||j.closed)return null;
- const step=Q.recipe(j).steps[j.prep.index],pct=j.prep.start==null?0:(Date.now()+serverDelta-j.prep.start)/step.ms;
+ const steps=Q.recipe(j).steps,step=steps[j.prep.index],pct=j.prep.start==null?0:(Date.now()+serverDelta-j.prep.start)/step.ms;
  const a=counterTarget(j,step,pct);
  const b=$('food').getBoundingClientRect(),k=Math.min(b.width/540,b.height/378);
  const x=(ev.clientX-b.left-b.width/2)/k+270,y=(ev.clientY-b.top-b.height/2)/k+189;
  if(j.type==='pack'&&j.prep.index<j.parts.length&&y>=78&&y<=179){
   const i=Math.floor((x-20)/100);return j.parts[i]?.state==='ready'?i:null;
  }
- if(j.type==='fries'&&step.choices.length===3&&x>=344&&x<509&&y>=146&&y<241)return Math.floor((x-344)/55);
+ const pick=pickAt(j,steps,x,y);if(pick)return pick;
  if(!a)return null;
  // Pad small dispensers for touch and include the label itself.
  const dx=Math.abs(x-a.x-a.w/2),dy=Math.abs(y-a.y-a.h/2);
@@ -1873,7 +1958,7 @@ function counterSpot(ev){
  return null;
 }
 $('food').addEventListener('pointermove',e=>$('food').classList.toggle('aim',counterSpot(e)!=null));
-$('food').addEventListener('click',e=>{const i=counterSpot(e);if(i!=null)counterInput(i)});
+$('food').addEventListener('click',e=>{const i=counterSpot(e);if(i?.field)pickInput(i.field,i.choice);else if(i!=null)counterInput(i)});
 function kitchenHint(j,step,running){
  if(j.type==='pack'&&step.label!=='Hand over order')return 'Pull ready items in any order. The shelf updates as your crew cooks.';
  if(step.label==='Sear second side')return 'Side two is cooking. Lift in the striped zone.';
@@ -1888,19 +1973,54 @@ function kitchenHint(j,step,running){
   case 'Add straw':return 'Take a straw from the holder on the right.';
   case 'Paper cup':case 'Cold cup':return 'Tap the glowing cup stack on the left.';
   case 'Add milk':return 'Tap the milk carton to top up the cup.';
-  case 'Add ice':return 'Tap the ice bin above the cups.';
-  case 'No ice':return 'Leave the cup empty. Choose No ice below.';
   case 'Place on shelf':return 'Send this item to the shelf for #'+j.orderId+'.';
-  case 'Fill box':return 'Tap the box to fill it with fries.';
+  case 'Fill box':return 'Tap the fries to fill your selected box.';
   case 'Hand over order':return 'Tap the tray to hand over the complete order.';
  }
  return step.choices.length>1?'Match the highlighted item to the ticket.':'Tap the glowing item or use the button.';
 }
 
+async function pickInput(field,choice){
+ // Enqueue independent picks even while another tap is in flight.
+ const job=inStation;if(!job)return;
+ counterError='';
+ const ok=await sendPick(job,field,choice);
+ if(job===inStation)counterError=ok?'':'Selection unavailable. Check the current step.';
+ stationCheck();
+}
+function updatePicks(j,steps,step){
+ const panel=$('picks'),values=Q.selections(j,steps),enabled=Q.editable(j,steps);
+ panel.hidden=!enabled;
+ if(!enabled)return '';
+ // Preserve button nodes across ticks and multiplayer acknowledgements.
+ if(panel.dataset.job!==String(j.id)||panel.dataset.type!==j.type){
+  panel.dataset.job=j.id;panel.dataset.type=j.type;panel.replaceChildren();
+  for(const t of steps.filter(t=>t.field).reverse()){
+   const group=document.createElement('div');
+   group.setAttribute('role','group');group.setAttribute('aria-label',({size:'Box size',ice:'Ice',drink:'Drink'})[t.field]);
+   t.choices.forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.textContent=label;b.setAttribute('aria-label',label);b.dataset.field=t.field;
+    b.onclick=()=>pickInput(t.field,i);group.append(b);
+   });
+   panel.append(group);
+  }
+ }
+ for(const b of panel.querySelectorAll('button')){
+  const t=steps.find(t=>t.field===b.dataset.field);
+  const selected=values[t.field]===b.textContent;
+  b.setAttribute('aria-pressed',String(selected));
+  b.classList.toggle('mismatch',selected&&t.label!==b.textContent);
+  b.classList.toggle('suggest',t===step&&t.label===b.textContent);
+ }
+ const wrong=steps.find(t=>t.field&&values[t.field]&&t.label!==values[t.field]);
+ const optionName=value=>value==='Add ice'?'With ice':value;
+ return wrong?optionName(values[wrong.field])+' selected. Change to '+optionName(wrong.label).toLowerCase()+' for #'+j.orderId+'.':'';
+}
 function updateStation(){
  const j=Q.activeJob(quests);if(!counter.open||j?.id!==inStation)return;
  const p=j.prep,order=Q.recipe(j),step=order.steps[p.index],running=p.start!=null;
- const key=[j.id,p.index,p.start,p.note,j.closed,counterError,j.parts?.map(t=>t.state).join()].join('/');
+ const key=[j.id,p.index,p.start,p.note,p.picks?.size,p.picks?.drink,p.picks?.ice,j.closed,counterError,j.parts?.map(t=>t.state).join()].join('/');
  $('orderTime').textContent=j.closed?'+'+j.points+' pts':timeLabel(j);
  const energy=Math.round(s.p.energy);
  $('energyChip').style.setProperty('--value',energy+'%');
@@ -1910,6 +2030,7 @@ function updateStation(){
  if(kitchenKey===key)return;
  kitchenKey=key;
  $('stationName').textContent=Q.stationNames[j.type];
+ const mismatch=updatePicks(j,order.steps,step);
  const packing=j.type==='pack',pulling=packing&&p.index<j.parts.length;
  $('ticketID').textContent='Order #'+j.orderId+'   /   '+(j.closed?(packing?'Served':'On shelf'):'Step '+(p.index+1)+' of '+order.steps.length);
  $('orderName').textContent=order.name;
@@ -1918,11 +2039,14 @@ function updateStation(){
  $('stamps').innerHTML=order.steps.map((_,i)=>'<i class="'+(i<p.index?'filled':i===p.index?'here':'')+'"></i>').join('');
  $('instruction').textContent=j.closed?(packing?'Order served!':'On shelf · #'+j.orderId):p.failed?'Reset the station':running?(p.index===1&&j.type==='burger'?'Searing side two':'Watch the marker'):
   pulling?(step.label==='Waiting for food'?'Waiting for food':'Pull from shelf'):
+  step.field?({size:'Choose a box',ice:'Choose ice or no ice',drink:'Choose a drink'})[step.field]:
   j.type==='burger'&&step.choices.length>1?'Add '+step.label.toLowerCase():step.label;
- $('counterHint').classList.toggle('warn',!!p.note||!!counterError);
- $('counterHint').textContent=counterError||p.note||(j.closed?(packing?'Meal handed over.':'Ready for Assembly.')+' +'+j.points+' pts':kitchenHint(j,step,running));
+ $('counterHint').classList.toggle('warn',!!p.note||!!counterError||!!mismatch&&!running);
+ $('counterHint').textContent=counterError||p.note||(!running&&mismatch)||(step?.field?'Match the ticket. You can change your selection.':j.closed?(packing?'Meal handed over.':'Ready for Assembly.')+' +'+j.points+' pts':kitchenHint(j,step,running));
  $('band').hidden=!step?.ms;
  $('choices').classList.toggle('packing',pulling);
+ $('choices').hidden=!!step?.field;
+ if(step?.field){$('choices').replaceChildren();return}
  const opts=j.closed?['Order board']:running?[p.failed?'Reset timer':step.stop]:step.choices;
  $('choices').replaceChildren(...opts.map((label,i)=>{
   const b=document.createElement('button');b.textContent=label;b.className=running?'stop':'';

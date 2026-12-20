@@ -67,7 +67,7 @@ console.log('PASS desktop keys, repeats, release, focus loss, text fields and mo
 // Two quick opposite taps next to the cart must check the second tile after the first reply.
 {
  const source=coop.slice(coop.indexOf('let blockedTimer;'),coop.indexOf('function actionLabel('))+
-  coop.slice(coop.indexOf('function enqueue(cmd)'),coop.indexOf("$('reinvite').onclick"));
+  coop.slice(coop.indexOf('function enqueue('),coop.indexOf("$('reinvite').onclick"));
  const env={session:{},pending:0,queue:Promise.resolve(),s:{p:{x:3,y:6,energy:100}},seq:0,lastSent:0,failed:0,
    leaveBoard(){},$:()=>({}),clearTimeout(){},setTimeout(fn){fn()},
    E:{valid:(_,x)=>x>2},request:async cmd=>cmd,applyState:cmd=>{env.s.p.x+=cmd.x;env.seq++}};
@@ -75,4 +75,31 @@ console.log('PASS desktop keys, repeats, release, focus loss, text fields and mo
  env.move(1,0);env.move(-1,0);await env.queue;
  assert.equal(env.s.p.x,3);assert.equal(env.seq,2);assert.equal(env.move(-1,0),false);
  console.log('PASS rapid co-op reversal beside an obstacle');
+ const seen=[];
+ env.inStation=7;
+ env.request=async cmd=>{
+  seen.push([cmd.seq,cmd.field]);
+  if(seen.length===1)throw Object.assign(Error('Rate limited'),{status:429});
+  return {ok:true};
+ };
+ env.applyState=()=>{env.seq++};
+ const press=field=>env.enqueue({op:'pick',job:7,field,choice:1});
+ assert.deepEqual(await Promise.all([press('drink'),press('ice')]),[true,true]);
+ assert.deepEqual(seen,[[3,'drink'],[3,'drink'],[4,'ice']]);
+ console.log('PASS rapid drink selections, one rate-limit retry with stable sequence');
+}
+{
+ const block=src=>src.slice(src.indexOf('function pickRect('),src.indexOf('function counterTarget('));
+ assert.equal(block(solo),block(coop));
+ const ctx={Q:{editable:j=>!j.locked}};
+ vm.runInNewContext(block(coop),ctx);
+ for(const [field,xs,y] of [['size',[372,427,482],195],['drink',[192,348],60],['ice',[190,349],336]]){
+  const steps=[{field,choices:xs}];
+  for(const [i,x] of xs.entries()){
+   const hit=ctx.pickAt({},steps,x,y);
+   assert.equal(hit.field,field);assert.equal(hit.choice,i);
+   assert.equal(ctx.pickAt({locked:true},steps,x,y),null);
+  }
+ }
+ console.log('PASS station hit targets and solo/co-op parity for all seven options');
 }
