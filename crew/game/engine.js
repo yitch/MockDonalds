@@ -7,7 +7,7 @@ const tools=['blue','green','red','liner','bag','mop','trayDirty','trayEmpty','n
 const itemNames={blue:'Blue cloth',green:'Green cloth',red:'Red cloth',liner:'Bin liner',bag:'Full rubbish bag',mop:'Mop',trayDirty:'Dirty tray',trayEmpty:'Empty tray',none:'Empty hands'};
 const taskLabels={clear:'Picked up dirty tray',emptyTray:'Emptied tray into bin',returnTray:'Returned empty tray',parkTray:'Parked dirty tray',retrieveTray:'Retrieved dirty tray',wipe:'Wipe surface',wipeAround:'Surface clean · tray still on table',toilet:'Clean restroom',remove:'Remove full liner',replace:'Fit fresh liner',dispose:'Dispose of waste',wash:'Wash hands',collect:'Collect equipment',rest:'Take a breather',mop:'Mop floor',inside:'Clean service shelf'};
 const profiles=[{name:'Nurul',height:155,skin:'#a56e48',shirt:'#e9ba36',hair:'#332923',style:'tucked'},{name:'Arun',height:183,skin:'#835337',shirt:'#343b40',hair:'#302723',style:'loose'},{name:'Wei Jie',height:171,skin:'#e0ae84',shirt:'#bf4a40',hair:'#3b3029',style:'tucked'},{name:'Siti',height:164,skin:'#bf855b',shirt:'#343b40',hair:'#35302b',style:'loose'},{name:'Priya',height:176,skin:'#975b40',shirt:'#e9ba36',hair:'#322725',style:'tucked'},{name:'Hafiz',height:190,skin:'#b47c52',shirt:'#bf4a40',hair:'#332c27',style:'loose'}];
-function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.28',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:5,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
+function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.29',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:1,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
 const site=id=>fixtures.find(f=>f.id===id);const adjacent=(s,id)=>{let f=site(id);return f&&distanceTo(f,s.p.x,s.p.y)<=1;};
 function emit(s,type,detail){s.events.push({seq:s.events.length+1,sim_seconds:+s.t.toFixed(3),actor_kind:'human',type,...detail});}
 function advance(s,seconds,cost=0){if(s.done)return;seconds=Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));s.t+=seconds;s.p.energy=Math.max(0,s.p.energy-cost);const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);s.satisfaction=Math.max(0,Math.min(100,s.satisfaction+(target-s.satisfaction)*Math.min(1,seconds/35)));for(const guest of s.customers)guest.satisfaction=Math.max(0,Math.min(100,guest.satisfaction+(target-guest.satisfaction)*Math.min(1,seconds/25)));while(s.nextArrival<=s.t){const i=s.arrival,preferred=['t3','t4','t1','t2'];const target=[...preferred.slice(i%4),...preferred.slice(0,i%4)].find(id=>s.tables[id]===0&&!s.claims?.includes(id)&&!s.customers.some(c=>c.table===id));if(!target){s.nextArrival=s.t+5;break;}s.arrival++;s.customers.push({id:i+1,name:['Nurul','Arun','Wei Jie','Siti','Priya','Hafiz'][i%6],table:target,satisfaction:s.satisfaction,leave:s.nextArrival+25+(i%3)*5});emit(s,'npc_arrival',{actor_kind:'npc',customer:i+1,table:target});s.nextArrival+=20+(i%4)*5;}for(const c of s.customers.filter(c=>c.leave<=s.t)){s.tables[c.table]=2;if(c.id%3===0)s.spill=1;if(c.id%4===0)s.toilet=1;emit(s,'npc_departure',{actor_kind:'npc',customer:c.id,table:c.table});}s.customers=s.customers.filter(c=>c.leave>s.t);if(s.t>=s.day||s.t>=s.shift){s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});}}
@@ -31,7 +31,7 @@ function consume(s,key,qty,actor='human'){const v=s.supplies[key];if(!v||v.amoun
 function useTool(s,g,actor='human'){const r=cleaningRules[g?.type];if(!r||g.dirt>=dirtyLimit||!consume(s,r.supply,r.dose,actor))return false;g.dirt=Math.min(100,g.dirt+r.dirt);emit(s,'tool_soiling',{actor_kind:actor,gear_id:g.id,item:g.type,dirt:g.dirt});return true;}
 function toolReady(s,k){const g=heldGear(s,k),r=cleaningRules[k];if(!g)return reject(s,'Select the required cleaning tool first.');if(g.dirt>=dirtyLimit)return reject(s,'Tool is too dirty. Wash it at the tool wash sink.');if(s.supplies[r.supply].amount<r.dose)return reject(s,'Not enough '+supplyNames[r.supply]+'. Refill from supplies.');return true;}
 function washTool(s,k){if(!adjacent(s,'utility'))return reject(s,'Go to the tool wash sink, not the handwash sink.');const g=heldGear(s,k);if(!g)return reject(s,'Carry the tool to wash it.');if(!consume(s,'detergent',15))return reject(s,'Tool detergent is empty. Refill it from supplies.');g.dirt=0;s.p.dirty=true;advance(s,12,.7);emit(s,'wash_tool',{gear_id:g.id,item:k,dirt:0});s.message='Cleaned '+itemNames[k]+'. Wash your hands before handling clean supplies.';return true;}
-function refill(s,key){if(!adjacent(s,'stock'))return reject(s,'Go to the supplies rack to refill.');if(freeHands(s)<2)return reject(s,'Free both hands before refilling.');const reserve=s.supplies.reserve;if(!Object.hasOwn(reserve,key))return reject(s,'Unknown supply.');const v=s.supplies[key],needed=key==='liner'?5-s.stock.liner:v.capacity-v.amount,qty=Math.min(Math.max(0,needed),reserve[key]);if(qty<=0)return reject(s,'Already full or reserve is empty.');reserve[key]-=qty;if(key==='liner')s.stock.liner+=qty;else v.amount+=qty;advance(s,5,.3);emit(s,'refill',{supply:key,quantity:qty,remaining_reserve:reserve[key]});s.message='Refilled '+supplyNames[key]+' by '+qty+(key==='liner'?' liners':' ml')+'.';return true;}
+function refill(s,key,restored=false){if(key==='liner'&&!restored)return reject(s,'Find a carton of liners in the stockroom.');if(!adjacent(s,'stock'))return reject(s,'Go to the supplies rack to refill.');if(freeHands(s)<2)return reject(s,'Free both hands before refilling.');const reserve=s.supplies.reserve;if(!Object.hasOwn(reserve,key))return reject(s,'Unknown supply.');const v=s.supplies[key],needed=key==='liner'?5-s.stock.liner:v.capacity-v.amount,qty=Math.min(Math.max(0,needed),reserve[key]);if(qty<=0)return reject(s,'Already full or reserve is empty.');reserve[key]-=qty;if(key==='liner')s.stock.liner+=qty;else v.amount+=qty;advance(s,5,.3);emit(s,'refill',{supply:key,quantity:qty,remaining_reserve:reserve[key]});s.message='Refilled '+supplyNames[key]+' by '+qty+(key==='liner'?' liners':' ml')+'.';return true;}
 function act(s,id){if(s.done||!adjacent(s,id))return reject(s,'Walk next to the task first.');let p=s.p,f=site(id),a='',sec=0,e=0;if(p.energy<3&&id!=='wash')return reject(s,'Too tired — take a breather.');if(f.kind==='table'){if(s.customers.some(c=>c.table===id))return reject(s,'A customer is still using this table.');if(!s.tables[id])return reject(s,'Table is already clean.');if(s.tables[id]===2&&p.equipped==='blue'&&!s.wiped?.[id]){
  if(p.dirty)return reject(s,'Wash hands before wiping a table.');
  if(!toolReady(s,'blue'))return false;
@@ -109,7 +109,8 @@ export const Q=(()=>{
   return {name:(v%2?'Garden burger':'Cheeseburger')+' · '+bun.toLowerCase(),bun,steps:[
    timer('Grill patty','Flip patty',4900),timer('Sear second side','Take off grill',3900),
    step(bun,['Sesame bun','Plain bun']),
-   ...['Patty',...toppings,'Top bun'].map(t=>step(t,['Patty','Cheese','Pickles','Lettuce','Tomato','Top bun'])),shelf]};
+   ...['Patty',...toppings].map(t=>step(t,['Patty','Cheese','Pickles','Lettuce','Tomato','Top bun'])),
+   ...(j.sauce?[step('House sauce')]:[]),step('Top bun',['Patty','Cheese','Pickles','Lettuce','Tomato','Top bun']),shelf]};
  }
  function meals(q){return q.jobs.filter(j=>j.type==='pack'&&!j.closed).sort((a,b)=>a.orderId-b.orderId)}
  function replenish(q,s){
@@ -120,6 +121,7 @@ export const Q=(()=>{
    const ticket=type=>{
     const j={id:++q.serial,key:type+':'+orderId,type,target:counters[type],variant,orderId,
      created:s.t,due:1e9,overdue:false,closed:false,quest:null};
+    if(type==='burger')j.sauce=true;
     q.jobs.push(j);return j;
    };
    const parts=['burger','fries',variant%3===2?'hot':'cold'].map(type=>{
@@ -180,6 +182,81 @@ export const Q=(()=>{
   }
   return true;
  }
+ // Front stock is shared. One short puzzle supplies several orders.
+ const goods={
+  cola:{name:'Cola',cap:6,start:2,pipe:true},
+  lemon:{name:'Lemon soda',cap:6,start:0,pipe:true},
+  fries:{name:'Fries',cap:7,start:1},
+  sauce:{name:'House sauce',cap:8,start:2},
+  liner:{name:'Bin liners',cap:5}
+ };
+ function stockState(s,item){
+  const g=goods[item];
+  const count=item==='liner'?s.stock.liner:s.pantry?.[item]??g.start;
+  const round=s.deliveries?.[item]||0;
+  return {count,round,low:count<=1&&(item!=='liner'||s.supplies.reserve.liner>0)};
+ }
+ function supplyFor(j){
+  if(!j?.prep||j.closed||j.prep.drawn)return null;
+  if(j.type==='cold')return j.variant%2?'lemon':'cola';
+  if(j.type==='burger'&&j.sauce)return 'sauce';
+  return j.type==='fries'?'fries':null;
+ }
+ function needsStock(j,step){
+  const item=supplyFor(j);
+  return item&&step?.label===({fries:'Load basket',sauce:'House sauce',lemon:'Start pouring',cola:'Start pouring'})[item]?item:null;
+ }
+ // Stable per delivery, including after reconnect. Every path crosses another line.
+ function layout(s,item){
+  const round=stockState(s,item).round;
+  const n=(s.seed||0)+Object.keys(goods).indexOf(item)*7+round*5;
+  const col=n%3,ends=[[1,2,0],[2,0,1],[2,1,0]][Math.floor(n/3)%3];
+  return {col,ends,depth:1+n%2,round};
+ }
+ // Moves 0..2 lift the exposed carton, 3..4 return a cart slot, 5 takes stock.
+ // Local animation and authoritative replay use the same transition rules.
+ function shelfMove(plan,state,move){
+  const {col,depth}=plan,{cart,heights}=state;
+  if(!Number.isInteger(move)||move<0||move>5||state.done)return false;
+  if(move<3){
+   if(state.taken||!heights[move]||!cart.includes(null))return false;
+   cart[cart.indexOf(null)]={lane:move,row:heights[move]--};
+  }else if(move<5){
+   const box=cart[move-3];
+   if(!box||heights[box.lane]+1!==box.row)return false;
+   heights[box.lane]++;cart[move-3]=null;
+  }else{
+   if(state.taken||heights[col]!==0||depth<1)return false;
+   state.taken=true;
+  }
+  state.done=state.taken&&cart.every(box=>box===null);
+  return true;
+ }
+ function shelfState(plan){
+  const heights=[2,2,2];heights[plan.col]=plan.depth;
+  return {heights,cart:[null,null],taken:false,done:false};
+ }
+ function restock(q,s,item,round,moves){
+  if(s.done||!Object.hasOwn(goods,item)||!Array.isArray(moves)||moves.length>5)return false;
+  const g=goods[item],st=stockState(s,item),j=activeJob(q);
+  if(!st.low||round!==st.round)return false;
+  const rack=E.adjacent(s,'stock');
+  if(!rack&&(!j||supplyFor(j)!==item||!E.adjacent(s,j.target)))return false;
+  const plan=layout(s,item);
+  if(g.pipe){
+   if(moves.length!==1||moves[0]!==plan.ends[plan.col])return false;
+  }else{
+   const state=shelfState(plan);
+   for(const m of moves)if(!shelfMove(plan,state,m))return false;
+   if(!state.done)return false;
+  }
+  if(item==='liner'){
+   if(!E.refill(s,item,true))return false;
+  }else (s.pantry??={})[item]=g.cap;
+  (s.deliveries??={})[item]=round+1;
+  record(s,'restock',{item,round,quantity:stockState(s,item).count-st.count});
+  return true;
+ }
  function cook(q,s,id,choice,now){
   const j=activeJob(q);
   if(!j||j.id!==id||!counters[j.type]||j.closed||s.done||!adjacentToCounter(s,j))return false;
@@ -202,6 +279,13 @@ export const Q=(()=>{
   }
   expireOrder(j,s.p,now);
   if(p.failed){if(j.type==='burger')p.index=0;p.start=null;p.failed=false;p.note='';return true}
+  const item=needsStock(j,step);
+  if(item&&p.start==null){
+   const {count}=stockState(s,item);
+   if(!count)return false;
+   (s.pantry??={})[item]=count-1;
+   p.drawn=item; // Interrupted pours and timer retries keep the same portion.
+  }
   p.note='';
   if(step.ms){
    if(p.start==null){p.start=now;return true}
@@ -424,5 +508,5 @@ export const Q=(()=>{
  }
  function resolve(q,s){const o=objective(q,s);if(o?.kind!=="resolve")return false;const a=q.active;a.step++;a.cursor=s.events.length;if(a.step===templates[a.type].steps.length){a.done=true;q.completed++;q.history.push({type:a.type,target:a.target,sim_seconds:s.t,resolvedByState:true});finish(q,s,a);}return true;}
  function route(s,E,target){if(!target)return [];const f=E.fixtures.find(f=>f.id===target);if(!f)return [];const queue=[[s.p.x,s.p.y,[]]],seen=new Set([s.p.x+","+s.p.y]);for(let i=0;i<queue.length;i++){const [x,y,path]=queue[i];if(E.distanceTo(f,x,y)<=1)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=nx+","+ny;if(!seen.has(key)&&E.valid(s,nx,ny)){seen.add(key);queue.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
- return {pick,selections,editable,assist,meals,sizes,work,line,reserved,unqueue,addJob,stackTables,takeNext,availableTables,signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
+ return {goods,stockState,supplyFor,needsStock,layout,shelfMove,shelfState,restock,pick,selections,editable,assist,meals,sizes,work,line,reserved,unqueue,addJob,stackTables,takeNext,availableTables,signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
 })();

@@ -102,6 +102,11 @@ function travel(room,i,station){
   execute(room,i,{op:'step',x:x-p.x,y:y-p.y});
  }
 }
+function refillCmd(s,item){
+ const {round,col,depth,ends}=Q.layout(s,item);
+ const moves=Q.goods[item].pipe?[ends[col]]:depth===2?[col,col,5,4,3]:[col,5,3];
+ return {op:'restock',round,item,moves};
+}
 const firstOrders=Q.meals(kitchens.q).map(m=>m.orderId);
 assert.deepEqual(firstOrders,[101,102,103]);
 assert.deepEqual(Q.meals(kitchens.q).map(m=>m.parts[1].name),['Small fries','Medium fries','Large fries']);
@@ -139,6 +144,14 @@ for(let round=0;round<4;round++){
  for(let idx=0;idx<steps.length;idx++){
   const t=steps[idx];
   assert.equal(current().prep.index,idx);
+  const supply=Q.needsStock(current(),t);
+  if(supply&&Q.stockState(kitchens.s,supply).count===0){
+   const wrong=command(t.choices.indexOf(t.label));
+   assert(!act(kitchens,i,wrong,now).ok);
+   assert.equal(current().prep.index,idx);assert.equal(current().prep.start,null);
+   execute(kitchens,i,refillCmd(kitchens.s,supply));
+   assert.equal(current().prep.index,idx);
+  }
   if(type==='burger'&&idx===1){
    const flip=current().prep.start;
    assert.equal(flip,now);
@@ -170,6 +183,11 @@ for(let round=0;round<4;round++){
   execute(kitchens,i,command(t.choices.indexOf(t.label)));
  }
  assert.equal(current().closed,true);
+ if(type==='fries'||type==='burger'||type==='cold'){
+  const item=type==='burger'?'sauce':type==='fries'?type:round===0?'cola':'lemon';
+  assert.equal(current().prep.drawn,item);
+ }
+
  assert(get(i).points>before);
  assert.equal(get(1-i).s.score,get(i).s.score);
  assert.equal(act(kitchens,i,command(0),now).ok,false);
@@ -446,6 +464,7 @@ for(const [id,type] of [[101,'cold'],[102,'cold'],[103,'hot'],[101,'fries'],[102
  const cmd=pick(options[0].field,0);
  if(!E.adjacent(snapshot(room,0,now).s,j.target))assert(!act(room,0,cmd,now).ok);
  travel(room,0,j.target);
+ if(id===102&&type==='cold')execute(room,0,refillCmd(room.s,'lemon'));
  assert(!act(room,1,cmd,now).ok);
  assert(!act(room,0,pick('invalid',0),now).ok);
  assert(!act(room,0,pick(options[0].field,3),now).ok);
@@ -483,3 +502,50 @@ for(const [id,type] of [[101,'cold'],[102,'cold'],[103,'hot'],[101,'fries'],[102
  else assert.equal(j.prep.start,now);
 }
 console.log('PASS editable small/medium/large boxes, running fryer, both cold drinks, hot drinks, ice toggles, co-op visibility and locking');
+
+// Shared refills must confirm a complete, legal path exactly once. The cook
+// keeps their selections when another player handles the stockroom.
+{
+ const room=create(now);join(room,now);
+ const meal=Q.meals(room.q)[1],job=meal.parts[2].job;
+ const pour=choice=>({op:'cook',job,choice});
+ execute(room,0,{op:'claim',job});travel(room,0,'drinks');
+ for(const field of ['drink','ice'])execute(room,0,{op:'pick',job,field,choice:1});
+ execute(room,0,pour(1));
+ const prior=structuredClone(room.q.jobs.find(j=>j.id===job).prep);
+ const syrup=refillCmd(room.s,'lemon');
+ assert(!act(room,0,pour(0),now).ok);
+ assert(!act(room,0,{...syrup,moves:[(syrup.moves[0]+1)%3]},now).ok);
+ assert(!act(room,1,syrup,now).ok);
+ travel(room,1,'stock');execute(room,1,syrup);
+ assert.deepEqual(room.q.jobs.find(j=>j.id===job).prep,prior);
+ assert(!act(room,0,syrup,now).ok);
+ execute(room,0,pour(0));assert.equal(room.s.pantry.lemon,5);
+ execute(room,0,pour(0));execute(room,0,pour(0));assert.equal(room.s.pantry.lemon,5);
+ for(const item of ['liner','fries','sauce','cola']){
+  if(item==='liner'){
+   room.s.stock.liner=0;
+   assert(!act(room,1,{op:'refill',item},now).ok);
+  }else room.s.pantry[item]=0;
+  const cmd=refillCmd(room.s,item);
+  const partial={...cmd,moves:cmd.moves.slice(0,-1)};
+  assert(!act(room,1,partial,now).ok);
+  assert(!act(room,1,{...cmd,round:7},now).ok);
+  execute(room,1,cmd);
+  assert.equal(Q.stockState(snapshot(room,0,now).s,item).count,Q.goods[item].cap);
+  assert(!act(room,1,cmd,now).ok);
+ }
+ assert.equal(room.s.supplies.reserve.liner,5);
+ console.log('PASS teammate restock, stockout gating, preserved picks, timer retries, partial moves and duplicate refills');
+}
+for(let round=0;round<30;round++){
+ const s={seed:42,deliveries:{fries:round}};
+ const p=Q.layout(s,'fries'),state=Q.shelfState(p);
+ assert(!Q.shelfMove(p,state,5));
+ const other=(p.col+1)%3;
+ assert(Q.shelfMove(p,state,other));assert(Q.shelfMove(p,state,3));
+ for(const m of refillCmd(s,'fries').moves)assert(Q.shelfMove(p,state,m));
+ assert(state.done);assert.deepEqual(state.heights,Q.shelfState(p).heights);
+ assert(!Q.shelfMove(p,state,0));
+}
+console.log('PASS 30 solvable stockroom layouts with undo and full shelf restoration');

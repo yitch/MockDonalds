@@ -97,6 +97,7 @@ function counterTarget(j,step,level){
  }
  if(j.type==='burger'){
   if(step.ms)return box(155,106,226,128,j.prep.start==null?'Grill':level<.6?'Wait':j.prep.index?'Lift':'Flip');
+  if(label==='House sauce')return box(395,110,86,123,'Sauce');
   if(label==='Place on shelf')return box(149,78,243,176,'Shelf');
  }
  return null;
@@ -377,6 +378,12 @@ function drawCounter(j,level,now){
    if(done('Pickles'))for(let i=0;i<4;i++)oval(195+i*50,162,27,9,'#84a23d','#46501f');
    if(done('Lettuce'))for(let i=0;i<9;i++)oval(177+23*i,174,21,11,'#82ac38','#436222');
    if(done('Tomato'))for(let i=0;i<3;i++)oval(203+67*i,157,39,11,'#df4d2c','#94301e');
+   if(steps[p.index]?.label==='House sauce'){
+    box(432,118,11,26,4,cream);box(417,137,42,15,5,gold);
+    box(410,150,56,74,12,red);box(411,170,54,30,4,cream);
+    word('Sauce',438,190,14,dark);
+   }
+   if(done('House sauce'))path([[194,159],[214,143],[235,159],[255,143],[276,159],[298,143],[320,159],[340,143]],'#ffbb46',9);
    if(done('Top bun')){
     box(168,90,204,61,[55,55,9,9],'#e9982c');
     if(done('Sesame bun'))for(let i=0;i<16;i++)oval(194+(i*57)%152,106+(i*17)%34,4,2,cream);
@@ -798,6 +805,241 @@ function orderIcon(type){
 }
 const board=$('orders');
 let orderFocus='';
+// The short detour stays on top of the original ticket. Only the completed
+// moves cross the network, so a teammate can keep playing during the puzzle.
+const storeDialog=$('storeroom'),stage=$('supplyStage');
+let restocking=null;
+const storeSVG=(w,h,body)=>'<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
+const storeText=(x,y,text,size=18,color='#44291f')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="middle" font-size="'+size+'">'+text+'</text>';
+const storeBox=(x,y,w,h,fill,r=4,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
+const storeDot=(x,y,r,fill,line='#392b25')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+line+'" stroke-width="2.5"/>';
+function storePlace(el,x,y,w,h){
+ Object.assign(el.style,{left:x/6.4+'%',top:y/3.54+'%',width:w/6.4+'%',height:h/3.54+'%'});
+}
+function storeButton(name,art,onClick){
+ const el=document.createElement('button');
+ el.setAttribute('aria-label',name);el.innerHTML=art;el.onclick=onClick;
+ stage.append(el);return el;
+}
+function storeBackdrop(){
+ let art='<defs><pattern id="mesh" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#324549"/><path d="M0 32V0H32" fill="none" stroke="#405457" stroke-width="3"/></pattern></defs>';
+ art+=storeBox(0,0,640,354,'url(#mesh)',0);
+ for(const x of [8,616]){
+  art+=storeBox(x,0,16,354,'#8ea3a0',0,'#273535');
+  for(let y=13;y<354;y+=26)art+=storeBox(x+4,y,8,14,'#384445',3);
+ }
+ return art;
+}
+function syrupRack(r){
+ const {col,ends}=r.plan,port=i=>120+i*200;
+ const kinds=['Cola','Lemon','Orange'],target=r.item==='cola'?0:1;
+ let art=storeBackdrop();
+ for(let i=0;i<3;i++){
+  const x=port(i),k=(i-col+target+3)%3;
+  const ink=['#8c3026','#365c42','#a54817'][k];
+  art+=storeBox(x-87,17,174,116,'#b7834a',6,'#412e22')+
+    storeBox(x-87,12,174,112,'#d9a866',6,'#533622')+storeBox(x-85,13,170,10,'#f1c98b')+
+    storeBox(x-13,13,26,110,'#bd8a49',1)+storeBox(x-78,28,156,49,i===col?'#ffcf53':'#fff1cd',5,ink)+
+    storeDot(x-53,52,15,ink,ink)+storeText(x-53,59,['◆','●','▲'][k],19,'#fff4c9')+
+    storeText(x+17,60,kinds[k],24,ink)+storeText(x-55,103,'BIB',14,'#815827');
+  for(let n=0;n<12;n++)art+=storeBox(x+37+3*n,89,n%2?1:2,17,'#65462c',0);
+ }
+ art+=storeBox(4,124,632,17,'#8a9f9e',2,'#243436')+storeBox(6,124,628,5,'#dbdfcd',1);
+ const pipes=[];
+ for(let i=0;i<3;i++){
+  const x=port(i),end=port(ends[i]);
+  const d='M'+x+' 116 C'+x+' '+(172+i*49)+' '+end+' '+(169+i*46)+' '+end+' 291';
+  pipes.push(d);
+  for(const [width,color] of [[26,'#24312e'],[19,'#758f8e'],[12,'#a6bfbb'],[4,'#d5e4da']])
+   art+='<path d="'+d+'" stroke="'+color+'" stroke-width="'+width+'" fill="none"/>';
+  art+=storeDot(x,105,21,'#5c4434')+storeDot(x,105,15,i===col?'#ffd043':'#f3e2be')+
+    storeDot(x,105,8,'#495852')+storeBox(x-10,105,20,38,'#afc4bb',5,'#33403d')+
+    storeBox(x-16,117,32,14,i===col?'#ffbe2a':'#e2e8dc',3,'#3b3e34');
+ }
+ art+=storeBox(39,281,562,58,'#516262',12,'#1f2826')+storeBox(43,283,554,8,'#a3b5aa',4);
+ art+='<path id="syrupTrace" class="trace" d="'+pipes[col]+'" stroke="#ffcf42" stroke-linecap="round" stroke-width="9" fill="none" opacity="0"/>';
+ stage.innerHTML=storeSVG(640,354,art);
+ r.plugs=[0,1,2].map(i=>{
+  const letter='ABC'[i];
+  const el=storeButton('Connect hose '+letter,storeSVG(100,88,storeBox(35,2,30,28,'#bac7be',4,'#253133')+storeDot(50,49,35,'#809595')+storeDot(50,49,29,'#fff0c1')+storeText(50,59,letter,31)),()=>{
+   if(r.busy||r.done)return;
+   if(i!==ends[col]){
+    el.classList.add('nudge');setTimeout(()=>el.classList.remove('nudge'),300);
+    $('supplyCue').textContent='A little fizz! Follow the moving bubbles.';
+    traceSyrup(r);return;
+   }
+   traceSyrup(r);finishSupply(r,[i]);
+  });
+  storePlace(el,port(i)-50,256,100,88);return el;
+ });
+ $('supplyCue').textContent='Follow the yellow outlet to its hose. Tap A, B or C.';
+}
+function traceSyrup(r){
+ $('syrupTrace').setAttribute('opacity','1');
+ r.plugs[r.plan.ends[r.plan.col]].classList.add('lit');
+}
+function caseArt(label,goal=false,taken=false){
+ const ink=goal?'#175647':'#6b4428',paper=goal?'#fff0b4':'#f7ddb0';
+ let art=storeBox(4,6,126,77,'#9a6035',6,'#402e24')+storeBox(3,3,126,73,goal?'#f1b648':'#d9a56d',5,'#4b3324')+
+  storeBox(6,5,120,9,'#f2c98f',2)+storeBox(55,4,22,71,'#c98a46',1)+
+  storeBox(11,17,110,38,goal?'#185746':paper,4)+storeText(66,42,taken?'✓':label,label.length>7?17:20,goal?'#fff4cb':ink)+
+  storeText(29,70,'↑↑',16,ink);
+ for(let i=0;i<11;i++)art+=storeBox(84+i*3,59,i%3?1:3,11,ink,0);
+ return storeSVG(132,86,art);
+}
+function storeRack(r){
+ let art=storeBackdrop();
+ for(const y of [23,299]){
+  art+=storeBox(6,y,456,17,'#849b9b',2,'#223636')+storeBox(7,y,454,5,'#cdd8cc',2);
+ }
+ art+=storeBox(450,0,13,354,'#8ca19d',2,'#253632');
+ for(let i=0;i<3;i++)art+=storeBox(53+i*139,312,88,28,'#ffca58')+storeText(97+i*139,333,'0'+(i+1),19);
+ art+=storeBox(476,64,129,230,'#26373c',9,'#172627')+storeText(540,47,'CART',22,'#ffe0a5');
+ for(const y of [83,185])art+=storeBox(483,y,116,78,'#3e5357',6,'#708989');
+ for(const x of [493,586])art+=storeDot(x,314,14,'#233032')+storeDot(x,314,6,'#cbd1bf');
+ art+=storeBox(469,280,142,22,'#d55330',6,'#4b2d1d')+storeBox(472,281,136,7,'#ffb755');
+ stage.innerHTML=storeSVG(640,354,art);
+ r.shelf=Q.shelfState(r.plan);r.nodes=[];r.moves=[];
+ const items=['Cups','Straws','Salt','Lids','Bags','Towels','Tea','Sugar','Trays'];
+ for(let lane=0;lane<3;lane++)for(let row=0;row<=r.shelf.heights[lane];row++){
+  const goal=lane===r.plan.col&&!row;
+  const label=goal?({fries:'Fries',sauce:'Sauce',liner:'Liners'})[r.item]:items[(lane*3+row+r.plan.round)%items.length];
+  const node={lane,row,label,goal};
+  node.el=storeButton(label,caseArt(label,goal),()=>moveCarton(r,node));
+  r.nodes.push(node);
+ }
+ arrangeCases(r);
+}
+function arrangeCases(r){
+ const {heights,cart,taken}=r.shelf;
+ const h=heights[r.plan.col];
+ const next=cart.findIndex(b=>b&&heights[b.lane]+1===b.row&&(taken||b.lane!==r.plan.col));
+ for(const n of r.nodes){
+  const {lane,row,el,label,goal}=n;
+  const slot=cart.findIndex(b=>b?.lane===lane&&b.row===row);
+  const held=slot>=0;
+  const ready=goal&&!h&&!taken;
+  const canReturn=held&&heights[lane]+1===row;
+  const movable=!held&&!taken&&row>0&&heights[lane]===row&&cart.includes(null);
+  n.action=canReturn?slot+3:ready?5:movable?lane:null;
+  // Activate the destination immediately, animate only the carton artwork.
+  const x=held?477:31+139*lane,y=held?81+slot*102:213-86*row;
+  storePlace(el,x,y,held?127:132,86);
+  if(n.pos&&(x!==n.pos.x||y!==n.pos.y)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const scale=stage.clientWidth/640;
+   const from='translate('+((n.pos.x-x)*scale)+'px,'+((n.pos.y-y)*scale)+'px)';
+   el.firstChild.animate([{transform:from},{transform:'none'}],{duration:235,easing:'ease-out'});
+  }
+  n.pos={x,y};
+  el.style.zIndex=held?3:1;
+  el.setAttribute('aria-label',(held?'Return ':goal?'Take ':row?'Move ':'Case ')+label);
+  el.classList.toggle('lit',ready||!!r.help&&(next>=0?slot===next:lane===r.plan.col&&row===h));
+  if(goal&&taken)el.innerHTML=caseArt(label,true,true);
+ }
+ $('supplyCue').textContent=taken?'Tap the cartons on the cart to put them back.':
+  !h?'Found it! Tap the green label to take a pack.':
+  next>=0?'Wrong stack. Tap the extra carton on the cart to put it back.':
+  'Move '+(h===2?'both cartons':'the carton')+' above the green label to the cart. Tap the top one first.';
+}
+function moveCarton(r,node){
+ if(r.busy||r.done)return;
+ const m=node.action;
+ if(m==null){
+  r.help=true;arrangeCases(r);
+  node.el.classList.add('nudge');setTimeout(()=>node.el.classList.remove('nudge'),300);return;
+ }
+ Q.shelfMove(r.plan,r.shelf,m);
+ // Only the necessary stack can be in the two cart slots when claiming a
+ // two-deep pack. For a shallow stack, validate the final moves as well.
+ if(m<3)r.moves.push(m);
+ else if(m===5)r.moves.push(5);
+ else if(!r.shelf.taken){
+  // Returning a box before collecting is an undo. Rebuild in cart-slot order.
+  if(!r.shelf.cart[0])r.shelf.cart.reverse();
+  r.moves=r.shelf.cart.filter(Boolean).map(b=>b.lane);
+ }else r.moves.push(m);
+ arrangeCases(r);
+ if(r.shelf.done)finishSupply(r,r.moves);
+}
+function endSupply(){
+ restocking=null;if(storeDialog.open)storeDialog.close();
+}
+function successSupply(r,crew=false){
+ r.done=true;
+ storeDialog.setAttribute('data-done','');
+ $('supplyZone').textContent=crew?'CREW REFILLED':'READY TO GO';
+ $('supplyCue').textContent=(crew?'Your teammate topped up ':'Refilled ')+Q.goods[r.item].name.toLowerCase()+' · '+Q.stockState(s,r.item).count+' ready';
+ $('supplyHelp').disabled=false;$('supplyHelp').textContent='Back';
+ setTimeout(()=>{if(restocking===r)endSupply()},1350);
+}
+async function finishSupply(r,moves){
+ if(r.busy||r.done)return;
+ r.busy=true;$('supplyHelp').disabled=true;
+ $('supplyCue').textContent='Restocking…';
+ const cmd={op:'restock',item:r.item,round:r.plan.round,moves:[...moves]};
+ let ok;
+ if(multiplayer)ok=await enqueue(cmd);
+ else{
+  ok=Q.restock(quests,s,cmd.item,cmd.round,cmd.moves);
+  render();
+ }
+ if(restocking!==r)return;
+ r.busy=false;
+ const changed=Q.stockState(s,r.item).round!==r.plan.round;
+ if(ok||changed)successSupply(r,!ok);
+ else{
+  r.retry=moves;$('supplyHelp').disabled=false;$('supplyHelp').textContent='Retry';
+  $('supplyCue').textContent='Refill pending. Retry to keep your moves.';
+ }
+}
+function checkSupply(){
+ const r=restocking;if(!r)return;
+ if(s.done||r.station&&r.station!==inStation||!r.station&&!E.adjacent(s,'stock')){endSupply();return}
+ if(!r.busy&&!r.done&&Q.stockState(s,r.item).round!==r.plan.round)successSupply(r,true);
+}
+function openSupply(item,station=0){
+ if(s.done||restocking||!Object.hasOwn(Q.goods,item)||!Q.stockState(s,item).low)return;
+ if(!station&&!E.adjacent(s,'stock'))return;
+ if(item==='liner'&&E.freeHands(s)<2)return;
+ stopKeys();++walkToken;
+ const r=restocking={item,station,plan:Q.layout(s,item)};
+ const g=Q.goods[item];
+ storeDialog.removeAttribute('data-done');
+ $('supplyZone').textContent=(g.pipe?'SYRUP RACK':'STOCKROOM')+'  /  '+(Q.stockState(s,item).count?'LOW STOCK':'EMPTY');
+ $('supplyName').textContent=g.pipe?g.name+' syrup':'Find '+g.name.toLowerCase();
+ $('supplyHelp').textContent=g.pipe?'Trace':'Hint';$('supplyHelp').disabled=false;
+ if(g.pipe)syrupRack(r);else storeRack(r);
+ storeDialog.showModal();
+}
+$('supplyHelp').onclick=()=>{
+ const r=restocking;if(!r)return;
+ if(r.done){endSupply();return}
+ if(r.retry){finishSupply(r,r.retry);return}
+ if(r.shelf){r.help=true;arrangeCases(r)}
+ else{
+  traceSyrup(r);
+  $('supplyCue').textContent='Connect hose '+('ABC'[r.plan.ends[r.plan.col]])+' to the yellow outlet.';
+ }
+};
+$('supplyBack').onclick=endSupply;
+storeDialog.addEventListener('cancel',ev=>{ev.preventDefault();endSupply()});
+$('restockBtn').onclick=()=>{
+ const j=Q.activeJob(quests),item=Q.supplyFor(j);
+ if(item&&!kitchenBusy&&j.prep.start==null)openSupply(item,j.id);
+};
+function rackStock(){
+ if(!E.adjacent(s,'stock'))return '';
+ return Object.keys(Q.goods).filter(item=>Q.stockState(s,item).low).map(item=>{
+  const n=Q.stockState(s,item).count;
+  if(item==='liner'&&E.freeHands(s)<2)return '<button class="rackRefill" disabled>Free both hands to restock liners</button>';
+  return '<button class="rackRefill '+(n?'':'empty')+'" data-resupply="'+item+'">'+Q.goods[item].name+' · '+(n?'1 left':'Empty')+' · Refill</button>';
+ }).join('');
+}
+document.addEventListener('click',ev=>{
+ const item=ev.target.closest('[data-resupply]')?.dataset.resupply;
+ if(item)openSupply(item);
+});
+
 function openOrders(station=''){
  if(s.done)return;
  ++walkToken;stopKeys();leaveBoard();exitKitchen();
@@ -967,7 +1209,9 @@ function updatePicks(j,steps,step){
 function updateStation(){
  const j=Q.activeJob(quests);if(!counter.open||j?.id!==inStation)return;
  const p=j.prep,order=Q.recipe(j),step=order.steps[p.index],running=p.start!=null;
- const key=[j.id,p.index,p.start,p.note,p.picks?.size,p.picks?.drink,p.picks?.ice,j.closed,counterError,j.parts?.map(t=>t.state).join()].join('/');
+ const stockItem=Q.supplyFor(j),stock=stockItem&&Q.stockState(s,stockItem);
+ const blocked=stock?.count===0&&Q.needsStock(j,step)&&!running;
+ const key=[j.id,p.index,p.start,p.note,stock?.count,p.picks?.size,p.picks?.drink,p.picks?.ice,j.closed,counterError,j.parts?.map(t=>t.state).join()].join('/');
  $('orderTime').textContent=j.closed?'+'+j.points+' pts':timeLabel(j);
  const energy=Math.round(s.p.energy);
  $('energyChip').style.setProperty('--value',energy+'%');
@@ -977,6 +1221,12 @@ function updateStation(){
  if(kitchenKey===key)return;
  kitchenKey=key;
  $('stationName').textContent=Q.stationNames[j.type];
+ const refill=$('restockBtn');
+ refill.hidden=!stock?.low||running||!!blocked;
+ if(!refill.hidden){
+  refill.classList.toggle('empty',!stock.count);
+  refill.textContent=Q.goods[stockItem].name+(Q.goods[stockItem].pipe?' syrup':'')+' · '+(stock.count?'1 left':'Empty')+' · Refill';
+ }
  const mismatch=updatePicks(j,order.steps,step);
  const packing=j.type==='pack',pulling=packing&&p.index<j.parts.length;
  $('ticketID').textContent='Order #'+j.orderId+'   /   '+(j.closed?(packing?'Served':'On shelf'):'Step '+(p.index+1)+' of '+order.steps.length);
@@ -990,11 +1240,15 @@ function updateStation(){
   j.type==='burger'&&step.choices.length>1?'Add '+step.label.toLowerCase():step.label;
  $('counterHint').classList.toggle('warn',!!p.note||!!counterError||!!mismatch&&!running);
  $('counterHint').textContent=counterError||p.note||(!running&&mismatch)||(step?.field?'Match the ticket. You can change your selection.':j.closed?(packing?'Meal handed over.':'Ready for Assembly.')+' +'+j.points+' pts':kitchenHint(j,step,running));
- $('band').hidden=!step?.ms;
+ $('band').hidden=!!blocked||!step?.ms;
  $('choices').classList.toggle('packing',pulling);
+ if(blocked){
+  $('instruction').textContent=Q.goods[stockItem].name+(Q.goods[stockItem].pipe?' syrup':'')+' empty';
+  $('counterHint').textContent='Refill here or ask your crew to help at Supplies.';
+ }
  $('choices').hidden=!!step?.field;
  if(step?.field){$('choices').replaceChildren();return}
- const opts=j.closed?['Order board']:running?[p.failed?'Reset timer':step.stop]:step.choices;
+ const opts=blocked?[Q.goods[stockItem].pipe?'Connect syrup':'Open stockroom']:j.closed?['Order board']:running?[p.failed?'Reset timer':step.stop]:step.choices;
  $('choices').replaceChildren(...opts.map((label,i)=>{
   const b=document.createElement('button');b.textContent=label;b.className=running?'stop':'';
   if(pulling){
@@ -1008,6 +1262,10 @@ function updateStation(){
 }
 async function counterInput(i){
  if(kitchenBusy||!inStation)return;
+ const j=Q.activeJob(quests);
+ if(!j||j.id!==inStation||storeDialog.open)return;
+ const supply=Q.needsStock(j,Q.recipe(j).steps[j.prep.index]);
+ if(supply&&j.prep.start==null&&!Q.stockState(s,supply).count){openSupply(supply,j.id);return}
  const job=inStation;kitchenBusy=true;counterError='';
  try{
   const ok=await sendKitchen(job,i);
@@ -1168,6 +1426,8 @@ function renderQuest(){
 }
 function activateObjective(){
  const h=toolHint();
+ const n=h||Q.objective(quests,s);
+ if(n?.kind==='refill'&&n.item==='liner'&&E.adjacent(s,'stock')){openSupply('liner');return}
  if(h?.kind==='equip'){selectItem(h.item,s.p.hands.indexOf(h.item));return}
  if(h?.station&&E.adjacent(s,h.station)){interact(h.station);return}
  if(h?.station&&h.kind!=='wait'){
@@ -1197,7 +1457,7 @@ function inventorySlot(k,count,collect,highlight){
  return '<button class="itemSlot'+(active?' active':'')+(highlight?' questTool':'')+'" '+(collect?'data-collect':'data-equip')+'="'+k+'" '+(disabled?'disabled':'')+' aria-label="'+(collect?'Collect ':'Equip ')+E.itemNames[k]+(k==='none'?'':' · '+count)+'" '+(!collect?'aria-pressed="'+active+'"':'')+'>'+(!collect?'<span class="hotkey">'+(itemOrder.indexOf(k)+1)+'</span>':'')+(k==='none'?'':'<span class="qty">'+count+'</span>')+itemArt(k)+'<span class="itemName">'+shortNames[k]+'</span></button>';
 }
 function meter(label,value,max,dirty=false){const pct=Math.max(0,Math.min(100,100*value/max));return '<div class="condition" data-direction="'+(dirty?'up':'down')+'"><span>'+label+' · '+Math.round(pct)+'%'+(dirty?' dirty':' left')+'</span><div class="meter" role="progressbar" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%;background:'+(dirty?(pct>=75?'#DA291C':pct>=40?'#e58d22':'#d2a01b'):(pct<20?'#DA291C':'#469b60'))+'"></i></div></div>';}
-function inspectSupplies(){const groups={stock:['sanitiser','floorSolution','soap','detergent','liner'],cart:['floorSolution','sanitiser'],wash:['soap'],utility:['detergent'],bin:['liner']};return Object.entries(groups).filter(([id])=>{const f=E.fixtures.find(f=>f.id===id);return E.distanceTo(f,s.p.x,s.p.y)<=2;}).map(([id,keys])=>'<div class="inspectGroup"><b>'+E.fixtures.find(f=>f.id===id).label+'</b>'+keys.map(k=>{if(k==='liner')return meter('Liners in supplies',s.stock.liner,5)+(id==='stock'&&E.adjacent(s,id)?'<button data-refill="liner">Refill liners ('+s.supplies.reserve.liner+' reserve)</button>':'');const v=s.supplies[k];return meter(E.supplyNames[k]+' '+v.amount+'/'+v.capacity+' ml',v.amount,v.capacity)+(id==='stock'&&E.adjacent(s,id)?'<button data-refill="'+k+'">Refill ('+s.supplies.reserve[k]+' ml reserve)</button>':'');}).join('')+'</div>').join('');}
+function inspectSupplies(){const groups={stock:['sanitiser','floorSolution','soap','detergent','liner'],cart:['floorSolution','sanitiser'],wash:['soap'],utility:['detergent'],bin:['liner']};return Object.entries(groups).filter(([id])=>{const f=E.fixtures.find(f=>f.id===id);return E.distanceTo(f,s.p.x,s.p.y)<=2;}).map(([id,keys])=>'<div class="inspectGroup"><b>'+E.fixtures.find(f=>f.id===id).label+'</b>'+keys.map(k=>{if(k==='liner')return meter('Liners in supplies',s.stock.liner,5);const v=s.supplies[k];return meter(E.supplyNames[k]+' '+v.amount+'/'+v.capacity+' ml',v.amount,v.capacity)+(id==='stock'&&E.adjacent(s,id)?'<button data-refill="'+k+'">Refill ('+s.supplies.reserve[k]+' ml reserve)</button>':'');}).join('')+'</div>').join('');}
 function renderInventory(){
  const o=toolHint()||Q.objective(quests,s),held=E.itemNames[s.p.equipped];
  $('heldLabel').innerHTML='HANDS: <b>'+(2-E.freeHands(s))+' / 2 occupied</b> · '+(s.p.equipped==='none'?'No tool selected':held+' selected')+' · '+(s.p.dirty?'Wash required':'Hands clean');
@@ -1205,11 +1465,11 @@ function renderInventory(){
  const handHTML=(two?[s.p.hands[0]]:s.p.hands).map((k,i)=>'<button class="itemSlot '+(k&&s.p.equipped===k&&(!s.p.gearHands[i]||s.p.selectedGear===s.p.gearHands[i])?'active':'')+(o?.kind==='equip'&&o.item===k?' questTool':'')+'" '+(k?'data-equip="'+k+'" data-hand="'+i+'"':'disabled')+' style="'+(two?'grid-column:span 2':'')+'" aria-label="'+(two?'Both hands':i===0?'Left hand':'Right hand')+': '+(k?E.itemNames[k]:'empty')+'">'+itemArt(k||'none')+'<span class="itemName">'+(two?'BOTH HANDS':i===0?'LEFT HAND':'RIGHT HAND')+' · '+(k?shortNames[k]:'Empty')+(k&&s.p.equipped===k&&(!s.p.gearHands[i]||s.p.selectedGear===s.p.gearHands[i])?' · EQUIPPED':'')+'</span>'+(s.p.gearHands[i]?meter('Dirt accumulated',s.gear.find(g=>g.id===s.p.gearHands[i]).dirt,100,true):'')+'</button>').join('');
  if($('inventory').dataset.rendered!==handHTML){$('inventory').innerHTML=handHTML;$('inventory').dataset.rendered=handHTML;}
  const nearRack=['stock','cart'].filter(id=>E.adjacent(s,id));
- if(!pointerBusy)$('stock').innerHTML=nearRack.map(id=>{const available={...s.staged[id]};if(id==='stock')for(const [k,n] of Object.entries(s.stock))available[k]=(available[k]||0)+n;const pickup=Object.entries(available).filter(([k,n])=>n>0).map(([k,n])=>inventorySlot(k,n,true,o?.kind==='collect'&&o.item===k&&o.station===id).replace('data-collect=', 'data-rack="'+id+'" data-collect='));const drop=[...new Set(s.p.hands.filter(k=>k&&!['bag','trayDirty','trayEmpty'].includes(k)))].map(k=>'<button data-place="'+k+'" data-rack="'+id+'">Put down '+E.itemNames[k]+'</button>');return '<h2>'+E.fixtures.find(f=>f.id===id).label+' · tap to equip</h2><div class="itemGrid">'+pickup.join('')+'</div>'+s.gear.filter(g=>g.loc===id).map(g=>meter(g.id+' '+E.itemNames[g.type]+' dirt',g.dirt,100,true)).join('')+'<div class="row">'+drop.join('')+'</div>';}).join('')+inspectSupplies()+(E.adjacent(s,'utility')?s.gear.filter(g=>g.loc==='player').map(g=>'<button data-clean="'+g.type+'">Wash '+E.itemNames[g.type]+'</button>').join(''):'');
+ if(!pointerBusy)$('stock').innerHTML=nearRack.map(id=>{const available={...s.staged[id]};if(id==='stock')for(const [k,n] of Object.entries(s.stock))available[k]=(available[k]||0)+n;const pickup=Object.entries(available).filter(([k,n])=>n>0).map(([k,n])=>inventorySlot(k,n,true,o?.kind==='collect'&&o.item===k&&o.station===id).replace('data-collect=', 'data-rack="'+id+'" data-collect='));const drop=[...new Set(s.p.hands.filter(k=>k&&!['bag','trayDirty','trayEmpty'].includes(k)))].map(k=>'<button data-place="'+k+'" data-rack="'+id+'">Put down '+E.itemNames[k]+'</button>');return '<h2>'+E.fixtures.find(f=>f.id===id).label+' · tap to equip</h2><div class="itemGrid">'+pickup.join('')+'</div><div class="row">'+drop.join('')+'</div>'+(id==='stock'?rackStock():'')+s.gear.filter(g=>g.loc===id).map(g=>meter(g.id+' '+E.itemNames[g.type]+' dirt',g.dirt,100,true)).join('');}).join('')+inspectSupplies()+(E.adjacent(s,'utility')?s.gear.filter(g=>g.loc==='player').map(g=>'<button data-clean="'+g.type+'">Wash '+E.itemNames[g.type]+'</button>').join(''):'');
 }
 function selectItem(k,hand){if(k)enqueue({op:'equip',hand})}
 function clockLabel(seconds){const n=Math.max(0,Math.ceil(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
-function renderTimers(){stationCheck();$('mobileJobs').disabled=s.done;const day=Math.max(0,s.day-s.t),shift=Math.max(0,s.shift-s.t),d=day/s.day,f=shift/Math.max(1,s.shift-s.shiftStart);$('dayRemaining').textContent=clockLabel(day);$('shiftRemaining').textContent=clockLabel(shift);$('dayTimer').dataset.urgent=day<=60;$('shiftTimer').dataset.urgent=shift<=60;$('sandTop').setAttribute('y',28-20*d);$('sandTop').setAttribute('height',20*d);$('sandBottom').setAttribute('y',48-20*(1-d));$('sandBottom').setAttribute('height',20*(1-d));$('sandStream').style.visibility=quests.started&&!s.done?'visible':'hidden';$('watchArc').setAttribute('stroke-dasharray',(100*f)+' 100');$('watchArc').setAttribute('stroke',shift<=60?'#ff9a79':'#93dfad');$('watchHand').setAttribute('transform','rotate('+(360*f)+' 23 28.5)');$('dayTimer').title='Restaurant day · '+clockLabel(day)+' remaining';$('shiftTimer').title='Employee shift '+s.shiftNumber+' · '+clockLabel(shift)+' remaining';}
+function renderTimers(){stationCheck();checkSupply();$('mobileJobs').disabled=s.done;const day=Math.max(0,s.day-s.t),shift=Math.max(0,s.shift-s.t),d=day/s.day,f=shift/Math.max(1,s.shift-s.shiftStart);$('dayRemaining').textContent=clockLabel(day);$('shiftRemaining').textContent=clockLabel(shift);$('dayTimer').dataset.urgent=day<=60;$('shiftTimer').dataset.urgent=shift<=60;$('sandTop').setAttribute('y',28-20*d);$('sandTop').setAttribute('height',20*d);$('sandBottom').setAttribute('y',48-20*(1-d));$('sandBottom').setAttribute('height',20*(1-d));$('sandStream').style.visibility=quests.started&&!s.done?'visible':'hidden';$('watchArc').setAttribute('stroke-dasharray',(100*f)+' 100');$('watchArc').setAttribute('stroke',shift<=60?'#ff9a79':'#93dfad');$('watchHand').setAttribute('transform','rotate('+(360*f)+' 23 28.5)');$('dayTimer').title='Restaurant day · '+clockLabel(day)+' remaining';$('shiftTimer').title='Employee shift '+s.shiftNumber+' · '+clockLabel(shift)+' remaining';}
 function render(){renderTimers();if(s.done){$('jobBoard').open=false;document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}renderJobs();renderQuest();showNext();draw();$('mobileStats').innerHTML='<b>'+s.score+' pts</b><span class="statusValues">⚡ '+Math.round(s.p.energy)+'% · ☺ '+Math.round(s.satisfaction)+'%</span><span class="satisfactionTrack" title="Guest satisfaction"><i style="width:'+s.satisfaction+'%"></i></span>';$('profileinfo').textContent=s.p.name+' · '+s.p.height+' cm · '+s.p.style+' shirt · estimated reach cost varies by task';$('profile').value=String(s.p.profile);$('profile').disabled=true;$('stats').innerHTML=[['Clock',s.t.toFixed(1)+'s'],['Energy',Math.round(s.p.energy)+'%'],['Distance',(s.steps*.6).toFixed(1)+'m'],['Points',s.score],['Satisfaction',Math.round(s.satisfaction)+'%']].map(([a,b])=>'<div class="stat"><small>'+a+'</small><b>'+b+'</b></div>').join('');$('msg').dataset.kind=feedback.kind;$('msg').textContent=({success:'✓ DONE · ',blocked:'✗ NOT DONE · ',info:'→ '})[feedback.kind]+feedback.text;$('objectiveResult').dataset.kind=feedback.kind;$('objectiveResult').textContent=feedback.kind==='info'?'':$('msg').textContent;$('objectiveResult').title=$('objectiveResult').textContent;renderInventory();$('inspectToggle').disabled=!$('stock').innerHTML.trim();if($('inspectToggle').disabled){document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}$('inspectToggle').textContent=$('stock').innerHTML.trim()?'Nearby !':'Nearby';$('itemTray').style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');document.documentElement.style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');updateCamera();$('tasks').innerHTML=Object.entries(s.tables).map(([k,v])=>'<div>Table '+k.slice(1)+': '+['clean','needs wiping','tray & crumbs'][v]+'</div>').join('')+'<div>Toilet: '+(s.toilet?'needs cleaning':'clean')+'</div><div>Bin: '+(s.binLined?s.bin+'% full':'needs new liner')+'</div><div>Hands: '+(s.p.dirty?'wash required':'clean')+'</div>';$('report').innerHTML='Walking: '+(s.steps*.6).toFixed(1)+' metres / '+(s.steps*.6).toFixed(1)+' seconds<br>Events recorded: '+s.events.length+'<br>Day: '+clockLabel(s.day-s.t)+' remaining · Shift '+s.shiftNumber+': '+clockLabel(s.shift-s.t)+' remaining<br>NPC customers present: '+s.customers.length;const nearby=E.fixtures.filter(f=>E.adjacent(s,f.id));$('interact').textContent=near()?'Interact · '+near().label:'Interact';$('interact').disabled=!near()||s.done;
 $('nearActions').innerHTML=nearby.map(f=>'<button data-station="'+f.id+'">'+actionLabel(f)+'</button>').join('');}
 let session=null,me=0,partner=null,seq=0,personal=0,pointerBusy=false,queue=Promise.resolve(),pending=0,toastTimer,lastSent=0,failed=0;
@@ -1232,7 +1492,7 @@ function showLobby(){
 }
 function openTeam(){closePanels();$('notice').textContent='';showLobby()}
 function closePanels(){document.documentElement.dataset.menu='closed';document.documentElement.dataset.inspect='closed';$('mobileMenu').setAttribute('aria-expanded','false');$('inspectToggle').setAttribute('aria-expanded','false');$('jobBoard').open=false}
-function disconnected(message){guideId=null;board.close();social.close();lastHeard=0;exitKitchen();$('host').hidden=false;$('inviteField').value='';walkToken++;session=null;saveSession();partner=null;me=0;seq=0;s=E.create();quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:''};closePanels();render();showLobby();$('notice').textContent=message}
+function disconnected(message){endSupply();guideId=null;board.close();social.close();lastHeard=0;exitKitchen();$('host').hidden=false;$('inviteField').value='';walkToken++;session=null;saveSession();partner=null;me=0;seq=0;s=E.create();quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:''};closePanels();render();showLobby();$('notice').textContent=message}
 function roster(){
  $('roomTitle').textContent=partner?'Your crew':'Invite a teammate';
  $('roster').replaceChildren();
@@ -1310,9 +1570,9 @@ function enqueue(cmd,expectedStep){
    catch(err){
     // Network jitter may squeeze two otherwise spaced inputs into one rate
     // window. Retry a rejected selection once with the same sequence number.
-    if(err.status!==429||cmd.op!=='pick')throw err;
+    if(err.status!==429||!['pick','restock'].includes(cmd.op))throw err;
     await new Promise(resolve=>setTimeout(resolve,300));
-    if(current!==session||cmd.job!==inStation)return false;
+    if(current!==session||(cmd.op==='pick'?cmd.job!==inStation:restocking?.item!==cmd.item))return false;
     lastSent=Date.now();
     data=await request(body,current.token);
    }
@@ -1368,7 +1628,7 @@ const walkKeys=new Map(),directions={
 let walkTimer;
 function stopKeys(){clearTimeout(walkTimer);walkKeys.clear()}
 function canWalk(){
- return !document.hidden&&!s.done&&!social.open&&!counter.open&&!$('orders')?.open&&
+ return !document.hidden&&!s.done&&!social.open&&!counter.open&&!$('orders')?.open&&!$('storeroom')?.open&&
    (!multiplayer||!!session&&!lobby.open)&&document.documentElement.dataset.menu!=='open';
 }
 function leaveBoard(){
@@ -1385,7 +1645,7 @@ function stepKeys(held=false){
  walkTimer=setTimeout(()=>stepKeys(true),held?130:205);
 }
 document.addEventListener('keydown',e=>{
- if(social.open||counter.open||$('orders')?.open||(multiplayer&&(lobby.open||!session)))return;
+ if(social.open||counter.open||$('storeroom')?.open||$('orders')?.open||(multiplayer&&(lobby.open||!session)))return;
  if(e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||
     e.target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
  if(e.key==='Escape'){

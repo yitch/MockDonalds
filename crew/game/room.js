@@ -56,7 +56,7 @@ export function tick(room,now){
    const legacy=room.q.jobs.filter(j=>Q.counters[j.type]);
    for(const p of room.players)if(legacy.some(j=>j.id===p.active))p.active=null;
    room.q.jobs=room.q.jobs.filter(j=>!Q.counters[j.type]);
-   room.s.version='0.0.28';attach(room,0);Q.sync(room.q,room.s);save(room,0);
+   room.s.version='0.0.29';attach(room,0);Q.sync(room.q,room.s);save(room,0);
   }
   // Settle the cook's timer even when the other player is polling.
   if(!room.s.done)for(const j of room.q.jobs){
@@ -122,6 +122,7 @@ export function act(room,i,cmd,now){
   }else if(cmd.op==='step')ok=E.move(s,cmd.x,cmd.y,q.started);
   else if(cmd.op==='pickup')ok=E.collect(s,cmd.item,cmd.rack);
   else if(cmd.op==='work')ok=Q.work(q,s,cmd.station,i);
+  else if(cmd.op==='restock')ok=Q.restock(q,s,cmd.item,cmd.round,cmd.moves);
   else if(!q.started)msg='Pick up a tool or interact with a station.';
   else if(cmd.op==='pick'&&old?.owner===i&&old.id===cmd.job)ok=Q.pick(q,s,cmd.job,cmd.field,cmd.choice);
   else if(cmd.op==='cook'&&old?.owner===i&&old.id===cmd.job)ok=Q.cook(q,s,cmd.job,cmd.choice,now);
