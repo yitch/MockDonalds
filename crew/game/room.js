@@ -40,7 +40,7 @@ export function release(room,i){
   const {s,q,players}=room,a=players[i];if(!a)return;
   for(const j of Q.line(q,i))Q.unqueue(q,j.id,i);
   for(const j of q.jobs)if(j.owner===i&&!j.closed){delete j.owner;
-   if(j.prep){j.prep.start=null;j.prep.failed=false;j.prep.note=''}
+   if(j.prep){if(j.type==='burger'&&j.prep.start!=null)j.prep.index=0;j.prep.start=null;j.prep.failed=false;j.prep.note=''}
    if(!j.quest.step)j.quest=null}
   for(const g of s.gear)if(g.loc==='seat'+i){g.loc=g.type==='mop'?'cart':'stock';const rack=s.staged[g.loc];rack[g.type]=(rack[g.type]||0)+1}
   s.stock.liner+=a.p.inv.liner;
@@ -52,6 +52,12 @@ export function release(room,i){
   const reset=seat(i,0);Object.assign(a,{speech:null,p:{...reset.p,energy:a.p.energy,dirty:a.p.dirty},tray:reset.tray,active:null,seen:0});
 }
 export function tick(room,now){
+  if(!room.q.nextOrder){
+   const legacy=room.q.jobs.filter(j=>Q.counters[j.type]);
+   for(const p of room.players)if(legacy.some(j=>j.id===p.active))p.active=null;
+   room.q.jobs=room.q.jobs.filter(j=>!Q.counters[j.type]);
+   room.s.version='0.0.27';attach(room,0);Q.sync(room.q,room.s);save(room,0);
+  }
   // Settle the cook's timer even when the other player is polling.
   if(!room.s.done)for(const j of room.q.jobs){
    if(j.owner!=null&&j.prep)Q.expireOrder(j,room.players[j.owner].p,now);

@@ -95,9 +95,32 @@ console.log('PASS simultaneous invite redemption and shared shift rollover');
 const kitchens=create(now);
 join(kitchens,now);
 const get=(i)=>snapshot(kitchens,i,now);
-for(let round=0;round<3;round++)for(const type of Object.keys(Q.counters)){
- const i=round%2;
- const ticket=get(i).q.jobs.find(j=>j.type===type&&!j.closed);
+function travel(room,i,station){
+ const {s}=snapshot(room,i,now);
+ for(const [x,y] of Q.route(s,E,station)){
+  const p=room.players[i].p;
+  execute(room,i,{op:'step',x:x-p.x,y:y-p.y});
+ }
+}
+const firstOrders=Q.meals(kitchens.q).map(m=>m.orderId);
+assert.deepEqual(firstOrders,[101,102,103]);
+assert.deepEqual(Q.meals(kitchens.q).map(m=>m.parts[1].name),['Small fries','Medium fries','Large fries']);
+assert.equal(Q.meals(kitchens.q)[1].parts[2].name,'Lemon soda · no ice');
+assert(Q.meals(kitchens.q)[1].parts.some(p=>p.type==='fork'));
+for(let round=0;round<4;round++){
+ const orderId=101+round;
+ const meal=Q.meals(kitchens.q).find(m=>m.orderId===orderId);
+ const i=round%2,packer=1-i;
+ const pull=choice=>({op:'cook',job:meal.id,choice});
+ execute(kitchens,packer,{op:'claim',job:meal.id});
+ travel(kitchens,packer,'assembly');
+ assert(!act(kitchens,packer,pull(0),now).ok);
+ execute(kitchens,packer,pull(3)); // Napkin before the food is ready.
+ assert(!act(kitchens,packer,pull(3),now).ok);
+ for(const slot of [1,2,0]){
+ const ticket=get(i).q.jobs.find(j=>j.id===meal.parts[slot].job);
+ const type=ticket.type;
+ kitchens.players[packer].seen=now;
  const job=ticket.id;
  const command=choice=>({op:'cook',job,choice});
  assert.equal(act(kitchens,i,command(0),now).ok,false);
@@ -111,12 +134,18 @@ for(let round=0;round<3;round++)for(const type of Object.keys(Q.counters)){
  const before=get(i).points;
  const current=()=>Q.activeJob(get(i).q);
  const steps=Q.recipe(ticket).steps;
- if(type==='cold')assert.deepEqual(steps.slice(-4).map(t=>t.label),['Take lid','Fit lid','Add straw','Serve order']);
- if(type==='hot')assert.deepEqual(steps.slice(-3).map(t=>t.label),['Take lid','Fit lid','Serve order']);
+ if(type==='cold')assert.deepEqual(steps.slice(-4).map(t=>t.label),['Take lid','Fit lid','Add straw','Place on shelf']);
+ if(type==='hot')assert.deepEqual(steps.slice(-3).map(t=>t.label),['Take lid','Fit lid','Place on shelf']);
  for(let idx=0;idx<steps.length;idx++){
   const t=steps[idx];
   assert.equal(current().prep.index,idx);
-  if(t.ms){
+  if(type==='burger'&&idx===1){
+   const flip=current().prep.start;
+   assert.equal(flip,now);
+   execute(kitchens,i,command(0));
+   assert.equal(current().prep.start,flip);
+   now=flip+Math.floor(t.ms*.7);
+  }else if(t.ms){
    const energy=get(i).s.p.energy,otherEnergy=get(1-i).s.p.energy;
    execute(kitchens,i,command(0));execute(kitchens,i,command(0));
    assert.equal(get(i).s.p.energy,energy);
@@ -144,10 +173,27 @@ for(let round=0;round<3;round++)for(const type of Object.keys(Q.counters)){
  assert(get(i).points>before);
  assert.equal(get(1-i).s.score,get(i).s.score);
  assert.equal(act(kitchens,i,command(0),now).ok,false);
- assert.equal(get(i).q.jobs.filter(j=>j.type===type&&!j.closed).length,1);
+ assert.equal(meal.parts[slot].state,'ready');
+ assert.equal(Q.meals(kitchens.q).length,3);
+ kitchens.players[packer].seen=now;
+ execute(kitchens,packer,pull(slot));
+ assert.equal(meal.parts[slot].state,'packed');
+ assert(!act(kitchens,packer,pull(slot),now).ok);
+ }
+ if(meal.parts.length===5){
+  assert(!act(kitchens,packer,pull(0),now).ok);
+  execute(kitchens,packer,pull(4));
+ }
+ assert.equal(kitchens.q.served||0,round);
+ execute(kitchens,packer,pull(6));
+ assert.equal(kitchens.q.served,round+1);
+ assert(!act(kitchens,packer,pull(6),now).ok);
+ assert(!Q.meals(kitchens.q).some(m=>m.orderId===orderId));
+ assert.equal(Q.meals(kitchens.q).length,3);
 }
-assert.equal(kitchens.q.completed,12);
-console.log('PASS 12 kitchen orders, both players, early and late stops, wrong ingredients, service, replay and scoring');
+assert.equal(kitchens.q.completed,16);
+assert.equal(kitchens.s.score,kitchens.players.reduce((sum,p)=>sum+p.points,0));
+console.log('PASS 12 products + 4 handoffs, timed cooking, two players pulling in parallel, no early or duplicate handoff');
 
 const tired={energy:3},late={type:'burger',prep:{start:1000,index:0,misses:0}};
 assert.equal(Q.expireOrder(late,tired,5899),false);
@@ -338,4 +384,50 @@ console.log('PASS lid order, per-player injuries, energy floor, cold overflow, e
  assert.equal(room.s.score,room.players[0].points);
  assert.deepEqual(room.q.history.map(h=>h.target),['t2','t1']);
  console.log('PASS reverse table order, wipe before tray pickup, focus changes with a tray, and shared table protection');
+}
+
+{
+ const s=E.create(),q=Q.newState();Q.sync(q,s);
+ const guide=id=>Q.assist(q,s,id);
+ assert.equal(guide('t2').station,'cart');
+ assert.equal(guide('spill').item,'mop');
+ assert.equal(guide('toilet').item,'red');
+ assert.equal(guide('inside').item,'green');
+ assert.equal(q.active,null);
+ const walk=id=>{
+  for(const [x,y] of Q.route(s,E,id))assert(E.move(s,x-s.p.x,y-s.p.y));
+ };
+ walk('bin');assert(Q.work(q,s,'bin'));
+ assert.equal(guide('bin').station,'waste');
+ walk('waste');assert(Q.work(q,s,'waste'));
+ assert.equal(guide('bin').station,'wash');
+ walk('wash');assert(Q.work(q,s,'wash'));
+ assert.equal(guide('bin').item,'liner');assert.equal(guide('bin').station,'stock');
+ walk('stock');assert(E.collect(s,'liner'));assert(E.collect(s,'green'));
+ assert.equal(guide('bin').kind,'equip');
+ assert(E.equip(s,'liner'));assert.equal(guide('bin').station,'bin');
+ walk('bin');assert(Q.work(q,s,'bin'));
+ assert.equal(guide('bin'),null);assert.equal(q.active,null);
+ console.log('PASS contextual supply hints, hand switch, bin disposal and return without pinning a job');
+}
+{
+ const room=create(now);join(room,now);
+ const [a,b]=Q.meals(room.q);
+ execute(room,0,{op:'claim',job:a.id});
+ travel(room,0,'assembly');
+ assert(!act(room,0,{op:'cook',choice:6,job:a.id},now).ok);
+ assert(!act(room,1,{op:'cook',choice:3,job:a.id},now).ok);
+ execute(room,0,{op:'cook',choice:3,job:a.id});
+ assert.equal(b.parts[3].state,'ready');
+ assert.equal(a.parts[3].state,'packed');
+ const burger=b.parts[0].job;
+ execute(room,1,{op:'claim',job:burger});travel(room,1,'grill');
+ const cook={op:'cook',job:burger,choice:0};
+ execute(room,1,cook);now+=3100;execute(room,1,cook);
+ const patty=room.q.jobs.find(j=>j.id===burger);
+ assert.equal(patty.prep.start,now);
+ now+=4000;tick(room,now);assert(patty.prep.failed);
+ execute(room,1,cook);assert.equal(patty.prep.index,0);
+ assert.equal(b.parts[0].state,'waiting');
+ console.log('PASS ticket isolation, early handoff refusal and automatic second-side overrun');
 }

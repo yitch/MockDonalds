@@ -67,16 +67,23 @@ function counterTarget(j,step,level){
   if(label==='Take lid')return box(454,211,74,68,'Take lid');
   if(label==='Fit lid')return box(204,147,132,56,'Fit lid',true);
   if(label==='Add straw')return box(458,64,66,97,'Straw');
-  if(label==='Serve order')return box(204,147,132,127,'Serve',true);
+  if(label==='Place on shelf')return box(204,147,132,127,'Shelf',true);
   if(step.ms)return box(208,164,124,110,j.prep.start==null?(hot?'Brew':'Pour'):level<.6?'Wait':level<=.88?'Stop!':'Late',true);
  }
+ if(j.type==='pack'){
+  if(label==='Hand over order')return box(39,200,462,113,'Hand over',true);
+  return null;
+ }
  if(j.type==='fries'){
-  if(label==='Load basket'||step.ms)return box(100,116,201,155,step.ms&&j.prep.start!=null?'Lift':'Basket',true);
-  if(label==='Drain fries'||label==='Fill carton'||label==='Serve order')return box(365,141,146,145,label==='Serve order'?'Serve':label==='Drain fries'?'Drain':'Pack');
+  if(label==='Load basket'||step.ms)return box(73,100,195,130,step.ms&&j.prep.start!=null?(level<.6?'Wait':'Lift'):'Basket');
+  if(step.choices.length===3)return box(347+j.variant%3*55,157,50,77,'Box');
+  if(label==='Drain fries'||label==='Salt')return box(347,53,160,91,label==='Salt'?'Salt':'Drain');
+  if(label==='Fill box')return box(385,154,86,83,'Fill');
+  if(label==='Place on shelf')return box(31+162*Q.meals(quests).findIndex(t=>t.orderId===j.orderId),263,151,71,'Shelf',true);
  }
  if(j.type==='burger'){
-  if(step.ms)return box(155,106,226,128,j.prep.start==null?'Grill':j.prep.index?'Lift':'Flip');
-  if(label==='Serve order')return box(149,78,243,176,'Serve');
+  if(step.ms)return box(155,106,226,128,j.prep.start==null?'Grill':level<.6?'Wait':j.prep.index?'Lift':'Flip');
+  if(label==='Place on shelf')return box(149,78,243,176,'Shelf');
  }
  return null;
 }
@@ -141,6 +148,64 @@ function drawCounter(j,level,now){
  box(10,247,520,91,16,'#ad5e32');box(6,234,528,86,14,'#e59b53');box(8,236,524,10,4,'#ffd28a',null);
  for(let i=0;i<7;i++)box(20+i*74,326,49,3,1,'#7f412a',null);
  oval(270,309,207,16,'#642f1e36');
+ function carton(x,y,size,filled){
+  ctx.save();ctx.translate(x,y);const k=[.36,.44,.52][size];ctx.scale(k,k);
+  box(-56,-74,112,88,11,'#932c21');
+  if(filled)batch(0,-54);
+  box(-59,-60,118,85,[7,7,19,19],red);
+  path([[-55,-51],[0,-39],[55,-51]],cream,5);
+  word('SML'[size],0,7,41,gold);
+  ctx.restore();
+ }
+ function dish(part,x,y,scale=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  if(part.type==='fries')carton(0,15,Q.sizes.findIndex(size=>part.name.startsWith(size)),true);
+  if(part.type==='burger'){
+   box(-33,10,66,13,6,'#e79631');box(-35,-3,70,15,7,'#75371f');
+   if(part.name.includes('Garden')){
+    path([[-33,-3],[31,-3]],red,5);path([[-33,1],[-15,4],[8,0],[32,3]],'#99bd4d',5);
+   }else path([[-34,0],[-16,4],[6,-1],[32,2]],gold,5);
+   box(-34,-23,68,21,[19,19,3,3],'#faa743');
+   if(part.name.includes('sesame'))for(let i=0;i<7;i++)oval(-21+i*7,-13-(i%2)*4,2,1,cream);
+  }
+  if(part.type==='cold'||part.type==='hot'){
+   const iced=part.type==='cold';
+   if(iced)path([[0,-20],[5,-34],[14,-34]],red,4);
+   box(-17,-21,34,48,6,iced?'#a9dad8':red);
+   box(-21,-24,42,8,4,cream);box(-14,-4,28,13,1,iced?(part.name.includes('Lemon')?'#efbc24':'#8a512c'):gold,null);
+  }
+  if(part.type==='napkin'){
+   for(let i=0;i<3;i++)box(-25+i*4,-20-i*3,44,45,3,'#fffbee','#947346',1.5);
+   path([[-14,12],[22,-21]],'#dcbf8b',1.7);
+  }
+  if(part.type==='fork'){
+   box(-20,-28,41,55,4,'#f8deac','#986e3c',2);
+   path([[-7,18],[-7,-14]],dark,4);path([[-13,-21],[-13,-11],[-1,-11],[-1,-21]],dark,3);
+   path([[10,18],[10,-11]],dark,4);oval(10,-14,6,10,dark);
+  }
+  ctx.restore();
+ }
+ if(j.type==='pack'){
+  const cells=j.parts;
+  box(23,42,494,143,13,'#566760');box(26,46,488,29,7,'#283d39',null);
+  word('PASS   /   #'+j.orderId,270,67,17,cream);
+  cells.forEach((part,i)=>{
+   const x=70+100*i,ready=part.state==='ready';
+   box(x-40,84,81,89,8,ready?'#fff1ca':'#34453f',ready?'#f8bb44':'#20332b',2);
+   if(ready)dish(part,x,120,.91);
+   else word(part.state==='packed'?'✓':'···',x,129,23,part.state==='packed'?'#9ce1ac':'#efdbb9');
+   word(part.state==='packed'?'Packed':ready?({hot:'Hot',cold:'Drink',burger:'Burger',fries:'Fries',napkin:'Napkin',fork:'Utensils'})[part.type]:'Cooking',x,162,14,ready?dark:cream);
+  });
+  box(39,200,462,113,15,'#ae3925');box(50,209,440,95,10,'#f2c788');
+  box(58,216,424,79,8,'#fff4d3','#d39059',2);
+  cells.forEach((part,i)=>{
+   const x=103+84*i;
+   if(part.state==='packed')dish(part,x,254,1);
+   else oval(x,258,27,11,'#f1debc');
+  });
+  word(j.closed?'SERVED  ✓':'TRAY   #'+j.orderId,270,358,21,dark);
+  return;
+ }
  const hot=j.type==='hot';
  if(hot||j.type==='cold'){
   const drink=hot?(j.variant%2?'Cocoa':'Coffee'):(j.variant%2?'Lemon soda':'Cola');
@@ -159,6 +224,7 @@ function drawCounter(j,level,now){
   box(247,114,46,16,5,'#819391');box(258,128,24,11,3,dark);
   box(93,274,354,34,9,steel);box(97,277,346,6,3,light,null);
   for(let k=0;k<19;k++)box(110+17*k,289,8,9,4,'#495553',null);
+  if(done('No ice')){box(22,99,64,45,6,cream);word('NO ICE',54,126,14,red)}
   if(!cup){
    box(213,235,114,30,12,'#fff5dd30','#ffdc91',1.5);word('Place cup',270,255,14,cream);
   }else{
@@ -225,28 +291,39 @@ function drawCounter(j,level,now){
   }
 
  }else if(j.type==='fries'){
-  box(42,42,319,244,21,'#869694');box(37,34,324,247,20,steel);
-  box(49,46,300,56,12,red);word('FRY   •   01',160,81,23,cream);
-  oval(312,74,10,10,run?'#93bf5e':'#fdd261',dark);
-  box(61,120,276,123,12,dark);box(69,130,260,105,10,'#d37a1f',null);
-  const drop=run?28:0;
+  const size=j.variant%3,chosen=done(Q.sizes[size]+' box'),filled=done('Fill box');
+  box(26,43,296,201,18,steel);box(34,52,280,40,9,red);
+  word('FRY',69,79,17,cream);oval(287,71,9,9,run?'#93bf5e':gold,dark);
+  box(40,104,268,109,12,dark);box(48,111,252,95,9,'#d37a1f',null);
   if(!done('Drain fries')){
-   if(p.index>0)batch(202,183+drop);
-   box(108,122+drop,186,77,8,'#dedfbe52',dark);
-   for(let x=119;x<292;x+=13)path([[x,125+drop],[x,196+drop]],'#f4e7bc',2);
-   for(let y=136;y<200;y+=15)path([[112,y+drop],[290,y+drop]],'#f4e7bc',2);
-   box(174,184+drop,51,21,6,steel);box(184,193+drop,32,79,10,'#572d25');
+   const drop=run?18:0;
+   if(p.index)batch(172,157+drop);
+   box(81,109+drop,183,68,7,'#dedfbe52');
+   for(let x=90;x<260;x+=12)path([[x,113+drop],[x,172+drop]],cream,1.6);
+   for(let y=122;y<177;y+=14)path([[84,y+drop],[261,y+drop]],cream,1.5);
+   box(154,163+drop,36,62,7,dark);
   }
-  for(let i=0;i<(run?46:9);i++){
-   const a=(now*.023+i*19)%103;
-   oval(86+i*61%231,230-a,2+i%5,2+i%5,'#ffd06075','#ffefa3',1.4);
-  }
-  if(run)steam(203,132);
-  box(374,208,125,75,9,steel);box(364,258,149,26,10,'#566967');
-  if(done('Drain fries'))batch(435,227);
-  if(done('Salt')||done('Paprika'))for(let i=0;i<30;i++)oval(391+i*37%90,170+i*19%54,2,2,done('Salt')?'#fff':'#be4324');
-  if(done('Fill carton')){box(382,206,106,71,[4,4,18,18],red);word('M',435,254,34,gold)}
-  else word('DRAIN',436,250,15,dark);
+  for(let i=0;i<(run?40:8);i++)oval(56+i*61%238,204-(now*.022+i*19)%85,2+i%4,2+i%4,'#ffd06066','#ffefa3',1);
+  if(run)steam(171,116);
+  box(337,43,180,202,13,steel);
+  box(346,53,162,91,9,'#785035');
+  if(done('Drain fries')&&!filled){
+   ctx.save();ctx.translate(428,121);ctx.scale(.8,.8);batch(0,0);ctx.restore();
+   if(done('Salt'))for(let i=0;i<20;i++)oval(384+i*33%88,80+i*19%43,2,2,'white');
+  }else word(filled?'BOXED':'DRAIN',427,104,16,cream);
+  if(!chosen){
+   for(let i=0;i<3;i++)carton(372+55*i,212,i,false);
+  }else carton(428,218,size,filled);
+  box(23,256,494,88,12,'#3d5149');
+  Q.meals(quests).forEach((m,i)=>{
+   const x=32+i*162,part=m.parts.find(t=>t.type==='fries');
+   const on=m.orderId===j.orderId;
+   box(x,264,151,71,8,on?'#fff0c8':'#253b37',on?gold:'#63776a',2);
+   word('#'+m.orderId,x+42,291,18,on?dark:cream);
+   word(part.state==='packed'?'Packed':part.state==='ready'?'Ready':'Slot',x+42,313,14,on?dark:cream);
+   if(part.state==='ready')carton(x+110,315,m.variant%3,true);
+   else word('SML'[m.variant%3],x+112,311,26,on?'#ac4727':'#96b2a3');
+  });
  }else{
   box(29,78,480,203,20,'#6d7672');box(23,66,494,200,18,steel);
   box(33,77,474,171,12,'#443a35');
@@ -267,8 +344,8 @@ function drawCounter(j,level,now){
   }else{
    box(83,52,374,229,18,'#d18a4b');box(96,64,348,203,12,'#f7bc76','#ae6b32',2);
    box(125,82,290,168,18,cream,'#d28e4e',2);
-   if(!done('Bottom bun'))word('Build here',270,173,21,'#a36139');
-   if(done('Bottom bun'))box(171,207,198,35,[5,5,24,24],'#e59932');
+   if(!(done('Plain bun')||done('Sesame bun')))word('Build here',270,173,21,'#a36139');
+   if((done('Plain bun')||done('Sesame bun')))box(171,207,198,35,[5,5,24,24],'#e59932');
    if(done('Patty'))patty(270,182,209,true);
    if(done('Cheese')){box(165,170,210,13,6,gold);path([[183,180],[217,191],[249,178]],gold,6)}
    if(done('Pickles'))for(let i=0;i<4;i++)oval(195+i*50,162,27,9,'#84a23d','#46501f');
@@ -276,7 +353,7 @@ function drawCounter(j,level,now){
    if(done('Tomato'))for(let i=0;i<3;i++)oval(203+67*i,157,39,11,'#df4d2c','#94301e');
    if(done('Top bun')){
     box(168,90,204,61,[55,55,9,9],'#e9982c');
-    for(let i=0;i<16;i++)oval(194+(i*57)%152,106+(i*17)%34,4,2,cream);
+    if(done('Sesame bun'))for(let i=0;i<16;i++)oval(194+(i*57)%152,106+(i*17)%34,4,2,cream);
    }
   }
  }
@@ -284,12 +361,12 @@ function drawCounter(j,level,now){
 
 function draw(){for(let y=0;y<E.HEIGHT;y++)for(let x=0;x<E.WIDTH;x++){const f=E.fixtures.some(f=>E.distanceTo(f,x,y)===0);rect(x*T,y*T,T,T,(x+y)%2?(y>4?'#f5d89b':'#cbd5da'):(y>4?'#fff1d0':'#e9eff1'));if(!E.valid(s,x,y)&&!f){rect(x*T,y*T,T,T,'#c6291f');rect(x*T,y*T,T,5,'#ffc72c');rect(x*T,y*T+28,T,4,'#8f211b');}}
 lightFloor();
-const objective=Q.objective(quests,s);
+const objective=toolHint()||Q.objective(quests,s);
 const target=objective?.station?E.fixtures.find(f=>f.id===objective.station):null;
 mapLabel('KITCHEN',E.WIDTH*T/2,12,'#33434c','#fff',12);mapLabel('DINING',E.WIDTH*T/2,4*T+21,'#a12319','#fff',12);
 for(const f of E.fixtures){
  if(f===target){
-  c.save();c.shadowColor='#f5a91b';c.shadowBlur=18;
+  c.save();c.shadowColor='#f5a91b';c.shadowBlur=objective.goal?26:18;
   rect(f.x*T-2,f.y*T-2,(f.w||1)*T+4,T+4,'#fff1a1');c.restore();
  }
  drawFixture(f);const x=f.x*T+(f.w||1)*T/2,y=f.y*T;mapLabel(({stock:'Supplies',wash:'Handwash',trayReturn:'Trays',bin:'Bin',cart:'Cart'})[f.id]||f.label,x,y+T-1,'#fff8e5','#322a22',10);}
@@ -533,7 +610,7 @@ function drawMapMarker(f,o){
  const task=o.kind==='wait'?'Wait':o.kind==='collect'?'Pick up '+E.itemNames[o.item].toLowerCase():
    f.id==='bin'&&s.p.inv.trayDirty?'Empty tray':f.id==='spill'?'Mop spill':ready?'Tap here':f.label;
  const job=Q.open(quests,s).find(j=>j.target===f.id&&j.id===quests.active?.jobId);
- const action=job?task+'  ·  '+(job.due<=s.t?'Late':timeLabel(job)):task;
+ const action=o.goal&&o.kind!=='collect'?o.label:job?task+'  ·  '+(job.due<=s.t?'Late':timeLabel(job)):task;
  c.save();
  c.font='bold 10px sans-serif';c.textAlign='center';
  const w=Math.ceil(c.measureText(action).width)+14,cx=Math.max(w/2+2,Math.min(E.WIDTH*T-w/2-2,x));
@@ -558,7 +635,7 @@ function drawMapMarker(f,o){
 }
 // Prefer a usable fixture, even if a different job is pinned.
 function near(){
- const p=s.p,nearby=E.fixtures.filter(f=>E.adjacent(s,f.id)&&!['office','assembly','pickup'].includes(f.id));
+ const p=s.p,nearby=E.fixtures.filter(f=>E.adjacent(s,f.id)&&!['office','pickup'].includes(f.id));
  const score=f=>{
   if(f.id==='bin'&&p.inv.trayDirty||f.id==='trayReturn'&&p.inv.trayEmpty||f.id==='waste'&&p.inv.bag)return 6;
   if(f.kind==='table'&&s.tables[f.id]&&p.equipped==='blue'||f.id==='spill'&&p.inv.mop||
@@ -574,6 +651,13 @@ function rackOpen(open){
  document.documentElement.dataset.inspect=open?'open':'closed';
  $('inspectToggle').setAttribute('aria-expanded',String(open));
 }
+let guideId=null;
+function toolHint(){
+ if(!guideId)return null;
+ const o=Q.assist(quests,s,guideId,me);
+ if(!o)guideId=null;
+ return o;
+}
 function pickTool(item,rack){
  enqueue({op:'pickup',item,rack});
 }
@@ -582,11 +666,12 @@ function interact(id){
  const f=id?E.fixtures.find(t=>t.id===id):near();
  if(!f||!E.adjacent(s,f.id)){feedback={kind:'blocked',text:'Move next to a table or station.'};render();return}
  ++walkToken;leaveBoard();
+ if(['table','toilet','shelf','spill'].includes(f.kind)||f.id==='bin'&&!s.p.inv.trayDirty)guideId=f.id;
  if(f.kind==='rack'){rackOpen(true);return}
  if(Object.values(Q.counters).includes(f.id)){
   if(quests.active?.target===f.id&&!quests.active.done){enterStation();return}
   const orders=Q.open(quests,s).filter(j=>j.target===f.id&&!Q.reserved(j,me));
-  if(orders.length===1)chooseJob(orders[0].id);else showJobs();
+  if(orders.length===1)chooseJob(orders[0].id);else openOrders(f.id);
   return;
  }
  enqueue({op:'work',station:f.id});
@@ -647,7 +732,7 @@ inputSurface.addEventListener('pointerup',ev=>{if(!gesture||gesture.id!==ev.poin
  if(Object.values(Q.counters).includes(f.id)){
   if(quests.active?.target===f.id&&!quests.active.done){headToStation();return}
   const orders=Q.open(quests,s).filter(j=>j.target===f.id);
-  if(orders.length===1)chooseJob(orders[0].id);else showJobs();
+  if(orders.length===1)chooseJob(orders[0].id);else openOrders(f.id);
   return;
  }
  if(!E.adjacent(s,f.id)){clickWalk(x,y,f);return;}interact(f.id);return;}if(Math.abs(x-s.p.x)+Math.abs(y-s.p.y)===1)move(x-s.p.x,y-s.p.y);else if(E.valid(s,x,y))clickWalk(x,y);});
@@ -677,19 +762,72 @@ const counter=$('counter');
 let inStation=0,serverDelta=0,kitchenBusy=false,sceneFrame=0,kitchenKey='',counterError='';
 function orderIcon(type){
  const art={
+  pack:'<path fill="#f2bd6b" d="M5 9H35V37H5Z"/><path d="M5 17H35M15 8Q20 -2 25 8" fill="none"/><path stroke="#236452" stroke-width="4" fill="none" d="M12 25L18 31L28 21"/>',
   hot:'<path fill="none" d="M13 10Q8 6 13 3M20 10Q15 6 20 3M27 10Q22 6 27 3"/><path fill="#bd3928" d="M8 16H32L29 37H11Z"/><rect x="6" y="12" width="28" height="6" rx="2" fill="#693d28"/><circle fill="#ffce60" cx="20" cy="26" r="5"/>',
   cold:'<path fill="#a5d0d5" d="M8 13H33L29 37H12Z"/><path fill="#ac5634" d="M10 22H31L29 37H12Z"/><path fill="none" d="M21 14L25 5H33"/><rect x="6" y="11" width="29" height="5" rx="2" fill="#fff"/>',
   fries:'<path fill="#ffbe37" d="M10 26L4 6L10 5L14 16V2H20V14L24 4L29 5L27 16L32 6L37 9L31 27Z"/><path fill="#cb3924" d="M4 16Q20 25 36 16L32 37H8Z"/><circle cx="20" cy="28" r="4" fill="#ffda73"/>',
   burger:'<rect x="4" y="23" width="32" height="11" rx="5" fill="#eda440"/><rect x="3" y="18" width="34" height="9" rx="4" fill="#8c4824"/><path fill="#84ae3d" d="M2 15H38V21L31 19L24 22L19 19L10 21L2 20Z"/><path fill="#ffba45" d="M3 16Q4 4 20 4Q36 4 37 16Z"/>'};
  return '<svg viewBox="0 0 40 40" aria-hidden="true" stroke="#67311c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+art[type]+'</svg>'
 }
+const board=$('orders');
+let orderFocus='';
+function openOrders(station=''){
+ if(s.done)return;
+ ++walkToken;stopKeys();leaveBoard();exitKitchen();
+ orderFocus=station;
+ board.dataset.last="";renderOrders();
+ if(!board.open)board.showModal();
+}
+$('ordersBtn').onclick=()=>openOrders();
+$('closeOrders').onclick=()=>board.close();
+$('counterOrders').onclick=()=>openOrders();
+$('orderCards').onclick=e=>{
+ const b=e.target.closest('button[data-ticket]');
+ if(!b||b.disabled)return;
+ board.close();chooseJob(Number(b.dataset.ticket));
+};
+function renderOrders(){
+ if(s.done&&board.open)board.close();
+ const meals=Q.meals(quests),ready=meals.filter(m=>m.parts.every(t=>t.state!=='waiting')).length;
+ $('ordersBtn').textContent=ready?'Orders · '+ready+' ready':'Orders · '+meals.length;
+ $('ordersBtn').disabled=s.done;
+ $('ordersBtn').classList.toggle('ready',!!ready);
+ if(!board.open&&board.dataset.last)return;
+ $('servedCount').textContent=(quests.served||0)+' served';
+ function status(j){
+  if(Q.reserved(j,me))return 'Crew';
+  if(j.id===quests.active?.jobId)return 'Yours';
+  if(j.queuedBy===me)return 'Pinned';
+  return j.prep?'Resume':'Start';
+ }
+ const html=meals.map(m=>{
+  const food=m.parts.filter(t=>!t.extra),filled=food.filter(t=>t.state!=='waiting').length;
+  const rows=food.map(t=>{
+   const j=quests.jobs.find(j=>j.id===t.job&&!j.closed);
+   const label=t.state==='packed'?'Packed':t.state==='ready'?'On shelf':j?status(j):'Waiting';
+   return '<button class="dish '+t.state+(j&&orderFocus===j.target?' focus':'')+'" '+
+    (j?'data-ticket="'+j.id+'" ':'')+(!j||Q.reserved(j,me)?'disabled':'')+'>'+
+    orderIcon(t.type)+'<span>'+t.name+'</span><small>'+label+'</small></button>';
+  }).join('');
+  const extras=m.parts.filter(t=>t.extra).map(t=>(t.state==='packed'?'✓ ':'')+t.name).join(' + ');
+  return '<section class="meal'+(filled===3?' full':'')+'"><div class="mealTop"><strong>#'+m.orderId+'</strong><span>'+
+   (filled===3?'Ready to pack':filled+' / 3 made')+'</span></div>'+rows+
+   '<div class="addOns">'+extras+'</div><button class="packBtn'+(orderFocus==='assembly'?' focus':'')+
+   '" data-ticket="'+m.id+'" '+(Q.reserved(m,me)?'disabled':'')+'>'+
+   (Q.reserved(m,me)?'Crew packing':m.parts.every(t=>t.state==='packed')?'Hand over':m.prep?'Resume packing':'Pack')+' #'+m.orderId+'</button></section>';
+ }).join('');
+ if(html!==board.dataset.last&&!pointerBusy){$('orderCards').innerHTML=html;board.dataset.last=html}
+}
 function kitchenBoard(jobs,line){
+ renderOrders();
  const panel=$('kitchenJobs');
  const html=Object.keys(Q.counters).map(type=>{
-  const j=jobs.find(j=>j.type===type);if(!j)return '';
+  const options=jobs.filter(j=>j.type===type);
+  const j=options.find(j=>j.id===quests.active?.jobId)||options.find(j=>!Q.reserved(j,me)&&
+   (type!=='pack'||j.parts.every(t=>t.state!=='waiting')))||options.find(j=>!Q.reserved(j,me))||options[0];if(!j)return '';
   const taken=Q.reserved(j,me),position=line.indexOf(j)+1;
   const status=jobStatus(j,position,quests.active?.jobId===j.id);
-  return '<button data-job="'+j.id+'" '+(taken?'disabled':'')+(position?' data-waiting':'')+'>'+orderIcon(type)+'<span>'+Q.stationNames[type]+'<small>'+(status||((j.prep?'Resume · ':'')+Q.recipe(j).name))+'</small></span></button>'
+  return '<button data-job="'+j.id+'" '+(taken?'disabled':'')+(position?' data-waiting':'')+'>'+orderIcon(type)+'<span>#'+j.orderId+' '+Q.stationNames[type]+'<small>'+(status||((j.prep?'Resume · ':'')+Q.recipe(j).name))+'</small></span></button>'
  }).join('');
  if(panel.dataset.last!==html){panel.innerHTML=html;panel.dataset.last=html}
 }
@@ -723,20 +861,27 @@ function counterSpot(ev){
  const j=Q.activeJob(quests);
  if(!counter.open||j?.id!==inStation||j.closed)return null;
  const step=Q.recipe(j).steps[j.prep.index],pct=j.prep.start==null?0:(Date.now()+serverDelta-j.prep.start)/step.ms;
- const a=counterTarget(j,step,pct);if(!a)return null;
+ const a=counterTarget(j,step,pct);
  const b=$('food').getBoundingClientRect(),k=Math.min(b.width/540,b.height/378);
  const x=(ev.clientX-b.left-b.width/2)/k+270,y=(ev.clientY-b.top-b.height/2)/k+189;
+ if(j.type==='pack'&&j.prep.index<j.parts.length&&y>=78&&y<=179){
+  const i=Math.floor((x-20)/100);return j.parts[i]?.state==='ready'?i:null;
+ }
+ if(j.type==='fries'&&step.choices.length===3&&x>=344&&x<509&&y>=146&&y<241)return Math.floor((x-344)/55);
+ if(!a)return null;
  // Pad small dispensers for touch and include the label itself.
  const dx=Math.abs(x-a.x-a.w/2),dy=Math.abs(y-a.y-a.h/2);
  const tagX=Math.max(43,Math.min(497,a.x+a.w/2)),tagY=a.below?a.y+a.h+19:a.y-19;
  if(dx<=Math.max(a.w/2+3,21/k)&&dy<=Math.max(a.h/2+3,21/k)||
     Math.abs(x-tagX)<=a.tag.length*4.5+11&&Math.abs(y-tagY)<16)
-   return step.choices.indexOf(step.label);
+   return step.label==='Hand over order'?6:step.choices.indexOf(step.label);
  return null;
 }
 $('food').addEventListener('pointermove',e=>$('food').classList.toggle('aim',counterSpot(e)!=null));
 $('food').addEventListener('click',e=>{const i=counterSpot(e);if(i!=null)counterInput(i)});
 function kitchenHint(j,step,running){
+ if(j.type==='pack'&&step.label!=='Hand over order')return 'Pull ready items in any order. The shelf updates as your crew cooks.';
+ if(step.label==='Sear second side')return 'Side two is cooking. Lift in the striped zone.';
  const hazard=Q.hazards[j.type];
  if(step.ms){
   const risk=hazard?' Full overrun costs '+hazard.cost+' energy.':'';
@@ -749,7 +894,10 @@ function kitchenHint(j,step,running){
   case 'Paper cup':case 'Cold cup':return 'Tap the glowing cup stack on the left.';
   case 'Add milk':return 'Tap the milk carton to top up the cup.';
   case 'Add ice':return 'Tap the ice bin above the cups.';
-  case 'Serve order':return 'Tap the finished order to serve it.';
+  case 'No ice':return 'Leave the cup empty. Choose No ice below.';
+  case 'Place on shelf':return 'Send this item to the shelf for #'+j.orderId+'.';
+  case 'Fill box':return 'Tap the box to fill it with fries.';
+  case 'Hand over order':return 'Tap the tray to hand over the complete order.';
  }
  return step.choices.length>1?'Match the highlighted item to the ticket.':'Tap the glowing item or use the button.';
 }
@@ -757,7 +905,7 @@ function kitchenHint(j,step,running){
 function updateStation(){
  const j=Q.activeJob(quests);if(!counter.open||j?.id!==inStation)return;
  const p=j.prep,order=Q.recipe(j),step=order.steps[p.index],running=p.start!=null;
- const key=[j.id,p.index,p.start,p.note,j.closed,counterError].join('/');
+ const key=[j.id,p.index,p.start,p.note,j.closed,counterError,j.parts?.map(t=>t.state).join()].join('/');
  $('orderTime').textContent=j.closed?'+'+j.points+' pts':timeLabel(j);
  const energy=Math.round(s.p.energy);
  $('energyChip').style.setProperty('--value',energy+'%');
@@ -767,21 +915,29 @@ function updateStation(){
  if(kitchenKey===key)return;
  kitchenKey=key;
  $('stationName').textContent=Q.stationNames[j.type];
- $('ticketID').textContent='Order #'+String(j.id).padStart(3,'0')+'   /   '+(j.closed?'Served':'Step '+(p.index+1)+' of '+order.steps.length);
+ const packing=j.type==='pack',pulling=packing&&p.index<j.parts.length;
+ $('ticketID').textContent='Order #'+j.orderId+'   /   '+(j.closed?(packing?'Served':'On shelf'):'Step '+(p.index+1)+' of '+order.steps.length);
  $('orderName').textContent=order.name;
- $('ingredients').textContent=j.type==='burger'?order.steps.slice(2,-1).map(t=>t.label).join(' · '):
-  j.type==='fries'?'Fry · Drain · Season · Pack':j.type==='hot'?'Cup · Brew · '+(order.name.includes('milk')?'Milk · ':'')+'Lid · Serve':'Cup · Ice · Pour · Lid · Straw · Serve';
+ $('ingredients').textContent=packing?j.parts.map(t=>t.name).join(' • '):j.type==='burger'?order.steps.slice(2,-1).map(t=>t.label).join(' · '):
+  j.type==='fries'?'Drain · Salt · '+order.size+' box · Shelf':j.type==='hot'?'Cup · Brew · '+(order.name.includes('milk')?'Milk · ':'')+'Lid · Shelf':'Cup · '+order.steps[1].label+' · Pour · Lid · Straw';
  $('stamps').innerHTML=order.steps.map((_,i)=>'<i class="'+(i<p.index?'filled':i===p.index?'here':'')+'"></i>').join('');
- $('instruction').textContent=j.closed?'Order served!':p.failed?'Reset the station':running?'Watch the marker':
+ $('instruction').textContent=j.closed?(packing?'Order served!':'On shelf · #'+j.orderId):p.failed?'Reset the station':running?(p.index===1&&j.type==='burger'?'Searing side two':'Watch the marker'):
+  pulling?(step.label==='Waiting for food'?'Waiting for food':'Pull from shelf'):
   j.type==='burger'&&step.choices.length>1?'Add '+step.label.toLowerCase():step.label;
  $('counterHint').classList.toggle('warn',!!p.note||!!counterError);
- $('counterHint').textContent=counterError||p.note||(j.closed?'You earned '+j.points+' points.'+(p.misses?'':' Perfect order!'):kitchenHint(j,step,running));
+ $('counterHint').textContent=counterError||p.note||(j.closed?(packing?'Meal handed over.':'Ready for Assembly.')+' +'+j.points+' pts':kitchenHint(j,step,running));
  $('band').hidden=!step?.ms;
- const opts=j.closed?['Choose next job']:running?[p.failed?'Reset timer':step.stop]:step.choices;
+ $('choices').classList.toggle('packing',pulling);
+ const opts=j.closed?['Order board']:running?[p.failed?'Reset timer':step.stop]:step.choices;
  $('choices').replaceChildren(...opts.map((label,i)=>{
   const b=document.createElement('button');b.textContent=label;b.className=running?'stop':'';
-  b.classList.toggle('nextGlow',opts.length===1||step.label===label);
-  b.onclick=()=>{if(j.closed){exitKitchen();showJobs();return}counterInput(i)};return b;
+  if(pulling){
+   const part=j.parts[i];b.disabled=part.state!=='ready';
+   b.textContent=(part.state==='packed'?'✓ ':part.state==='waiting'?'Waiting · ':part.extra?'Add ':'Pull ')+part.name;
+   b.classList.toggle('packed',part.state==='packed');
+  }
+  b.classList.toggle('nextGlow',!b.disabled&&(pulling||opts.length===1||step.label===label));
+  b.onclick=()=>{if(j.closed){openOrders();return}counterInput(step.label==='Hand over order'?6:i)};return b;
  }));
 }
 async function counterInput(i){
@@ -813,6 +969,7 @@ function animateKitchen(){
 }
 let stacking=false;
 function shortJob(j){
+ if(j.orderId)return '#'+j.orderId+' '+Q.stationNames[j.type];
  return j.type==='table'?'Table '+j.target.slice(1):
   Q.stationNames[j.type]||({spill:'Spill',shelf:'Shelf',bin:'Bin',toilet:'Restroom'})[j.type];
 }
@@ -836,7 +993,7 @@ function renderStack(){
 function showNext(){
  const label=$('objectiveTag'),line=Q.line(quests,me);
  label.toggleAttribute('data-next',!!line.length&&!s.done);
- if(line.length&&!s.done&&!near())label.textContent='Also · '+shortJob(line[0])+(line.length>1?' +'+(line.length-1):'');
+ if(line.length&&!s.done&&!near()&&!guideId)label.textContent='Also · '+shortJob(line[0])+(line.length>1?' +'+(line.length-1):'');
 }
 function jobStatus(j,position,selected){
  if(Q.reserved(j,me))return j.queuedBy!=null?'Queued by teammate':'Teammate working';
@@ -847,7 +1004,7 @@ function jobStatus(j,position,selected){
 }
 async function changeStack(op,job){
  if(s.done)return;
- let ok;
+ guideId=null;let ok;
  if(multiplayer)ok=await enqueue(job==null?{op}:{op,job});
  else{
   ok=op==='tables'?Q.stackTables(quests,s):op==='queue'?Q.addJob(quests,s,job):Q.unqueue(quests,job);
@@ -880,8 +1037,8 @@ $('jobBoard').addEventListener('toggle',()=>{
 function renderJobs(){
  const all=Q.open(quests,s),line=renderStack();kitchenBoard(all,line);
  const jobs=all.filter(j=>!Q.counters[j.type]),late=jobs.filter(j=>j.due<=s.t).length;
- $('mobileJobs').textContent='! '+all.length+' jobs'+(late?' · '+late+' late':'');$('mobileJobs').style.color=late?'#a23328':'';
- $('jobSummary').textContent='! '+all.length+' OPEN JOBS'+(late?' · '+late+' OVERDUE':'')+(jobs.length?' · '+timeLabel(jobs[0])+' earliest':'');
+ $('mobileJobs').textContent='! '+jobs.length+' jobs'+(late?' · '+late+' late':'');$('mobileJobs').style.color=late?'#a23328':'';
+ $('jobSummary').textContent='! '+jobs.length+' FLOOR JOBS'+(late?' · '+late+' OVERDUE':'')+(jobs.length?' · '+timeLabel(jobs[0])+' earliest':'');
  $('jobSummary').dataset.urgency=late?'late':jobs.some(j=>urgency(j)==='urgent')?'urgent':'normal';
  const html=jobs.map(j=>{
   const selected=quests.active?.jobId===j.id&&!quests.active.done,position=line.indexOf(j)+1;
@@ -891,9 +1048,10 @@ function renderJobs(){
  const el=$('jobList');if(!pointerBusy&&el.innerHTML!==html){const top=el.scrollTop;el.innerHTML=html;el.scrollTop=top;}
 }
 function showJobs(){if(s.done)return;document.documentElement.dataset.menu='closed';$('mobileMenu').setAttribute('aria-expanded','false');$('jobBoard').open=true;}
-function chooseJob(id){walkToken++;enqueue({op:'claim',job:id}).then(ok=>{if(ok&&quests.active?.jobId===id)headToStation()})}
+function chooseJob(id){guideId=null;walkToken++;enqueue({op:'claim',job:id}).then(ok=>{if(ok&&quests.active?.jobId===id)headToStation()})}
 function renderQuest(){
  const a=quests.active,o=Q.objective(quests,s),b=$('questAction');
+ $('dismissHint').hidden=true;
  const target=a&&E.fixtures.find(f=>f.id===a.target);
  $('questCounter').textContent='ASSIGNMENT · '+quests.completed+' completed';
  $('questTitle').textContent=a?(a.type==='table'?'Clean '+target.label:Q.templates[a.type].title):'All clear for now';
@@ -904,8 +1062,20 @@ function renderQuest(){
  const count=list.filter(x=>x.done).length;
  $('objectiveProgress').textContent=list.length?count+' / '+list.length+' steps':'';const job=Q.activeJob(quests),running=!!job&&!a.done,remaining=running?remainingPercent(job,s.t):0;const track=$('deadlineTrack');track.hidden=!running;track.dataset.urgency=running?urgency(job):'normal';track.setAttribute('aria-valuenow',String(Math.round(remaining)));$('deadlineFill').style.width=remaining+'%';$('objectiveDeadline').textContent=running?timeLabel(job):'';$('objectiveDeadline').dataset.urgency=job?urgency(job):'normal';
  if(s.done){track.hidden=true;$('objectiveTag').textContent=s.t>=s.day?'DAY COMPLETE':'SHIFT COMPLETE';$('objectiveDeadline').textContent='';$('objectiveProgress').textContent='';$('objectiveHeadline').textContent=s.t>=s.day?'Restaurant day complete':'Employee shift complete';$('objectiveHint').textContent=s.t>=s.day?'Your team scored '+s.score+' points. Start a new room to play again.':'Clock in for the next shift. Restaurant, tools and jobs are preserved.';b.hidden=false;b.disabled=false;b.textContent=s.t>=s.day?'Return to crew':'Clock in · next shift';return;}
+ const hintTool=toolHint();
  const local=near(),touch=document.documentElement.dataset.input==='touch';
  const hand=s.p.equipped==='none'?'Empty hands':E.itemNames[s.p.equipped];
+ if(hintTool&&hintTool.kind!=='wait'){
+  const h=hintTool,station=E.fixtures.find(f=>f.id===h.station);
+  const here=station&&E.adjacent(s,h.station);
+  $('objectiveTag').textContent='TOOL HINT';$('dismissHint').hidden=false;
+  $('objectiveHeadline').textContent=h.label;
+  $('objectiveHint').textContent=h.kind==='equip'?'Select the glowing hand.':station?(here?'At ':'Follow the dots to ')+station.label:'';
+  $('questLocation').textContent=h.label;
+  b.disabled=false;b.hidden=false;
+  b.textContent=h.kind==='equip'?'Equip '+E.itemNames[h.item]:here?(station.kind==='rack'?'Open tools':actionLabel(station)):station?'Walk to '+station.label:'Rest';
+  return;
+ }
  if(local||!running){
   const rack=local?.kind==='rack';
   $('objectiveTag').textContent=running?'Pinned · '+shortJob(job):'FREE PLAY';
@@ -931,6 +1101,14 @@ function renderQuest(){
  b.hidden=!d.ready;b.disabled=!d.ready;b.textContent=d.button||'';
 }
 function activateObjective(){
+ const h=toolHint();
+ if(h?.kind==='equip'){selectItem(h.item,s.p.hands.indexOf(h.item));return}
+ if(h?.station&&E.adjacent(s,h.station)){interact(h.station);return}
+ if(h?.station&&h.kind!=='wait'){
+  const target=E.fixtures.find(f=>f.id===h.station);
+  clickWalk(target.x,target.y,target);return;
+ }
+ if(h?.kind==='rest'){$('mobileRest').click();return}
  if(!s.done&&near()){interact();return}
  if(!s.done&&Q.objective(quests,s)?.kind==='kitchen'){headToStation();return}
 
@@ -940,6 +1118,7 @@ function activateObjective(){
  enqueue({op:'use',job:quests.active.jobId,kind:o.kind,station:o.station||'',item:o.item||''})
 }
 $('questAction').onclick=activateObjective;
+$('dismissHint').onclick=()=>{guideId=null;++walkToken;feedback={kind:'info',text:''};render()};
 const itemOrder=['none','blue','green','red','mop','liner','bag'];
 const shortNames={none:'Hands',blue:'Blue cloth',green:'Green cloth',red:'Red cloth',mop:'Mop',liner:'Liner',bag:'Rubbish',trayDirty:'Dirty tray',trayEmpty:'Empty tray'};
 function itemArt(k){
@@ -954,7 +1133,7 @@ function inventorySlot(k,count,collect,highlight){
 function meter(label,value,max,dirty=false){const pct=Math.max(0,Math.min(100,100*value/max));return '<div class="condition" data-direction="'+(dirty?'up':'down')+'"><span>'+label+' · '+Math.round(pct)+'%'+(dirty?' dirty':' left')+'</span><div class="meter" role="progressbar" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%;background:'+(dirty?(pct>=75?'#DA291C':pct>=40?'#e58d22':'#d2a01b'):(pct<20?'#DA291C':'#469b60'))+'"></i></div></div>';}
 function inspectSupplies(){const groups={stock:['sanitiser','floorSolution','soap','detergent','liner'],cart:['floorSolution','sanitiser'],wash:['soap'],utility:['detergent'],bin:['liner']};return Object.entries(groups).filter(([id])=>{const f=E.fixtures.find(f=>f.id===id);return E.distanceTo(f,s.p.x,s.p.y)<=2;}).map(([id,keys])=>'<div class="inspectGroup"><b>'+E.fixtures.find(f=>f.id===id).label+'</b>'+keys.map(k=>{if(k==='liner')return meter('Liners in supplies',s.stock.liner,5)+(id==='stock'&&E.adjacent(s,id)?'<button data-refill="liner">Refill liners ('+s.supplies.reserve.liner+' reserve)</button>':'');const v=s.supplies[k];return meter(E.supplyNames[k]+' '+v.amount+'/'+v.capacity+' ml',v.amount,v.capacity)+(id==='stock'&&E.adjacent(s,id)?'<button data-refill="'+k+'">Refill ('+s.supplies.reserve[k]+' ml reserve)</button>':'');}).join('')+'</div>').join('');}
 function renderInventory(){
- const o=Q.objective(quests,s),held=E.itemNames[s.p.equipped];
+ const o=toolHint()||Q.objective(quests,s),held=E.itemNames[s.p.equipped];
  $('heldLabel').innerHTML='HANDS: <b>'+(2-E.freeHands(s))+' / 2 occupied</b> · '+(s.p.equipped==='none'?'No tool selected':held+' selected')+' · '+(s.p.dirty?'Wash required':'Hands clean');
  const two=s.p.hands[0]&&E.gripSize(s.p.hands[0])===2;
  const handHTML=(two?[s.p.hands[0]]:s.p.hands).map((k,i)=>'<button class="itemSlot '+(k&&s.p.equipped===k&&(!s.p.gearHands[i]||s.p.selectedGear===s.p.gearHands[i])?'active':'')+(o?.kind==='equip'&&o.item===k?' questTool':'')+'" '+(k?'data-equip="'+k+'" data-hand="'+i+'"':'disabled')+' style="'+(two?'grid-column:span 2':'')+'" aria-label="'+(two?'Both hands':i===0?'Left hand':'Right hand')+': '+(k?E.itemNames[k]:'empty')+'">'+itemArt(k||'none')+'<span class="itemName">'+(two?'BOTH HANDS':i===0?'LEFT HAND':'RIGHT HAND')+' · '+(k?shortNames[k]:'Empty')+(k&&s.p.equipped===k&&(!s.p.gearHands[i]||s.p.selectedGear===s.p.gearHands[i])?' · EQUIPPED':'')+'</span>'+(s.p.gearHands[i]?meter('Dirt accumulated',s.gear.find(g=>g.id===s.p.gearHands[i]).dirt,100,true):'')+'</button>').join('');
@@ -987,7 +1166,7 @@ function showLobby(){
 }
 function openTeam(){closePanels();$('notice').textContent='';showLobby()}
 function closePanels(){document.documentElement.dataset.menu='closed';document.documentElement.dataset.inspect='closed';$('mobileMenu').setAttribute('aria-expanded','false');$('inspectToggle').setAttribute('aria-expanded','false');$('jobBoard').open=false}
-function disconnected(message){social.close();lastHeard=0;exitKitchen();$('host').hidden=false;$('inviteField').value='';walkToken++;session=null;saveSession();partner=null;me=0;seq=0;s=E.create();quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:''};closePanels();render();showLobby();$('notice').textContent=message}
+function disconnected(message){guideId=null;board.close();social.close();lastHeard=0;exitKitchen();$('host').hidden=false;$('inviteField').value='';walkToken++;session=null;saveSession();partner=null;me=0;seq=0;s=E.create();quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:''};closePanels();render();showLobby();$('notice').textContent=message}
 function roster(){
  $('roomTitle').textContent=partner?'Your crew':'Invite a teammate';
  $('roster').replaceChildren();
@@ -1110,7 +1289,7 @@ const walkKeys=new Map(),directions={
 let walkTimer;
 function stopKeys(){clearTimeout(walkTimer);walkKeys.clear()}
 function canWalk(){
- return !document.hidden&&!s.done&&!social.open&&!counter.open&&
+ return !document.hidden&&!s.done&&!social.open&&!counter.open&&!$('orders')?.open&&
    (!multiplayer||!!session&&!lobby.open)&&document.documentElement.dataset.menu!=='open';
 }
 function leaveBoard(){
@@ -1127,7 +1306,7 @@ function stepKeys(held=false){
  walkTimer=setTimeout(()=>stepKeys(true),held?130:205);
 }
 document.addEventListener('keydown',e=>{
- if(social.open||counter.open||(multiplayer&&(lobby.open||!session)))return;
+ if(social.open||counter.open||$('orders')?.open||(multiplayer&&(lobby.open||!session)))return;
  if(e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||
     e.target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
  if(e.key==='Escape'){
@@ -1147,7 +1326,9 @@ document.addEventListener('keydown',e=>{
  if($('jobBoard').open||e.repeat)return;
  if(key==='e'){
   e.preventDefault();stopKeys();controlMode(false);
-  if(near())interact();else activateObjective();
+  const h=toolHint();
+  if(near()&&h?.station&&!E.adjacent(s,h.station))interact();
+  else activateObjective();
  }
  if(key==='1'||key==='2'){
   e.preventDefault();const hand=Number(key)-1;selectItem(s.p.hands[hand],hand);
