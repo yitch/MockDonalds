@@ -5,9 +5,9 @@ const fixtures=[{id:'stock',x:1,y:1,w:2,label:'Supply shelves',kind:'rack'},{id:
 const distanceTo=(f,x,y)=>Math.max(f.x-x,0,x-(f.x+(f.w||1)-1))+Math.max(f.y-y,0,y-(f.y+(f.h||1)-1));
 const tools=['blue','green','red','liner','bag','mop','trayDirty','trayEmpty','none'];
 const itemNames={blue:'Blue cloth',green:'Green cloth',red:'Red cloth',liner:'Bin liner',bag:'Full rubbish bag',mop:'Mop',trayDirty:'Dirty tray',trayEmpty:'Empty tray',none:'Empty hands'};
-const taskLabels={clear:'Picked up dirty tray',emptyTray:'Emptied tray into bin',returnTray:'Returned empty tray',parkTray:'Parked dirty tray',retrieveTray:'Retrieved dirty tray',wipe:'Wipe surface',toilet:'Clean restroom',remove:'Remove full liner',replace:'Fit fresh liner',dispose:'Dispose of waste',wash:'Wash hands',collect:'Collect equipment',rest:'Take a breather',mop:'Mop floor',inside:'Clean service shelf'};
+const taskLabels={clear:'Picked up dirty tray',emptyTray:'Emptied tray into bin',returnTray:'Returned empty tray',parkTray:'Parked dirty tray',retrieveTray:'Retrieved dirty tray',wipe:'Wipe surface',wipeAround:'Surface clean · tray still on table',toilet:'Clean restroom',remove:'Remove full liner',replace:'Fit fresh liner',dispose:'Dispose of waste',wash:'Wash hands',collect:'Collect equipment',rest:'Take a breather',mop:'Mop floor',inside:'Clean service shelf'};
 const profiles=[{name:'Nurul',height:155,skin:'#a56e48',shirt:'#e9ba36',hair:'#332923',style:'tucked'},{name:'Arun',height:183,skin:'#835337',shirt:'#343b40',hair:'#302723',style:'loose'},{name:'Wei Jie',height:171,skin:'#e0ae84',shirt:'#bf4a40',hair:'#3b3029',style:'tucked'},{name:'Siti',height:164,skin:'#bf855b',shirt:'#343b40',hair:'#35302b',style:'loose'},{name:'Priya',height:176,skin:'#975b40',shirt:'#e9ba36',hair:'#322725',style:'tucked'},{name:'Hafiz',height:190,skin:'#b47c52',shirt:'#bf4a40',hair:'#332c27',style:'loose'}];
-function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.25',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:2,green:2,red:2,liner:5,mop:0},staged:{stock:{},cart:{mop:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'stock',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
+function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.26',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:5,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
 const site=id=>fixtures.find(f=>f.id===id);const adjacent=(s,id)=>{let f=site(id);return f&&distanceTo(f,s.p.x,s.p.y)<=1;};
 function emit(s,type,detail){s.events.push({seq:s.events.length+1,sim_seconds:+s.t.toFixed(3),actor_kind:'human',type,...detail});}
 function advance(s,seconds,cost=0){if(s.done)return;seconds=Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));s.t+=seconds;s.p.energy=Math.max(0,s.p.energy-cost);const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);s.satisfaction=Math.max(0,Math.min(100,s.satisfaction+(target-s.satisfaction)*Math.min(1,seconds/35)));for(const guest of s.customers)guest.satisfaction=Math.max(0,Math.min(100,guest.satisfaction+(target-guest.satisfaction)*Math.min(1,seconds/25)));while(s.nextArrival<=s.t){const i=s.arrival,preferred=['t3','t4','t1','t2'];const target=[...preferred.slice(i%4),...preferred.slice(0,i%4)].find(id=>s.tables[id]===0&&!s.claims?.includes(id)&&!s.customers.some(c=>c.table===id));if(!target){s.nextArrival=s.t+5;break;}s.arrival++;s.customers.push({id:i+1,name:['Nurul','Arun','Wei Jie','Siti','Priya','Hafiz'][i%6],table:target,satisfaction:s.satisfaction,leave:s.nextArrival+25+(i%3)*5});emit(s,'npc_arrival',{actor_kind:'npc',customer:i+1,table:target});s.nextArrival+=20+(i%4)*5;}for(const c of s.customers.filter(c=>c.leave<=s.t)){s.tables[c.table]=2;if(c.id%3===0)s.spill=1;if(c.id%4===0)s.toilet=1;emit(s,'npc_departure',{actor_kind:'npc',customer:c.id,table:c.table});}s.customers=s.customers.filter(c=>c.leave>s.t);if(s.t>=s.day||s.t>=s.shift){s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});}}
@@ -15,12 +15,12 @@ function ergonomic(height,workHeight){const optimal=height*.56;return +(1+Math.m
 function reject(s,msg){s.message=msg;return false;}
 function valid(s,x,y){return x>=0&&x<WIDTH&&y>=0&&y<HEIGHT&&!fixtures.some(f=>distanceTo(f,x,y)===0&&f.kind!=='spill')&&!(y===4&&x>1&&x<16&&x!==6&&x!==11&&x!==15);}
 function move(s,dx,dy,onShift=true){if(s.done||Math.abs(dx)+Math.abs(dy)!==1)return false;let p=s.p,x=p.x+dx,y=p.y+dy;if(!valid(s,x,y))return reject(s,'That route is blocked.');if(p.energy<.35)return reject(s,'Too tired — take a breather.');p.dir=dx<0?'left':dx>0?'right':dy<0?'up':'down';p.x=x;p.y=y;if(!onShift)return true;s.steps++;s.trail.push([x,y]);advance(s,DT,.35);emit(s,'move',{x,y,distance_m:.6,energy:.35,hands:[...p.hands]});return true;}
-function gripSize(item){return ({blue:1,green:1,red:1,liner:1,mop:2,bag:2,trayDirty:2,trayEmpty:2})[item]||0;}
+function gripSize(item){return ({blue:1,green:1,red:1,liner:1,mop:2,bag:2,trayDirty:1,trayEmpty:1})[item]||0;}
 function freeHands(s){return s.p.hands.filter(x=>x===null).length;}
 function carry(s,item){const n=gripSize(item);if(!n||freeHands(s)<n)return false;for(let i=0;i<n;i++)s.p.hands[s.p.hands.indexOf(null)]=item;s.p.inv[item]++;return true;}
 function release(s,item){if(!s.p.inv[item])return false;for(let i=0;i<gripSize(item);i++)s.p.hands[s.p.hands.indexOf(item)]=null;s.p.inv[item]--;if(s.p.equipped===item&&!s.p.inv[item])s.p.equipped='none';return true;}
 function equip(s,item,hand){if(s.done)return false;if(!tools.includes(item)||item!=='none'&&!s.p.inv[item])return reject(s,'You are not carrying that item.');s.p.equipped=item;s.p.selectedGear=s.p.gearHands[hand]&&s.p.hands[hand]===item?s.p.gearHands[hand]:s.p.gearHands[s.p.hands.indexOf(item)]||null;advance(s,.4,.02);emit(s,'equip',{item,hands:[...s.p.hands]});s.message=item==='none'?'No active tool selected. Your hands still carry their items.':'Selected: '+itemNames[item];return true;}
-function collect(s,item,station='stock'){if(s.done||!s.staged[station]||!adjacent(s,station))return reject(s,'Walk next to the supplies rack or utility cart.');if(s.p.dirty)return reject(s,'Wash hands before handling equipment.');if(!gripSize(item)||['bag','trayDirty','trayEmpty'].includes(item))return reject(s,'This is not a supply item.');if(freeHands(s)<gripSize(item))return reject(s,'Not enough free hands. Set something down at a rack or cart first.');const gear=cleaningType(item)?s.gear.filter(g=>g.type===item&&g.loc===station).sort((a,b)=>a.dirt-b.dirt)[0]:null;if(cleaningType(item)&&!gear)return reject(s,'That tool is no longer here. Check the other rack or wait for crew to return it.');const staged=s.staged[station];if(staged[item]>0)staged[item]--;else if(station==='stock'&&s.stock[item]>0)s.stock[item]--;else return reject(s,'No item available here.');carry(s,item);if(gear){gear.loc='player';for(let i=0;i<2;i++)if(s.p.hands[i]===item&&!s.p.gearHands[i]){s.p.gearHands[i]=gear.id;if(gripSize(item)===1)break;}}advance(s,2,.3);emit(s,'collect',{item,station,gear_id:gear?.id,dirt:gear?.dirt,hands:[...s.p.hands]});s.message='Picked up '+itemNames[item]+'. Tap its hand slot to select.';return true;}
+function collect(s,item,station='stock'){if(s.done||!s.staged[station]||!adjacent(s,station))return reject(s,'Walk next to the supplies rack or utility cart.');if(s.p.dirty)return reject(s,'Wash hands before handling equipment.');if(!gripSize(item)||['bag','trayDirty','trayEmpty'].includes(item))return reject(s,'This is not a supply item.');if(freeHands(s)<gripSize(item))return reject(s,'Not enough free hands. Set something down at a rack or cart first.');const gear=cleaningType(item)?s.gear.filter(g=>g.type===item&&g.loc===station).sort((a,b)=>a.dirt-b.dirt)[0]:null;if(cleaningType(item)&&!gear)return reject(s,'That tool is no longer here. Check the other rack or wait for crew to return it.');const staged=s.staged[station];if(staged[item]>0)staged[item]--;else if(station==='stock'&&s.stock[item]>0)s.stock[item]--;else return reject(s,'No item available here.');carry(s,item);if(gear){gear.loc='player';for(let i=0;i<2;i++)if(s.p.hands[i]===item&&!s.p.gearHands[i]){s.p.gearHands[i]=gear.id;if(gripSize(item)===1)break;}}advance(s,2,.3);emit(s,'collect',{item,station,gear_id:gear?.id,dirt:gear?.dirt,hands:[...s.p.hands]});s.p.equipped=item;s.p.selectedGear=gear?.id||null;s.message='Equipped '+itemNames[item]+'.';return true;}
 function place(s,item,station){if(s.done||!s.staged[station]||!adjacent(s,station))return reject(s,'Use the supplies rack or utility cart to put equipment down.');if(item==='bag')return reject(s,'Take the full rubbish bag to the waste bay.');if(item==='trayDirty'||item==='trayEmpty')return reject(s,'Use the tray return station, not the equipment rack.');if(!s.p.inv[item])return reject(s,'You are not holding that item.');const g=heldGear(s,item);if(g){for(let i=0;i<2;i++)if(s.p.gearHands[i]===g.id){s.p.gearHands[i]=null;s.p.hands[i]=null;}s.p.inv[item]--;g.loc=station;if(s.p.selectedGear===g.id){s.p.selectedGear=null;s.p.equipped='none';}}else release(s,item);s.staged[station][item]=(s.staged[station][item]||0)+1;advance(s,1,.1);emit(s,'place',{item,station,hands:[...s.p.hands]});s.message='Placed '+itemNames[item]+' at '+site(station).label+'.';return true;}
 function cleaningType(k){return ['blue','green','red','mop'].includes(k);}
 function heldGear(s,k){return s.gear.find(g=>g.id===s.p.selectedGear&&g.loc==='player'&&g.type===k)||s.gear.find(g=>g.loc==='player'&&g.type===k);}
@@ -32,7 +32,17 @@ function useTool(s,g,actor='human'){const r=cleaningRules[g?.type];if(!r||g.dirt
 function toolReady(s,k){const g=heldGear(s,k),r=cleaningRules[k];if(!g)return reject(s,'Select the required cleaning tool first.');if(g.dirt>=dirtyLimit)return reject(s,'Tool is too dirty. Wash it at the tool wash sink.');if(s.supplies[r.supply].amount<r.dose)return reject(s,'Not enough '+supplyNames[r.supply]+'. Refill from supplies.');return true;}
 function washTool(s,k){if(!adjacent(s,'utility'))return reject(s,'Go to the tool wash sink, not the handwash sink.');const g=heldGear(s,k);if(!g)return reject(s,'Carry the tool to wash it.');if(!consume(s,'detergent',15))return reject(s,'Tool detergent is empty. Refill it from supplies.');g.dirt=0;s.p.dirty=true;advance(s,12,.7);emit(s,'wash_tool',{gear_id:g.id,item:k,dirt:0});s.message='Cleaned '+itemNames[k]+'. Wash your hands before handling clean supplies.';return true;}
 function refill(s,key){if(!adjacent(s,'stock'))return reject(s,'Go to the supplies rack to refill.');if(freeHands(s)<2)return reject(s,'Free both hands before refilling.');const reserve=s.supplies.reserve;if(!Object.hasOwn(reserve,key))return reject(s,'Unknown supply.');const v=s.supplies[key],needed=key==='liner'?5-s.stock.liner:v.capacity-v.amount,qty=Math.min(Math.max(0,needed),reserve[key]);if(qty<=0)return reject(s,'Already full or reserve is empty.');reserve[key]-=qty;if(key==='liner')s.stock.liner+=qty;else v.amount+=qty;advance(s,5,.3);emit(s,'refill',{supply:key,quantity:qty,remaining_reserve:reserve[key]});s.message='Refilled '+supplyNames[key]+' by '+qty+(key==='liner'?' liners':' ml')+'.';return true;}
-function act(s,id){if(s.done||!adjacent(s,id))return reject(s,'Walk next to the task first.');let p=s.p,f=site(id),a='',sec=0,e=0;if(p.energy<3&&id!=='wash')return reject(s,'Too tired — take a breather.');if(f.kind==='table'){if(s.customers.some(c=>c.table===id))return reject(s,'A customer is still using this table.');if(!s.tables[id])return reject(s,'Table is already clean.');if(s.tables[id]===2){if(s.tray.source)return reject(s,'Finish returning the previous tray first.');if(freeHands(s)<2)return reject(s,'Pick up trays with both hands free. Put equipment down at a rack or cart.');carry(s,'trayDirty');p.equipped='trayDirty';p.dirty=true;s.tray.source=id;s.tray.parked=false;s.tables[id]=1;a='clear';sec=3;e=.5;}else{if(s.tray.source===id)return reject(s,'Empty and return this table’s tray first.');if(p.equipped!=='blue')return reject(s,'Equip a blue lobby cloth.');if(p.dirty)return reject(s,'Wash hands before wiping a table.');if(!toolReady(s,'blue'))return false;useTool(s,heldGear(s,'blue'));s.tables[id]=0;a='wipe';sec=6;e=.8;s.completed++;}}else if(id==='toilet'){if(!s.toilet)return reject(s,'Restroom already cleaned.');if(p.equipped!=='red')return reject(s,'Equip the dedicated red cloth.');if(!toolReady(s,'red'))return false;useTool(s,heldGear(s,'red'));s.toilet=0;p.dirty=true;a='toilet';sec=9;e=1.2;s.completed++;}else if(id==='inside'){if(!s.inside)return reject(s,'Service shelf is already clean.');if(p.equipped!=='green'||p.dirty)return reject(s,'Use a green cloth with clean hands.');if(!toolReady(s,'green'))return false;useTool(s,heldGear(s,'green'));s.inside=0;a='inside';sec=7;e=.9;s.completed++;}else if(id==='spill'){if(!s.spill)return reject(s,'Floor is already clean.');if(p.equipped!=='mop')return reject(s,'Equip the mop.');if(!toolReady(s,'mop'))return false;useTool(s,heldGear(s,'mop'));s.spill=0;a='mop';sec=8;e=1.1;p.dirty=true;s.completed++;}else if(id==='bin'){if(p.inv.trayDirty){if(!s.binLined||s.bin+8>100)return reject(s,'Bin cannot accept more rubbish. Park the tray at Tray return, then service the bin.');release(s,'trayDirty');carry(s,'trayEmpty');p.equipped='trayEmpty';s.bin+=8;a='emptyTray';sec=4;e=.6;}else if(p.inv.trayEmpty)return reject(s,'Take the empty tray to Tray return beside the bin.');else if(s.binLined&&s.bin>=80){if(freeHands(s)<2)return reject(s,'A full rubbish bag needs both hands. Put equipment down first.');s.binLined=false;s.bin=0;carry(s,'bag');p.equipped='bag';p.dirty=true;a='remove';sec=5;e=1.4;}else if(!s.binLined){if(p.equipped!=='liner')return reject(s,'Equip a fresh bin liner.');if(p.dirty)return reject(s,'Wash hands before fitting a clean liner.');release(s,'liner');s.binLined=true;a='replace';sec=4;e=.5;s.completed++;}else return reject(s,'Bin is not full yet.');}else if(id==='trayReturn'){if(p.inv.trayEmpty){release(s,'trayEmpty');s.returnedTrays++;s.tray={source:null,parked:false};a='returnTray';sec=3;e=.3;}else if(p.inv.trayDirty){if(s.tray.parked)return reject(s,'Dirty tray buffer occupied.');release(s,'trayDirty');s.tray.parked=true;a='parkTray';sec=2;e=.2;}else if(s.tray.parked){if(freeHands(s)<2)return reject(s,'Both hands must be free to retrieve the tray.');carry(s,'trayDirty');p.equipped='trayDirty';p.dirty=true;s.tray.parked=false;a='retrieveTray';sec=2;e=.2;}else return reject(s,'Bring a tray here to return it.');}else if(id==='waste'){if(p.equipped!=='bag')return reject(s,'Carry a full rubbish bag to the waste bay.');release(s,'bag');p.dirty=true;a='dispose';sec=3;e=1;}else if(id==='wash'){if(freeHands(s)<2)return reject(s,'Both hands must be empty to wash them. Place your equipment on a rack or cart.');if(!consume(s,'soap',3))return reject(s,'Hand soap empty. Refill it from supplies.');p.dirty=false;a='wash';sec=20;e=.3;}else if(id==='utility')return washTool(s,p.equipped);else if(id==='assembly'||id==='grill'||id==='drinks'){return reject(s,'Production station locked: food safety and station training required.');}else return reject(s,'No task available here.');const workHeight={wipe:75,clear:75,emptyTray:95,returnTray:95,parkTray:95,retrieveTray:95,inside:105,toilet:55,remove:95,replace:95,mop:85,dispose:85,wash:90}[a]||90;const factor=ergonomic(p.height,workHeight);e=+(e*factor).toFixed(3);advance(s,sec,e);emit(s,'task',{task:a,station:id,duration:sec,energy:e,ergonomic_factor:factor,work_height_cm:workHeight,equipped:p.equipped,hands:[...p.hands]});if(!s.done)s.message=taskLabels[a]+' complete.'+(factor>1?' Reach penalty ×'+factor:'');return true;}
+function act(s,id){if(s.done||!adjacent(s,id))return reject(s,'Walk next to the task first.');let p=s.p,f=site(id),a='',sec=0,e=0;if(p.energy<3&&id!=='wash')return reject(s,'Too tired — take a breather.');if(f.kind==='table'){if(s.customers.some(c=>c.table===id))return reject(s,'A customer is still using this table.');if(!s.tables[id])return reject(s,'Table is already clean.');if(s.tables[id]===2&&p.equipped==='blue'&&!s.wiped?.[id]){
+ if(p.dirty)return reject(s,'Wash hands before wiping a table.');
+ if(!toolReady(s,'blue'))return false;
+ useTool(s,heldGear(s,'blue'));(s.wiped??={})[id]=true;
+ a='wipeAround';sec=6;e=.8;
+}else if(s.tables[id]===2){if(s.tray.source)return reject(s,'Finish returning the previous tray first.');if(!freeHands(s))return reject(s,'Free one hand to carry the tray.');carry(s,'trayDirty');p.equipped='trayDirty';p.dirty=true;s.tray.source=id;s.tray.parked=false;s.tables[id]=1;a='clear';sec=3;e=.5;}else{if(s.tray.source===id)return reject(s,'Empty and return this table’s tray first.');if(p.equipped!=='blue')return reject(s,'Equip a blue lobby cloth.');if(p.dirty)return reject(s,'Wash hands before wiping a table.');if(!toolReady(s,'blue'))return false;useTool(s,heldGear(s,'blue'));s.tables[id]=0;a='wipe';sec=6;e=.8;s.completed++;}}else if(id==='toilet'){if(!s.toilet)return reject(s,'Restroom already cleaned.');if(p.equipped!=='red')return reject(s,'Equip the dedicated red cloth.');if(!toolReady(s,'red'))return false;useTool(s,heldGear(s,'red'));s.toilet=0;p.dirty=true;a='toilet';sec=9;e=1.2;s.completed++;}else if(id==='inside'){if(!s.inside)return reject(s,'Service shelf is already clean.');if(p.equipped!=='green'||p.dirty)return reject(s,'Use a green cloth with clean hands.');if(!toolReady(s,'green'))return false;useTool(s,heldGear(s,'green'));s.inside=0;a='inside';sec=7;e=.9;s.completed++;}else if(id==='spill'){if(!s.spill)return reject(s,'Floor is already clean.');if(p.equipped!=='mop')return reject(s,'Equip the mop.');if(!toolReady(s,'mop'))return false;useTool(s,heldGear(s,'mop'));s.spill=0;a='mop';sec=8;e=1.1;p.dirty=true;s.completed++;}else if(id==='bin'){if(p.inv.trayDirty){if(!s.binLined||s.bin+8>100)return reject(s,'Bin cannot accept more rubbish. Park the tray at Tray return, then service the bin.');release(s,'trayDirty');carry(s,'trayEmpty');p.equipped='trayEmpty';s.bin+=8;a='emptyTray';sec=4;e=.6;}else if(p.inv.trayEmpty)return reject(s,'Take the empty tray to Tray return beside the bin.');else if(s.binLined&&s.bin>=80){if(freeHands(s)<2)return reject(s,'A full rubbish bag needs both hands. Put equipment down first.');s.binLined=false;s.bin=0;carry(s,'bag');p.equipped='bag';p.dirty=true;a='remove';sec=5;e=1.4;}else if(!s.binLined){if(p.equipped!=='liner')return reject(s,'Equip a fresh bin liner.');if(p.dirty)return reject(s,'Wash hands before fitting a clean liner.');release(s,'liner');s.binLined=true;a='replace';sec=4;e=.5;s.completed++;}else return reject(s,'Bin is not full yet.');}else if(id==='trayReturn'){if(p.inv.trayEmpty){release(s,'trayEmpty');s.returnedTrays++;
+ const table=s.tray.source;
+ if(s.wiped?.[table]){delete s.wiped[table];s.tables[table]=0;s.completed++;}
+ s.tray={source:null,parked:false};
+ if(p.equipped==='none'&&p.inv.blue){p.equipped='blue';p.selectedGear=p.gearHands[p.hands.indexOf('blue')];}
+ a='returnTray';sec=3;e=.3;}else if(p.inv.trayDirty){if(s.tray.parked)return reject(s,'Dirty tray buffer occupied.');release(s,'trayDirty');s.tray.parked=true;a='parkTray';sec=2;e=.2;}else if(s.tray.parked){if(!freeHands(s))return reject(s,'Free one hand to retrieve the tray.');carry(s,'trayDirty');p.equipped='trayDirty';p.dirty=true;s.tray.parked=false;a='retrieveTray';sec=2;e=.2;}else return reject(s,'Bring a tray here to return it.');}else if(id==='waste'){if(p.equipped!=='bag')return reject(s,'Carry a full rubbish bag to the waste bay.');release(s,'bag');p.dirty=true;a='dispose';sec=3;e=1;}else if(id==='wash'){if(s.p.hands.some(k=>k&&!['blue','red','green'].includes(k)))return reject(s,'Put bulky items down before washing your hands.');if(!consume(s,'soap',3))return reject(s,'Hand soap empty. Refill it from supplies.');p.dirty=false;a='wash';sec=20;e=.3;}else if(id==='utility')return washTool(s,p.equipped);else if(id==='assembly'||id==='grill'||id==='drinks'){return reject(s,'Production station locked: food safety and station training required.');}else return reject(s,'No task available here.');const workHeight={wipe:75,clear:75,emptyTray:95,returnTray:95,parkTray:95,retrieveTray:95,inside:105,toilet:55,remove:95,replace:95,mop:85,dispose:85,wash:90}[a]||90;const factor=ergonomic(p.height,workHeight);e=+(e*factor).toFixed(3);advance(s,sec,e);emit(s,'task',{task:a,station:id,duration:sec,energy:e,ergonomic_factor:factor,work_height_cm:workHeight,equipped:p.equipped,hands:[...p.hands]});if(!s.done)s.message=taskLabels[a]+(factor>1?' · Reach ×'+factor:'');return true;}
 function nextShift(s){if(!s.done||s.t>=s.day)return false;s.shiftStart=s.t;s.shift=Math.min(s.day,s.t+SHIFT_LENGTH);s.shiftNumber++;s.done=false;s.message='Clocked in for shift '+s.shiftNumber+'.';emit(s,'shift_start',{shift:s.shiftNumber,deadline:s.shift});return true;}
 function rest(s){if(s.done)return false;advance(s,12);s.p.energy=Math.min(100,s.p.energy+8);emit(s,'rest',{duration:12});s.message='Recovered energy.';return true;}
 return {create,advance,nextShift,DAY_LENGTH,SHIFT_LENGTH,move,equip,collect,place,distanceTo,freeHands,gripSize,act,rest,heldGear,cleaningRules,dirtyLimit,washTool,refill,supplyNames,fixtures,itemNames,adjacent,valid,profiles,ergonomic,WIDTH,HEIGHT};})();
@@ -46,7 +56,7 @@ export const Q=(()=>{
  }
  function thought(p,a,o){
   if(p.energy<20)return ['😴','Low energy'];
-  if(a?.done)return ['✅','Job done'];
+  if(a?.done&&!p.inv.trayDirty&&!p.inv.trayEmpty&&!p.inv.bag)return ['✅','Job done'];
   if(!a)return ['🤔','Choosing a job'];
   if(o?.kind==='wait')return ['⏳','Waiting'];
   if(o?.station==='wash')return ['🧼','Wash hands'];
@@ -56,9 +66,9 @@ export const Q=(()=>{
  }
  const templates={
  table:{title:"Clean a dining table",steps:[{task:"wipe",tool:"blue"}]},
- spill:{title:"Mop the floor",steps:[{task:"mop",tool:"mop"},{task:"wash",station:"wash"}]},
+ spill:{title:"Mop the floor",steps:[{task:"mop",tool:"mop"}]},
  bin:{title:"Empty and reline the lobby bin",steps:[{task:"remove",empty:true},{task:"dispose",station:"waste",tool:"bag"},{task:"wash",station:"wash"},{task:"replace",tool:"liner"}]},
- toilet:{title:"Clean the restroom",steps:[{task:"toilet",tool:"red"},{task:"wash",station:"wash"}]},
+ toilet:{title:"Clean the restroom",steps:[{task:"toilet",tool:"red"}]},
  shelf:{title:"Clean the service shelf",steps:[{task:"inside",tool:"green"}]}
  };
  // Order progress belongs to the ticket. Only the server advances it in co-op.
@@ -165,7 +175,7 @@ export const Q=(()=>{
  }
  function availableTables(q,s){
   return open(q,s).filter(j=>j.type==='table'&&j.owner==null&&j.queuedBy==null&&
-   j.id!==q.active?.jobId&&s.tables[j.target]&&!s.customers.some(c=>c.table===j.target));
+   j.target!==s.otherTray&&j.id!==q.active?.jobId&&s.tables[j.target]&&!s.customers.some(c=>c.table===j.target));
  }
  function unqueue(q,id,seat=0){
   const j=line(q,seat).find(t=>t.id===id);
@@ -179,7 +189,7 @@ export const Q=(()=>{
  }
  function addJob(q,s,id,seat){
   const j=q.jobs.find(t=>t.id===id);
-  if(s.done||!j||j.closed||j.owner!=null||j.queuedBy!=null||q.active?.jobId===id)return false;
+  if(s.done||!j||j.target===s.otherTray||j.type==='bin'&&s.binBusy||j.closed||j.owner!=null||j.queuedBy!=null||q.active?.jobId===id)return false;
   if(!q.active||q.active.done)return startQueued(q,s,id,seat);
   const last=line(q,seat).at(-1);
   j.queuedBy=seat??0;j.queuePos=(last?.queuePos||0)+1;
@@ -197,9 +207,13 @@ export const Q=(()=>{
   }
   return false;
  }
- function select(q,s,id){sync(q,s);const j=q.jobs.find(j=>j.id===id&&!j.closed);if(!j)return false;if(q.active&&!q.active.done&&q.active.jobId!==id&&(s.tray.source||s.p.inv.bag))return false;if(q.active?.jobId===id&&!q.active.done)return true;
-  delete j.queuedBy;delete j.queuePos;
+ function select(q,s,id){sync(q,s);const j=q.jobs.find(j=>j.id===id&&!j.closed);if(!j)return false;if(q.active?.jobId===id&&!q.active.done)return true;
   const prior=activeJob(q);
+  // Focusing another pin keeps the original job in the same set.
+  if(j.queuedBy!=null&&prior&&!prior.closed){
+   prior.queuedBy=j.queuedBy;prior.queuePos=j.queuePos;
+  }
+  delete j.queuedBy;delete j.queuePos;
   if(prior&&prior!==j&&prior.prep&&prior.prep.start!=null){
    prior.prep.start=null;prior.prep.failed=false;prior.prep.note='';
   }
@@ -208,9 +222,36 @@ export const Q=(()=>{
   }
   if(!j.quest)j.quest={jobId:j.id,type:j.type,target:j.target,cursor:s.events.length,step:0,done:false};q.active=j.quest;q.active.cursor=s.events.length;q.started=true;s.claimedTarget=j.target;record(s,'job_selected',{job_id:j.id,station:j.target,deadline:j.due});return true;}
  function next(q,s){sync(q,s);return false;}
- function finish(q,s,a){s.claimedTarget=null;const j=activeJob(q);if(j&&!j.closed){j.closed=true;j.closedAt=s.t;j.outcome='completed';const base={table:100,spill:120,bin:100,toilet:110,shelf:80,hot:100,cold:100,fries:120,burger:150}[j.type];j.points=Math.max(40,base-(j.prep?.misses||0)*5)+Math.round(50*Math.max(0,Math.min(1,(j.due-s.t)/(j.due-j.created))));s.score+=j.points;record(s,'job_completed',{job_id:j.id,station:j.target,points:j.points,score:s.score,late:s.t>j.due,deadline:j.due});}}
+ function finish(q,s,a){if(q.active===a)s.claimedTarget=null;const j=q.jobs.find(t=>t.id===a.jobId);if(j&&!j.closed){j.closed=true;j.closedAt=s.t;j.outcome='completed';const base={table:100,spill:120,bin:100,toilet:110,shelf:80,hot:100,cold:100,fries:120,burger:150}[j.type];j.points=Math.max(40,base-(j.prep?.misses||0)*5)+Math.round(50*Math.max(0,Math.min(1,(j.due-s.t)/(j.due-j.created))));s.score+=j.points;record(s,'job_completed',{job_id:j.id,station:j.target,points:j.points,score:s.score,late:s.t>j.due,deadline:j.due});}}
+ // Credit the actual work site. A pinned job only supplies navigation hints.
+ function work(q,s,id,seat=0){
+  const source=s.tray.source;
+  const target=id==='trayReturn'?source:id;
+  const j=q.jobs.find(t=>!t.closed&&t.target===target&&!counters[t.type]);
+  const dumping=id==='bin'&&s.p.inv.trayDirty;
+  if(!dumping&&(j&&reserved(j,seat)||id==='bin'&&s.binBusy||s.otherTray===id)){
+   s.message='A teammate is working here.';return false;
+  }
+  if(!E.act(s,id))return false;
+  q.started=true;
+  if(!j||dumping)return true;
+  const complete=j.type==='table'?s.tables[target]===0:
+   j.type==='spill'?!s.spill:j.type==='toilet'?!s.toilet:
+   j.type==='shelf'?!s.inside:j.type==='bin'&&s.binLined&&s.bin<80;
+  if(complete){
+   const a=j.quest??={jobId:j.id,type:j.type,target:j.target};
+   a.done=true;a.step=templates[j.type].steps.length;
+   delete j.queuedBy;delete j.queuePos;
+   q.completed++;q.history.push({type:j.type,target,sim_seconds:s.t});
+   finish(q,s,a);
+   s.message=(j.type==='table'?'Table '+target.slice(1):E.fixtures.find(f=>f.id===target).label)+' complete · +'+j.points+' pts';
+  }
+  return true;
+ }
  function update(q,s){
   const a=q.active;if(!a||a.done)return false;const t=templates[a.type];
+  // A bag may have been removed or disposed of while another ticket was pinned.
+  if(a.type==='bin'&&!s.binLined){a.step=s.p.inv.bag?1:s.p.dirty?2:3;return false;}
   while(a.step<t.steps.length){
    const step=t.steps[a.step],station=step.station||a.target;
    const index=s.events.findIndex((e,i)=>i>=a.cursor&&e.actor_kind!=="npc"&&e.type==="task"&&e.task===step.task&&e.station===station);
@@ -233,14 +274,15 @@ export const Q=(()=>{
   if(step.task==="dispose"&&!s.p.inv.bag)return action("waste","No bag remaining — acknowledge","resolve");
   if(step.task==="replace"&&s.binLined)return action("bin","Liner already fitted — acknowledge","resolve");
   if(step.task==="wash"&&!s.p.dirty)return action("wash","Hands already clean — acknowledge","resolve");
+  if(s.p.inv.bag&&step.task!=='dispose')return action('waste','Dispose of full rubbish bag');
   if(s.p.energy<3&&step.task!=="wash")return action(null,"Take a breather","rest");
   const nearest=ids=>ids.slice().sort((a,b)=>route(s,E,a).length-route(s,E,b).length)[0];
   function putDown(){if(s.p.inv.trayDirty||s.p.inv.trayEmpty)return action("trayReturn",s.p.inv.trayDirty?"Park dirty tray":"Return empty tray");if(s.p.inv.bag)return s.p.equipped!=="bag"?action(null,"Select rubbish bag","equip","bag"):action("waste","Dispose of rubbish");const item=s.p.hands.find(Boolean);return action(nearest(["stock","cart"]),"Put down "+E.itemNames[item],"place",item);}
   function needRefill(key){if(!s.supplies.reserve[key])return action(null,E.supplyNames[key]+" depleted — no reserve left. Choose another task.","wait");return E.freeHands(s)<2?putDown():action("stock","Refill "+E.supplyNames[key],"refill",key);}
-  function washFirst(){return E.freeHands(s)<2?putDown():s.supplies.soap.amount<3?needRefill("soap"):action("wash","Wash hands first");}
+  function washFirst(){return s.p.hands.some(k=>k&&!['blue','green','red'].includes(k))?putDown():s.supplies.soap.amount<3?needRefill("soap"):action("wash","Wash hands first");}
   if(step.task==="wash"&&s.p.dirty)return washFirst();
-  // A tray is a physical item. Finish its workflow before any unrelated assignment.
-  if(s.tray.source){
+  // A carried tray suggests a destination without blocking unrelated work.
+  if(s.tray.source&&(!s.tray.parked||s.tray.source===a.target)){
    if(s.tray.parked&&s.binBusy&&(!s.binLined||s.bin+8>100))return action(null,"Teammate is changing the liner","wait");
    if(s.p.inv.trayDirty)return s.binLined&&s.bin+8<=100?action("bin","Empty dirty tray into lobby bin"):action("trayReturn","Park dirty tray — bin is full or unlined");
    if(s.p.inv.trayEmpty)return action("trayReturn","Return empty tray");
@@ -256,8 +298,11 @@ export const Q=(()=>{
     return E.freeHands(s)<2?putDown():action("trayReturn","Retrieve parked dirty tray");
    }
   }
-  if(step.task==="wipe"&&s.tables[a.target]===2)return E.freeHands(s)<2?putDown():action(station,"Pick up dirty tray");
-  if((step.empty||step.task==="wash")&&E.freeHands(s)<2)return putDown();
+  if(step.task==="wipe"&&s.tables[a.target]===2){
+   if(s.p.equipped==='blue'&&!s.wiped?.[a.target]&&!s.p.dirty)return action(station,'Wipe around tray');
+   return !E.freeHands(s)?putDown():action(station,"Pick up dirty tray");
+  }
+  if(step.empty&&E.freeHands(s)<2)return putDown();
   if(step.tool){
    const rule=E.cleaningRules[step.tool];if(rule&&s.supplies[rule.supply].amount<rule.dose)return needRefill(rule.supply);
    const availableGear=rule?s.gear.filter(g=>g.type===step.tool&&(g.loc==="player"||g.loc==="stock"||g.loc==="cart")):[];
@@ -275,5 +320,5 @@ export const Q=(()=>{
  }
  function resolve(q,s){const o=objective(q,s);if(o?.kind!=="resolve")return false;const a=q.active;a.step++;a.cursor=s.events.length;if(a.step===templates[a.type].steps.length){a.done=true;q.completed++;q.history.push({type:a.type,target:a.target,sim_seconds:s.t,resolvedByState:true});finish(q,s,a);}return true;}
  function route(s,E,target){if(!target)return [];const f=E.fixtures.find(f=>f.id===target);if(!f)return [];const queue=[[s.p.x,s.p.y,[]]],seen=new Set([s.p.x+","+s.p.y]);for(let i=0;i<queue.length;i++){const [x,y,path]=queue[i];if(E.distanceTo(f,x,y)<=1)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=nx+","+ny;if(!seen.has(key)&&E.valid(s,nx,ny)){seen.add(key);queue.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
- return {line,reserved,unqueue,addJob,stackTables,takeNext,availableTables,signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
+ return {work,line,reserved,unqueue,addJob,stackTables,takeNext,availableTables,signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
 })();

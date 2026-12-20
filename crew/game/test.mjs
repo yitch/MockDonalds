@@ -278,3 +278,64 @@ console.log('PASS lid order, per-player injuries, energy floor, cold overflow, e
  assert((await cmd('claim',3,6,guest)).ok);
  console.log('PASS independent co-op queues, removals, seat checks, replay protection and disconnect release');
 }
+
+// Real requests exercise station validation as well as the gameplay rules.
+{
+ now+=3700000;
+ const host=await send({op:'create'}),room=host.room;
+ let seq=0;
+ const command=body=>{now+=320;return send({...body,room,seq:++seq},host.token)};
+ const step=(x,y=0)=>command({op:'step',x,y});
+ const work=station=>command({op:'work',station});
+ for(const invalid of [{op:'work',station:'t9'},{op:'work',station:'t2',points:500},
+  {op:'pickup',rack:'cart',item:'trayDirty'},{op:'pickup',rack:'cart',item:'blue',seat:1}]){
+  await send({...invalid,room,seq:1},host.token,{},400);
+ }
+ assert(!(await work('t2')).ok);
+ const gear=await command({op:'pickup',item:'blue',rack:'cart'});
+ assert(gear.ok&&gear.q.started&&!gear.q.active);
+ assert.equal(gear.s.p.equipped,'blue');
+ for(let i=0;i<8;i++)assert((await step(1)).ok);
+ const clean=await work('t2');
+ assert(clean.ok&&clean.points>0&&!clean.q.active);
+ assert.equal(clean.s.tables.t2,0);
+ assert.equal(clean.q.history[0].target,'t2');
+ const duplicate=await work('t2');
+ assert(!duplicate.ok);assert.equal(duplicate.points,clean.points);
+ assert.equal(duplicate.s.supplies.sanitiser.amount,492);
+ console.log('PASS unassigned pickup, auto-equip, distance checks, numbered tables and one-time credit through the room API');
+}
+{
+ const room=create(now);join(room,now);
+ const play=cmd=>execute(room,0,cmd);
+ const go=station=>{
+  const {s}=snapshot(room,0,now);
+  for(const [x,y] of Q.route(s,E,station)){
+   const p=room.players[0].p;play({op:'step',x:x-p.x,y:y-p.y});
+  }
+ };
+ const visit=station=>{go(station);play({op:'work',station})};
+ play({op:'tables'});
+ play({op:'claim',job:2});
+ assert.deepEqual(Q.line(room.q,0).map(j=>j.id),[1]);
+ play({op:'claim',job:1});
+ assert.deepEqual(Q.line(room.q,0).map(j=>j.id),[2]);
+ assert(!act(room,1,{op:'work',station:'t2'},now).ok);
+ play({op:'pickup',item:'blue',rack:'cart'});
+ visit('t2');
+ assert.equal(room.players[0].active,1);assert.equal(Q.line(room.q,0).length,0);
+ assert.equal(room.s.tables.t2,0);assert.equal(room.q.completed,1);
+ visit('t1');
+ assert(room.s.wiped.t1);assert.equal(room.q.completed,1);
+ visit('t1');
+ assert.deepEqual(room.players[0].p.hands,['blue','trayDirty']);
+ play({op:'claim',job:3});
+ assert(!act(room,1,{op:'queue',job:1},now).ok);
+ visit('bin');visit('trayReturn');
+ assert.equal(room.s.tables.t1,0);assert.equal(room.q.completed,2);
+ assert.equal(room.players[0].active,3);
+ assert.equal(room.players[0].p.equipped,'blue');
+ assert.equal(room.s.score,room.players[0].points);
+ assert.deepEqual(room.q.history.map(h=>h.target),['t2','t1']);
+ console.log('PASS reverse table order, wipe before tray pickup, focus changes with a tray, and shared table protection');
+}

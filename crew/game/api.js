@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {Q} from './engine.js';
+import {Q,E} from './engine.js';
 import {create,join,tick,act,snapshot,release} from './room.js';
 const bytes=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -12,6 +12,7 @@ const busy=()=>error(429,'Please slow down and try again shortly.');
 const exact=(o,...keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const id=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
 const num=n=>Number.isSafeInteger(n)&&n>0&&n<1e7;
+const station=id=>E.fixtures.some(f=>f.id===id);
 const gear=['blue','green','red','mop','liner'];
 function valid(b){
   if(exact(b,'op','nick'))return b.op==='create'&&Q.nameOK(b.nick);
@@ -29,7 +30,9 @@ function valid(b){
     case 'cook':return fields('job','choice')&&num(b.job)&&Number.isInteger(b.choice)&&b.choice>=0&&b.choice<7;
     case 'tables':return fields();
     case 'queue':case 'unqueue':case 'claim':return fields('job')&&num(b.job);
-    case 'use':return fields('job','kind','station','item')&&num(b.job)&&[b.kind,b.station,b.item].every(v=>typeof v==='string'&&/^[a-zA-Z]{0,30}$/.test(v));
+    case 'work':return fields('station')&&station(b.station);
+    case 'pickup':return fields('rack','item')&&['stock','cart'].includes(b.rack)&&gear.includes(b.item);
+    case 'use':return fields('job','kind','station','item')&&num(b.job)&&(b.station===''||station(b.station))&&[b.kind,b.item].every(v=>typeof v==='string'&&/^[a-zA-Z]{0,30}$/.test(v));
     case 'equip':return fields('hand')&&(b.hand===0||b.hand===1);
     case 'drop':return fields('rack','item')&&['stock','cart'].includes(b.rack)&&gear.includes(b.item);
     case 'clean':return fields('item')&&gear.includes(b.item);

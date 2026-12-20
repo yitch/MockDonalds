@@ -17,6 +17,7 @@ function attach(room,i){
   const {s,q,players}=room,a=players[i],b=players[1-i];
   s.p=a.p;s.tray=a.tray;s.steps=a.steps;s.message='';
   s.claims=q.jobs.filter(j=>j.owner!=null&&!j.closed).map(j=>j.target);
+  s.otherTray=b?.tray.source||null;
   s.binBusy=!!(b&&(b.p.inv.bag||q.jobs.some(j=>j.type==='bin'&&!j.closed&&j.owner===1-i)||b.tray.parked&&b.p.inv.liner));
   for(const g of s.gear)if(g.loc==='seat'+i)g.loc='player';
   q.active=q.jobs.find(j=>j.id===a.active)?.quest||null;
@@ -24,7 +25,7 @@ function attach(room,i){
   s.events=[];s.trail=[];
 }
 function detach({s,q}){
-  delete s.p;delete s.tray;delete s.steps;delete s.message;delete s.claims;delete s.binBusy;
+  delete s.p;delete s.tray;delete s.steps;delete s.message;delete s.claims;delete s.binBusy;delete s.otherTray;
   s.events=[];s.trail=[];q.active=null;
 }
 function save(room,i){
@@ -43,7 +44,10 @@ export function release(room,i){
    if(!j.quest.step)j.quest=null}
   for(const g of s.gear)if(g.loc==='seat'+i){g.loc=g.type==='mop'?'cart':'stock';const rack=s.staged[g.loc];rack[g.type]=(rack[g.type]||0)+1}
   s.stock.liner+=a.p.inv.liner;
-  if(a.tray.source&&(a.p.inv.trayDirty||a.tray.parked))s.tables[a.tray.source]=2;
+  if(a.tray.source){
+   // A departing player leaves any unfinished tray for the remaining crew.
+   if(a.p.inv.trayDirty||a.tray.parked||s.wiped?.[a.tray.source])s.tables[a.tray.source]=2;
+  }
   if(a.p.inv.bag){s.binLined=true;s.bin=100;for(const j of q.jobs)if(j.type==='bin'&&!j.closed&&j.owner==null)j.quest=null}
   const reset=seat(i,0);Object.assign(a,{speech:null,p:{...reset.p,energy:a.p.energy,dirty:a.p.dirty},tray:reset.tray,active:null,seen:0});
 }
@@ -104,13 +108,15 @@ export function act(room,i,cmd,now){
   }else if(cmd.op==='claim'){
     const j=q.jobs.find(j=>j.id===cmd.job&&!j.closed);
     if(!j||Q.reserved(j,i))msg='That job is already taken or finished.';
-    else if(old&&!old.closed&&old!==j&&(old.quest.step>0||s.tray.source||s.p.inv.bag))msg='Finish your current task first.';
+    else if(j.target===s.otherTray||j.type==='bin'&&s.binBusy)msg='A teammate is working here.';
     else if(Q.select(q,s,cmd.job)){
       if(old&&old!==j&&!old.closed)delete old.owner;
       j.owner=i;ok=true;msg='Job accepted.';
     }
   }else if(cmd.op==='step')ok=E.move(s,cmd.x,cmd.y,q.started);
-  else if(!q.started)msg='Choose a job first.';
+  else if(cmd.op==='pickup')ok=E.collect(s,cmd.item,cmd.rack);
+  else if(cmd.op==='work')ok=Q.work(q,s,cmd.station,i);
+  else if(!q.started)msg='Pick up a tool or interact with a station.';
   else if(cmd.op==='cook'&&old?.owner===i&&old.id===cmd.job)ok=Q.cook(q,s,cmd.job,cmd.choice,now);
   else if(cmd.op==='rest'&&s.p.energy<99)ok=E.rest(s);
   else if(cmd.op==='equip'&&s.p.hands[cmd.hand])ok=E.equip(s,s.p.hands[cmd.hand],cmd.hand);
@@ -126,13 +132,14 @@ export function act(room,i,cmd,now){
     else if(o.kind==='place')ok=E.place(s,o.item,o.station);
     else if(o.kind==='refill')ok=E.refill(s,o.item);
     else if(o.kind==='washTool')ok=E.washTool(s,o.item);
-    else if(o.kind==='act')ok=E.act(s,o.station);
+    else if(o.kind==='act')ok=Q.work(q,s,o.station,i);
     else if(o.kind==='resolve')ok=Q.resolve(q,s);
   }
   if(ok){
+    if(cmd.op==='pickup')q.started=true;
     Q.update(q,s);Q.sync(q,s);Q.takeNext(q,s,i);
     const gain=s.score-before;a.points+=gain;
-    if(gain)msg='Job complete! +'+gain+' team points';
+    if(gain)msg=s.message.includes('complete · +')?s.message:'Job complete! +'+gain+' team points';
     a.last=now;
   }
   const feedback=msg||s.message||(ok?'':'Action unavailable. Check your current job.');
