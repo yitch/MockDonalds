@@ -73,9 +73,17 @@ await send({op:'join',invite:own.invite},'',{},403);
 const member=await send({op:'join',invite:fresh.invite});
 now+=400;
 await send({op:'invite',room:own.room,seq:1},member.token,{},403);
-await send({op:'invite',room:own.room,seq:2},own.token,{},409);
+for(const seq of [2,3]){
+ now+=350;
+ const code=await send({op:'invite',room:own.room,seq},own.token);
+ const staff=await send({op:'join',invite:code.invite});
+ assert.equal(staff.me,seq);assert.equal(staff.others.length,seq);
+ assert(!JSON.stringify(staff).includes(code.invite));
+}
+now+=350;
+await send({op:'invite',room:own.room,seq:4},own.token,{},409);
 now+=47000;
-const invite2=await send({op:'invite',room:own.room,seq:2},own.token);
+const invite2=await send({op:'invite',room:own.room,seq:4},own.token);
 await send({op:'poll',room:own.room},member.token,{},403);
 assert.equal((await send({op:'join',invite:invite2.invite})).me,1);
 console.log('PASS replacement invites, host-only access, stale session revocation');
@@ -549,3 +557,127 @@ for(let round=0;round<30;round++){
  assert(!Q.shelfMove(p,state,0));
 }
 console.log('PASS 30 solvable stockroom layouts with undo and full shelf restoration');
+
+// Four independent seats. A handoff transfers the actual remaining cartons once.
+{
+ const room=create(now,'A');
+ for(let i=1;i<=3;i++)assert.equal(join(room,now,'Crew'+i),i);
+ assert.equal(join(room,now),-1);
+ assert.equal(snapshot(room,3,now).others.length,3);
+ assert(!act(room,3,{op:'punch'},now).ok);
+ travel(room,2,'stock');
+ const refill=refillCmd(room.s,'fries'),take=refill.moves.indexOf(5)+1;
+ const pass={...refill,op:'handoff',moves:refill.moves.slice(0,take)};
+ const tidy={...refill,op:'tidy',moves:refill.moves.slice(take)};
+ assert(!act(room,2,{...pass,moves:[]},now).ok);
+ execute(room,2,pass);
+ assert.equal(room.s.mess.owner,2);assert.equal(room.s.mess.name,'Crew2');
+ assert.equal(room.s.pantry.fries,Q.goods.fries.cap);
+ assert(!act(room,3,tidy,now).ok);
+ assert(!act(room,2,refillCmd(room.s,'liner'),now).ok);
+ travel(room,3,'stock');
+ assert(!act(room,3,{...tidy,round:42},now).ok);
+ assert(!act(room,3,{...tidy,moves:[5]},now).ok);
+ execute(room,3,tidy);
+ assert(!act(room,2,tidy,now).ok);
+ assert.equal(room.s.mess,undefined);assert.equal(room.s.thanks.to,2);
+ assert.equal(room.players[3].p.xp,1);
+ execute(room,3,{op:'claim',job:3});
+ travel(room,3,'office');execute(room,3,{op:'punch'});
+ const off=snapshot(room,3,now);
+ assert.equal(off.memo.assists,1);assert.equal(off.memo.rank.xp,1);
+ assert.equal(room.s.done,false);
+ assert(!act(room,3,{op:'claim',job:3},now).ok);
+ execute(room,0,{op:'claim',job:3});
+ execute(room,3,{op:'resume'});
+ assert.equal(room.players[3].p.stats.assists,0);
+ assert.equal(room.players[3].p.xp,1);
+ room.s.t=room.s.shift;room.s.done=true;
+ execute(room,0,{op:'next'});
+ assert.equal(snapshot(room,2,now).memo.restocks,1);
+ assert.equal(snapshot(room,2,now).memo.shift,1);
+ assert.equal(room.s.shiftNumber,2);
+ execute(room,2,{op:'resume'});
+ console.log('PASS four staff, shared cart, exclusive assist, early punch, team continuity and shift memos');
+}
+{
+ let prior=6000;
+ for(const [level,xp] of [0,3,9,18].entries()){
+  const room=create(now);
+  room.players[0].p.xp=xp;
+  const ticket=room.q.jobs.find(j=>j.type==='fries');
+  execute(room,0,{op:'claim',job:ticket.id});
+  const pace=Q.recipe(ticket).steps[1].ms;
+  assert.equal(ticket.level,level);assert(pace<prior);prior=pace;
+  room.players[0].p.xp+=10;assert.equal(Q.recipe(ticket).steps[1].ms,pace);
+ }
+ assert.equal(Q.rank({xp:500}).name,'Sergeant');
+ assert.equal(Q.rank({xp:500}).level,3);
+ console.log('PASS chevron thresholds, capped ranks and stable recipe pace');
+}
+{
+ now+=3600000;
+ const host=await send({op:'create'}),room=host.room;
+ const g=await send({op:'join',invite:host.invite});
+ const {door}=await send({op:'doors',room,seq:1},host.token);
+ assert(door);assert.equal((await send({op:'poll',room},g.token)).door,undefined);
+ await send({op:'doors',room,seq:1},g.token,{},403);
+ const diner=(i)=>({op:'order',room,door,customer:i.toString(16).padStart(32,'0'),variant:i%36});
+ await send({...diner(1),variant:36},'',{},400);
+ await send({...diner(1),door:'0'.repeat(32)},'',{},403);
+ const first=await send(diner(1));assert(!first.s&&!first.q&&!first.token);
+ assert.equal((await send(diner(1))).orderId,first.orderId);
+ for(let i=2;i<=128;i++){
+  const receipt=await send(diner(i));
+  assert.equal(receipt.position,Math.max(0,i-3));
+ }
+ await send(diner(129),'',{},409);
+ const staff=await send({op:'poll',room},host.token);
+ assert.equal(Q.meals(staff.q).filter(m=>m.live).length,3);
+ assert.equal(staff.q.waiting.length,125);assert(!JSON.stringify(staff).includes(diner(1).customer));
+ const status={op:'status',room,door,customer:diner(1).customer};
+ assert.equal((await send(status)).orderId,first.orderId);
+ // Complete one order through the normal server kitchen path with four crew.
+ const world=JSON.parse(sql.prepare('SELECT state FROM rooms WHERE id=?').get(room).state);
+ join(world,now);join(world,now);
+ const meal=Q.meals(world.q)[0];
+ assert.equal(meal.parts.slice(0,3).map(p=>p.name).join(' / '),first.meal);
+ for(let i=0;i<3;i++){
+  const job=meal.parts[i].job;
+  execute(world,i,{op:'claim',job});
+  const j=world.q.jobs.find(j=>j.id===job);travel(world,i,j.target);
+  for(const t of Q.recipe(j).steps){
+   const supply=Q.needsStock(j,t);
+   if(supply&&!Q.stockState(world.s,supply).count)execute(world,i,refillCmd(world.s,supply));
+   const cmd={op:'cook',job,choice:t.choices.indexOf(t.label)};
+   if(t.ms){
+    if(j.prep.start==null)execute(world,i,cmd);
+    now=j.prep.start+Math.round(t.ms*.7)-300;
+   }
+   execute(world,i,cmd);
+  }
+ }
+ execute(world,3,{op:'claim',job:meal.id});travel(world,3,'assembly');
+ for(let i=0;i<meal.parts.length;i++)execute(world,3,{op:'cook',job:meal.id,choice:i});
+ execute(world,3,{op:'cook',job:meal.id,choice:6});
+ assert.equal(world.q.waiting.length,124);
+ assert.equal(world.players[3].p.stats.orders,1);
+ sql.prepare('UPDATE rooms SET state=? WHERE id=?').run(JSON.stringify(world),room);
+ assert.equal((await send(status)).status,'Served');
+ now+=300;await send({op:'doors',room,seq:2},host.token);
+ await send(status,'',{},403);
+ console.log('PASS host-only counter, 128 open orders, overflow, replay, four-person kitchen, receipt, revocation');
+}
+{
+ for(let variant=0;variant<36;variant++){
+  const world=create(now);
+  const m=Q.meals(world.q)[0];
+  m.parts[0].state='ready';
+  world.q.jobs=world.q.jobs.filter(j=>j.id!==m.parts[0].job);
+  const id=Q.admit(world.q,world.s,variant);
+  assert(Q.meals(world.q).includes(m));
+  const live=Q.meals(world.q).find(t=>t.orderId===id);
+  assert.equal(live.parts.slice(0,3).map(t=>t.name).join(' / '),Q.menu(variant).name);
+ }
+ console.log('PASS all 36 menu combinations, protected partially prepared meals');
+}

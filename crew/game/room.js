@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {E,Q} from './engine.js';
 function seat(i,now,nick=""){
-  const p=E.create(42,i?2:0).p;
-  if(i){p.x=10;p.y=7;p.shirt='#008780'}
+  const p=E.create(42,[0,2,1,3][i]).p;
+  if(i){p.x=[3,10,6,13][i];p.y=[6,7,6,7][i];p.shirt=['','#008780','#7352aa','#e77e19'][i]}
   return {nick,p,tray:{source:null,parked:false},steps:0,active:null,seen:now,seq:0,last:0,points:0};
 }
 export function create(now,nick=""){
@@ -12,20 +12,25 @@ export function create(now,nick=""){
   detach(room);
   return room;
 }
-export function join(room,now,nick=""){room.players.push(seat(1,now,nick))}
+export function join(room,now,nick=""){const i=[1,2,3].find(i=>!room.players[i]||room.players[i].vacant);
+ if(i==null)return -1;
+ room.players[i]=seat(i,now,nick);
+ Q.stats({...room.s,p:room.players[i].p}).at=room.s.t;return i}
 function attach(room,i){
-  const {s,q,players}=room,a=players[i],b=players[1-i];
+  const {s,q,players}=room,a=players[i];
   s.p=a.p;s.tray=a.tray;s.steps=a.steps;s.message='';
   s.claims=q.jobs.filter(j=>j.owner!=null&&!j.closed).map(j=>j.target);
-  s.otherTray=b?.tray.source||null;
-  s.binBusy=!!(b&&(b.p.inv.bag||q.jobs.some(j=>j.type==='bin'&&!j.closed&&j.owner===1-i)||b.tray.parked&&b.p.inv.liner));
+  s.p.nick=a.nick;
+  s.otherTrays=players.filter((p,k)=>k!==i&&p.tray.source).map(p=>p.tray.source);
+  s.binBusy=players.some((b,k)=>k!==i&&(b.p.inv.bag||b.tray.parked&&b.p.inv.liner))
+   ||q.jobs.some(j=>j.type==='bin'&&!j.closed&&j.owner!=null&&j.owner!==i);
   for(const g of s.gear)if(g.loc==='seat'+i)g.loc='player';
   q.active=q.jobs.find(j=>j.id===a.active)?.quest||null;
   if(q.active)q.active.cursor=0;
   s.events=[];s.trail=[];
 }
 function detach({s,q}){
-  delete s.p;delete s.tray;delete s.steps;delete s.message;delete s.claims;delete s.binBusy;delete s.otherTray;
+  delete s.p;delete s.tray;delete s.steps;delete s.message;delete s.claims;delete s.binBusy;delete s.otherTrays;
   s.events=[];s.trail=[];q.active=null;
 }
 function save(room,i){
@@ -49,14 +54,14 @@ export function release(room,i){
    if(a.p.inv.trayDirty||a.tray.parked||s.wiped?.[a.tray.source])s.tables[a.tray.source]=2;
   }
   if(a.p.inv.bag){s.binLined=true;s.bin=100;for(const j of q.jobs)if(j.type==='bin'&&!j.closed&&j.owner==null)j.quest=null}
-  const reset=seat(i,0);Object.assign(a,{speech:null,p:{...reset.p,energy:a.p.energy,dirty:a.p.dirty},tray:reset.tray,active:null,seen:0});
+  const reset=seat(i,0);Object.assign(a,{speech:null,p:{...reset.p,xp:a.p.xp||0,stats:a.p.stats,energy:a.p.energy,dirty:a.p.dirty},tray:reset.tray,active:null,seen:0});
 }
 export function tick(room,now){
   if(!room.q.nextOrder){
    const legacy=room.q.jobs.filter(j=>Q.counters[j.type]);
    for(const p of room.players)if(legacy.some(j=>j.id===p.active))p.active=null;
    room.q.jobs=room.q.jobs.filter(j=>!Q.counters[j.type]);
-   room.s.version='0.0.29';attach(room,0);Q.sync(room.q,room.s);save(room,0);
+   room.s.version='0.0.30';attach(room,0);Q.sync(room.q,room.s);save(room,0);
   }
   // Settle the cook's timer even when the other player is polling.
   if(!room.s.done)for(const j of room.q.jobs){
@@ -71,24 +76,50 @@ export function tick(room,now){
 }
 export function snapshot(room,i,now){
   const copy=structuredClone(room);attach(copy,i);
-  const {s,q,players}=copy,a=players[i],b=players[1-i];
+  const {s,q,players}=copy,a=players[i];
   const identity=seat=>({nick:seat.nick||'',speech:seat.speech?.until>now?seat.speech:null});
   Object.assign(s.p,identity(a));
-  let other=null;
-  if(b){
-    // Use the teammate's inventory and current objective for their thought bubble.
+  const others=[];
+  for(const [k,b] of players.entries()){
+    if(k===i||b.vacant)continue;
     const view=structuredClone(room);
-    attach(view,1-i);
+    attach(view,k);
     const job=Q.activeJob(view.q);
     const thought=Q.thought(b.p,view.q.active,Q.objective(view.q,view.s));
-    other={p:{...b.p,...identity(b)},thought,replaceable:!b.seen,online:!!b.seen&&now-b.seen<16000,
-      job:job&&!job.closed?job.target:null,points:b.points};
+    others.push({seat:k,p:{...b.p,...identity(b)},thought,replaceable:!b.seen,off:!!b.memo,
+      online:!b.memo&&!!b.seen&&now-b.seen<16000,job:job&&!job.closed?job.target:null,points:b.points});
   }
-  return {s,q,serverNow:now,me:i,other,seq:a.seq,points:a.points};
+  return {s,q,serverNow:now,me:i,other:others[0]||null,others,seq:a.seq,points:a.points,
+   memo:a.memo||null,...(i?{}:{door:room.door||null,invited:!room.inviteUsed})};
+}
+function punch(room,i,now){
+ const a=room.players[i];
+ if(a.memo||a.vacant)return;
+ attach(room,i);a.memo=Q.memo(room.q,room.s);detach(room);
+ release(room,i);a.seen=now;
+}
+function resume(room,a){
+ a.memo=null;delete a.p.stats;
+ const stats=Q.stats({p:a.p,shiftStart:room.s.t,shiftNumber:room.s.shiftNumber});
+ stats.at=room.s.t;
 }
 export function act(room,i,cmd,now){
-  // A social action cannot advance a task, spend energy or start the clock.
   const {s,q,players}=room,a=players[i];
+  if(cmd.op==='punch'){
+    if(a.memo||!s.done&&!E.adjacent({...s,p:a.p},'office'))return {ok:false,feedback:'Walk to the time clock first.'};
+    punch(room,i,now);return {ok:true};
+  }
+  if(cmd.op==='next'&&s.done&&s.t<s.day){
+    for(const [k,b] of players.entries())if(!b.vacant){const seen=b.seen;punch(room,k,now);b.seen=seen}
+    attach(room,i);E.nextShift(s);detach(room);
+    room.clock=now;s.baseScore=s.score;s.baseOrders=q.served||0;
+    resume(room,a);return {ok:true};
+  }
+  if(a.memo){
+    if(cmd.op!=='resume'||s.done)return {ok:false,feedback:'Clock in first.'};
+    resume(room,a);return {ok:true};
+  }
+  // A social action cannot advance a task, spend energy or start the clock.
   if(cmd.op==='rename'||cmd.op==='say'){
     if(cmd.op==='rename'){
       if(!Q.nameOK(cmd.nick))return {ok:false};
@@ -104,8 +135,7 @@ export function act(room,i,cmd,now){
   const before=s.score,old=Q.activeJob(q),o=Q.objective(q,s);
   let ok=false,msg='';
   if(s.done){
-    if(cmd.op==='next'&&E.nextShift(s)){ok=true;room.clock=now}
-    else msg='This shift has finished.';
+    msg='This shift has finished.';
   }else if(cmd.op==='queue'||cmd.op==='unqueue'||cmd.op==='tables'){
     if(cmd.op==='tables')ok=Q.stackTables(q,s,i)>0;
     else if(cmd.op==='queue')ok=Q.addJob(q,s,cmd.job,i);
@@ -114,7 +144,7 @@ export function act(room,i,cmd,now){
   }else if(cmd.op==='claim'){
     const j=q.jobs.find(j=>j.id===cmd.job&&!j.closed);
     if(!j||Q.reserved(j,i))msg='That job is already taken or finished.';
-    else if(j.target===s.otherTray||j.type==='bin'&&s.binBusy)msg='A teammate is working here.';
+    else if(s.otherTrays.includes(j.target)||j.type==='bin'&&s.binBusy)msg='A teammate is working here.';
     else if(Q.select(q,s,cmd.job)){
       if(old&&old!==j&&!old.closed)delete old.owner;
       j.owner=i;ok=true;msg='Job accepted.';
@@ -122,7 +152,8 @@ export function act(room,i,cmd,now){
   }else if(cmd.op==='step')ok=E.move(s,cmd.x,cmd.y,q.started);
   else if(cmd.op==='pickup')ok=E.collect(s,cmd.item,cmd.rack);
   else if(cmd.op==='work')ok=Q.work(q,s,cmd.station,i);
-  else if(cmd.op==='restock')ok=Q.restock(q,s,cmd.item,cmd.round,cmd.moves);
+  else if(cmd.op==='restock'||cmd.op==='handoff')ok=Q.restock(q,s,cmd.item,cmd.round,cmd.moves,cmd.op==='handoff',i);
+  else if(cmd.op==='tidy')ok=Q.tidy(q,s,cmd.item,cmd.round,cmd.moves,i);
   else if(!q.started)msg='Pick up a tool or interact with a station.';
   else if(cmd.op==='pick'&&old?.owner===i&&old.id===cmd.job)ok=Q.pick(q,s,cmd.job,cmd.field,cmd.choice);
   else if(cmd.op==='cook'&&old?.owner===i&&old.id===cmd.job)ok=Q.cook(q,s,cmd.job,cmd.choice,now);

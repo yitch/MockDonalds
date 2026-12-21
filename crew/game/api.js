@@ -20,6 +20,9 @@ function valid(b){
   if(exact(b,'op'))return b.op==='create';
   if(exact(b,'op','invite'))return b.op==='join'&&id(b.invite);
   if(!id(b?.room))return false;
+  if(b.op==='order'||b.op==='status')return id(b.door)&&id(b.customer)&&
+   (b.op==='order'?exact(b,'op','room','door','customer','variant')&&Number.isInteger(b.variant)&&b.variant>=0&&b.variant<36:
+    exact(b,'op','room','door','customer'));
   if(b.op==='poll')return exact(b,'op','room');
   if(!num(b.seq))return false;
   const fields=(...keys)=>exact(b,'op','room','seq',...keys);
@@ -27,7 +30,7 @@ function valid(b){
     case 'rename':return fields('nick')&&Q.nameOK(b.nick);
     case 'say':return fields('code')&&Number.isInteger(b.code)&&b.code>=0&&b.code<Q.signals.length;
     case 'step':return fields('x','y')&&Number.isInteger(b.x)&&Number.isInteger(b.y)&&Math.abs(b.x)+Math.abs(b.y)===1;
-    case 'restock':return fields('item','round','moves')&&typeof b.item==='string'&&Object.hasOwn(Q.goods,b.item)&&
+    case 'handoff':case 'tidy':case 'restock':return fields('item','round','moves')&&typeof b.item==='string'&&Object.hasOwn(Q.goods,b.item)&&
       Number.isSafeInteger(b.round)&&b.round>=0&&Array.isArray(b.moves)&&b.moves.length>=1&&b.moves.length<=5&&
       b.moves.every(v=>Number.isInteger(v)&&v>=0&&v<=5);
     case 'pick':return fields('job','field','choice')&&num(b.job)&&['size','drink','ice'].includes(b.field)&&Number.isInteger(b.choice)&&b.choice>=0&&b.choice<3;
@@ -41,7 +44,7 @@ function valid(b){
     case 'drop':return fields('rack','item')&&['stock','cart'].includes(b.rack)&&gear.includes(b.item);
     case 'clean':return fields('item')&&gear.includes(b.item);
     case 'refill':return fields('item')&&['sanitiser','floorSolution','soap','detergent','liner'].includes(b.item);
-    case 'invite':case 'next':case 'leave':case 'rest':return fields();
+    case 'doors':case 'punch':case 'resume':case 'invite':case 'next':case 'leave':case 'rest':return fields();
     default:return false;
   }
 }
@@ -58,20 +61,60 @@ async function quota(db,slot,limit,now,span){
   return !!row;
 }
 const limits=new Map();
-function burst(key,now){
+function burst(key,now,max=100){
   if(limits.size>=2048)limits.clear();
   const a=limits.get(key);
   if(!a||now-a.start>=5000){limits.set(key,{start:now,count:1});return true}
-  return ++a.count<=100;
+  return ++a.count<=max;
 }
 export async function api(req,db,now=Date.now()){
   if(req.method!=='POST')return error(405,'POST required.');
   if(req.headers.get('origin')!==new URL(req.url).origin||!['same-origin',null].includes(req.headers.get('sec-fetch-site'))||req.headers.get('x-crew')!=='1')return denied();
   if(req.headers.get('content-type')?.split(';')[0]!=='application/json'||req.headers.has('content-encoding'))return error(415,'JSON required.');
   const ip=req.headers.get('cf-connecting-ip')||'shared';
-  if(!burst(ip,now))return busy();
-  const b=await parse(req);if(!valid(b))return error(400,'Invalid command.');
+  const b=await parse(req);
+  const diner=b?.op==='order'||b?.op==='status';
+  if(!burst(diner?'diner:'+ip:ip,now,diner?360:100))return busy();
+  if(!valid(b))return error(400,'Invalid command.');
   const query=(sql,...args)=>db.prepare(sql).bind(...args);
+  // Diners get only their own ticket status. No player snapshots or staff tokens.
+  if(b.op==='order'||b.op==='status'){
+    const key=await digest(b.customer);
+    if(b.op==='order'&&!await quota(db,'order:'+await digest(ip),160,now,60000))return busy();
+    for(let n=0;n<6;n++){
+      const row=await query('SELECT rev,state FROM rooms WHERE id=? AND expires>?',b.room,now).first();
+      if(!row)return denied();
+      const world=JSON.parse(row.state);
+      if(world.door!==b.door)return denied();
+      const {q,s}=world,guests=world.diners??={};
+      const current=guests[key];
+      const waiting=id=>q.waiting?.findIndex(j=>j.orderId===id)??-1;
+      let meals=Q.meals(q);
+      const pending=id=>waiting(id)>=0||meals.some(m=>m.orderId===id);
+      function receipt(orderId){
+        const slot=waiting(orderId),meal=meals.find(m=>m.orderId===orderId);
+        return reply({orderId,meal:guests[key].meal,status:slot>=0?'Queued':!meal?'Served':meal.parts.some(t=>t.state==='waiting')?'Cooking':'Packing',
+         position:slot+1,ready:meal?meal.parts.filter(t=>!t.extra&&t.state!=='waiting').length:0});
+      }
+      if(current&&(b.op==='status'||pending(current.orderId)))return receipt(current.orderId);
+      if(b.op==='status')return reply({status:'Welcome'});
+      tick(world,now);
+      if(s.done)return error(409,'Between shifts. Please try again shortly.');
+      const entries=Object.entries(guests);
+      if(current&&now-current.at<10000)return busy();
+      if(entries.length>=128&&!current){
+        const old=entries.filter(([,v])=>!pending(v.orderId)).sort((a,b)=>a[1].at-b[1].at)[0];
+        if(!old)return error(409,'The queue is full. Try again later.');
+        delete guests[old[0]];
+      }
+      const orderId=Q.admit(q,s,b.variant);
+      const meal=Q.menu(b.variant).name;
+      guests[key]={orderId,at:now,meal};
+      const res=await query('UPDATE rooms SET state=?,rev=rev+1 WHERE id=? AND rev=? AND expires>?',JSON.stringify(world),b.room,row.rev,now).run();
+      if(res.meta.changes){meals=Q.meals(q);return receipt(orderId)}
+    }
+    return error(409,'Busy counter. Please retry.');
+  }
   if(b.op==='create'||b.op==='join'){
     const key=await digest(Math.floor(now/3600000)+'/'+ip);
     if(!await quota(db,b.op+key,b.op==='create'?10:30,now,600000))return busy();
@@ -89,11 +132,13 @@ export async function api(req,db,now=Date.now()){
     }
     const invite=await digest(b.invite);
     for(let n=0;n<4;n++){
-      const row=await query('SELECT id,state,rev FROM rooms WHERE invite=? AND expires>? AND guest IS NULL',invite,now).first();
+      const row=await query('SELECT id,state,rev FROM rooms WHERE invite=? AND expires>?',invite,now).first();
       if(!row)return denied();
-      const room=JSON.parse(row.state);tick(room,now);join(room,now,b.nick);
-      const res=await query('UPDATE rooms SET guest=?,invite=NULL,state=?,rev=rev+1 WHERE id=? AND rev=? AND invite=? AND guest IS NULL AND expires>?',hash,JSON.stringify(room),row.id,row.rev,invite,now).run();
-      if(res.meta.changes)return reply({room:row.id,token,...snapshot(room,1,now)});
+      const room=JSON.parse(row.state);tick(room,now);
+      const i=join(room,now,b.nick);if(i<0)return denied();
+      (room.keys??={})[i]=hash;room.inviteUsed=true;
+      const res=await query('UPDATE rooms SET invite=NULL,state=?,rev=rev+1 WHERE id=? AND rev=? AND invite=? AND expires>?',JSON.stringify(room),row.id,row.rev,invite,now).run();
+      if(res.meta.changes)return reply({room:row.id,token,...snapshot(room,i,now)});
     }
     return error(409,'Please try joining again.');
   }
@@ -101,9 +146,11 @@ export async function api(req,db,now=Date.now()){
   if(!auth||!/^[0-9a-f]{64}$/.test(auth))return denied();
   const hash=await digest(auth);
   for(let n=0;n<5;n++){
-    const row=await query('SELECT rev,state,CASE WHEN host=? THEN 0 ELSE 1 END AS seat FROM rooms WHERE id=? AND expires>? AND (host=? OR guest=?)',hash,b.room,now,hash,hash).first();
+    const row=await query('SELECT rev,state,host,guest FROM rooms WHERE id=? AND expires>?',b.room,now).first();
     if(!row)return denied();
-    const room=JSON.parse(row.state),i=row.seat,a=room.players[i];
+    const room=JSON.parse(row.state),i=row.host===hash?0:row.guest===hash?1:Number(Object.keys(room.keys||{}).find(k=>room.keys[k]===hash)),a=room.players[i];
+    if(!a||a.vacant)return denied();
+    if(['doors','invite'].includes(b.op)&&i!==0)return denied();
     const write=b.op!=='poll'||now-a.seen>6500;
     if(b.op!=='poll'&&a.seq+1!==b.seq)return error(409,'Game updated. Reconnecting.');
     if(b.op!=='poll'&&b.op!=='leave'&&now-a.last<(b.op==='step'?75:240))return busy();
@@ -111,10 +158,15 @@ export async function api(req,db,now=Date.now()){
     a.seen=now;
     let result={},sql='';
     if(b.op==='invite'){
-      if(i!==0)return denied();if(room.players[1]?.seen)return error(409,'Your teammate is still connected.');
-      if(room.players[1])room.players.pop();
+      if(![1,2,3].some(k=>!room.players[k]||room.players[k].vacant)){
+        const slot=[1,2,3].find(k=>!room.players[k].seen);
+        if(!slot)return error(409,'All four staff slots are taken.');
+        room.players[slot].vacant=true;if(room.keys)delete room.keys[slot];
+        if(slot===1)sql=',guest=NULL';
+      }
+      room.inviteUsed=false;
       const fresh=random(16);a.seq=b.seq;a.last=now;
-      const changed=await query('UPDATE rooms SET invite=?,guest=NULL,state=?,rev=rev+1 WHERE id=? AND rev=? AND expires>?',await digest(fresh),JSON.stringify(room),b.room,row.rev,now).run();
+      const changed=await query('UPDATE rooms SET invite=?,state=?,rev=rev+1'+sql+' WHERE id=? AND rev=? AND expires>?',await digest(fresh),JSON.stringify(room),b.room,row.rev,now).run();
       if(!changed.meta.changes)continue;
       return reply({...snapshot(room,i,now),ok:true,invite:fresh});
     }
@@ -124,7 +176,11 @@ export async function api(req,db,now=Date.now()){
         if(!res.meta.changes)continue;
         return reply({left:true});
       }
-      release(room,i);room.players.pop();sql=',guest=NULL,invite=NULL';
+      release(room,i);a.vacant=true;if(room.keys)delete room.keys[i];
+      if(i===1)sql=',guest=NULL';
+    }else if(b.op==='doors'){
+      room.door=room.door?null:random(16);
+      a.seq=b.seq;a.last=now;result={ok:true};
     }else if(b.op!=='poll'){
       a.seq=b.seq;result=act(room,i,b,now);a.last=now;
     }

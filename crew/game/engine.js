@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 export const E=(()=>{
 const WIDTH=18,HEIGHT=12,DT=.6,DAY_LENGTH=24*60,SHIFT_LENGTH=8*60;
-const fixtures=[{id:'stock',x:1,y:1,w:2,label:'Supply shelves',kind:'rack'},{id:'cart',x:1,y:6,w:2,label:'Cleaning cart',kind:'rack'},{id:'trayReturn',x:14,y:8,w:2,label:'Tray return',kind:'trayrack'},{id:'wash',x:4,y:1,label:'Handwash basin',kind:'sink'},{id:'utility',x:1,y:3,label:'Mop sink',kind:'sink'},{id:'waste',x:16,y:1,label:'Waste bay',kind:'bin'},{id:'office',x:10,y:1,w:2,label:'Office',kind:'desk'},{id:'grill',x:4,y:3,w:2,label:'Burgers',kind:'grill'},{id:'assembly',x:7,y:3,w:2,label:'Assembly',kind:'prep'},{id:'fryer',x:9,y:3,w:2,label:'Fries',kind:'fryer'},{id:'drinks',x:12,y:3,w:2,label:'Drinks',kind:'drink'},{id:'pickup',x:9,y:5,w:2,label:'Pickup',kind:'counter'},{id:'inside',x:7,y:1,w:2,label:'Service shelf',kind:'shelf'},{id:'spill',x:9,y:8,label:'Spill',kind:'spill'},{id:'toilet',x:1,y:9,label:'Toilet',kind:'toilet'},{id:'t1',x:5,y:7,w:2,label:'Table 1',kind:'table'},{id:'t2',x:11,y:7,w:2,label:'Table 2',kind:'table'},{id:'t3',x:5,y:10,w:2,label:'Table 3',kind:'table'},{id:'t4',x:11,y:10,w:2,label:'Table 4',kind:'table'},{id:'bin',x:16,y:8,label:'Lobby bin',kind:'bin'}];
+const fixtures=[{id:'stock',x:1,y:1,w:2,label:'Supply shelves',kind:'rack'},{id:'cart',x:1,y:6,w:2,label:'Cleaning cart',kind:'rack'},{id:'trayReturn',x:14,y:8,w:2,label:'Tray return',kind:'trayrack'},{id:'wash',x:4,y:1,label:'Handwash basin',kind:'sink'},{id:'utility',x:1,y:3,label:'Mop sink',kind:'sink'},{id:'waste',x:16,y:1,label:'Waste bay',kind:'bin'},{id:'office',x:10,y:1,w:2,label:'Clock out',kind:'desk'},{id:'grill',x:4,y:3,w:2,label:'Burgers',kind:'grill'},{id:'assembly',x:7,y:3,w:2,label:'Assembly',kind:'prep'},{id:'fryer',x:9,y:3,w:2,label:'Fries',kind:'fryer'},{id:'drinks',x:12,y:3,w:2,label:'Drinks',kind:'drink'},{id:'pickup',x:9,y:5,w:2,label:'Pickup',kind:'counter'},{id:'inside',x:7,y:1,w:2,label:'Service shelf',kind:'shelf'},{id:'spill',x:9,y:8,label:'Spill',kind:'spill'},{id:'toilet',x:1,y:9,label:'Toilet',kind:'toilet'},{id:'t1',x:5,y:7,w:2,label:'Table 1',kind:'table'},{id:'t2',x:11,y:7,w:2,label:'Table 2',kind:'table'},{id:'t3',x:5,y:10,w:2,label:'Table 3',kind:'table'},{id:'t4',x:11,y:10,w:2,label:'Table 4',kind:'table'},{id:'bin',x:16,y:8,label:'Lobby bin',kind:'bin'}];
 const distanceTo=(f,x,y)=>Math.max(f.x-x,0,x-(f.x+(f.w||1)-1))+Math.max(f.y-y,0,y-(f.y+(f.h||1)-1));
 const tools=['blue','green','red','liner','bag','mop','trayDirty','trayEmpty','none'];
 const itemNames={blue:'Blue cloth',green:'Green cloth',red:'Red cloth',liner:'Bin liner',bag:'Full rubbish bag',mop:'Mop',trayDirty:'Dirty tray',trayEmpty:'Empty tray',none:'Empty hands'};
 const taskLabels={clear:'Picked up dirty tray',emptyTray:'Emptied tray into bin',returnTray:'Returned empty tray',parkTray:'Parked dirty tray',retrieveTray:'Retrieved dirty tray',wipe:'Wipe surface',wipeAround:'Surface clean · tray still on table',toilet:'Clean restroom',remove:'Remove full liner',replace:'Fit fresh liner',dispose:'Dispose of waste',wash:'Wash hands',collect:'Collect equipment',rest:'Take a breather',mop:'Mop floor',inside:'Clean service shelf'};
 const profiles=[{name:'Nurul',height:155,skin:'#a56e48',shirt:'#e9ba36',hair:'#332923',style:'tucked'},{name:'Arun',height:183,skin:'#835337',shirt:'#343b40',hair:'#302723',style:'loose'},{name:'Wei Jie',height:171,skin:'#e0ae84',shirt:'#bf4a40',hair:'#3b3029',style:'tucked'},{name:'Siti',height:164,skin:'#bf855b',shirt:'#343b40',hair:'#35302b',style:'loose'},{name:'Priya',height:176,skin:'#975b40',shirt:'#e9ba36',hair:'#322725',style:'tucked'},{name:'Hafiz',height:190,skin:'#b47c52',shirt:'#bf4a40',hair:'#332c27',style:'loose'}];
-function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.29',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:1,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
+function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.30',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:1,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
 const site=id=>fixtures.find(f=>f.id===id);const adjacent=(s,id)=>{let f=site(id);return f&&distanceTo(f,s.p.x,s.p.y)<=1;};
 function emit(s,type,detail){s.events.push({seq:s.events.length+1,sim_seconds:+s.t.toFixed(3),actor_kind:'human',type,...detail});}
 function advance(s,seconds,cost=0){if(s.done)return;seconds=Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));s.t+=seconds;s.p.energy=Math.max(0,s.p.energy-cost);const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);s.satisfaction=Math.max(0,Math.min(100,s.satisfaction+(target-s.satisfaction)*Math.min(1,seconds/35)));for(const guest of s.customers)guest.satisfaction=Math.max(0,Math.min(100,guest.satisfaction+(target-guest.satisfaction)*Math.min(1,seconds/25)));while(s.nextArrival<=s.t){const i=s.arrival,preferred=['t3','t4','t1','t2'];const target=[...preferred.slice(i%4),...preferred.slice(0,i%4)].find(id=>s.tables[id]===0&&!s.claims?.includes(id)&&!s.customers.some(c=>c.table===id));if(!target){s.nextArrival=s.t+5;break;}s.arrival++;s.customers.push({id:i+1,name:['Nurul','Arun','Wei Jie','Siti','Priya','Hafiz'][i%6],table:target,satisfaction:s.satisfaction,leave:s.nextArrival+25+(i%3)*5});emit(s,'npc_arrival',{actor_kind:'npc',customer:i+1,table:target});s.nextArrival+=20+(i%4)*5;}for(const c of s.customers.filter(c=>c.leave<=s.t)){s.tables[c.table]=2;if(c.id%3===0)s.spill=1;if(c.id%4===0)s.toilet=1;emit(s,'npc_departure',{actor_kind:'npc',customer:c.id,table:c.table});}s.customers=s.customers.filter(c=>c.leave>s.t);if(s.t>=s.day||s.t>=s.shift){s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});}}
@@ -78,10 +78,26 @@ export const Q=(()=>{
  for(const type of Object.keys(counters)){
   templates[type]={title:stationNames[type],steps:[{task:'serve'}]};
  }
+ // Proficiency follows the employee. Snapshot the pace when a recipe is started.
+ function rank(p){
+  const xp=p.xp||0,level=+(xp>=3)+(xp>=9)+(xp>=18);
+  return {xp,level,name:['Recruit','Lance corporal','Corporal','Sergeant'][level],
+   badge:'❯'.repeat(level),next:[3,9,18,null][level]};
+ }
+ function stats(s){
+  if(s.p.stats?.shift!==s.shiftNumber)s.p.stats={shift:s.shiftNumber,at:s.shiftStart,
+   jobs:0,points:0,misses:0,late:0,orders:0,restocks:0,assists:0,left:0,tidied:0};
+  return s.p.stats;
+ }
+ function memo(q,s){
+  return {...stats(s),out:s.t,rank:rank(s.p),score:s.score-(s.baseScore||0),
+   teamOrders:(q.served||0)-(s.baseOrders||0),mood:Math.round(s.satisfaction),
+   cartons:s.mess?.shelf.cart.filter(Boolean).length||0,dayEnd:s.t>=s.day};
+ }
  function recipe(j){
   const v=j.variant||0,hot=j.type==='hot',iced=j.type==='cold';
   const step=(label,choices=[label],field)=>({label,choices,field});
-  const timer=(label,stop,ms)=>({label,stop,ms,choices:[label]});
+  const timer=(label,stop,ms)=>({label,stop,ms:Math.round(ms*(1-.07*(j.level||0))),choices:[label]});
   const shelf=step('Place on shelf');
   if(j.type==='pack'){
    // Stable choice indices let a second player deliver food while packing is open.
@@ -112,25 +128,48 @@ export const Q=(()=>{
    ...['Patty',...toppings].map(t=>step(t,['Patty','Cheese','Pickles','Lettuce','Tomato','Top bun'])),
    ...(j.sauce?[step('House sauce')]:[]),step('Top bun',['Patty','Cheese','Pickles','Lettuce','Tomato','Top bun']),shelf]};
  }
- function meals(q){return q.jobs.filter(j=>j.type==='pack'&&!j.closed).sort((a,b)=>a.orderId-b.orderId)}
+ function meals(q){return q.jobs.filter(j=>j.type==='pack'&&!j.closed).sort((a,b)=>Number(!!b.live)-Number(!!a.live)||a.orderId-b.orderId)}
+ // Promote a customer's order only into an untouched ticket slot.
+ function menu(variant){
+  const burger=Math.floor(variant/18),fries=Math.floor(variant/6)%3,drink=[0,3,2,4,1,5][variant%6];
+  const name=[recipe({type:'burger',variant:burger}).name,sizes[fries]+' fries',
+   recipe({type:drink%3===2?'hot':'cold',variant:drink}).name].join(' / ');
+  return {burger,fries,drink,name};
+ }
+ function admit(q,s,variant){
+  const orderId=q.nextOrder++;
+  (q.waiting??=[]).push({orderId,variant});
+  const spare=meals(q).find(m=>!m.live&&m.parts.every(t=>t.extra||t.state==='waiting')&&q.jobs.filter(j=>j.orderId===m.orderId)
+   .every(j=>!j.quest&&!j.prep&&j.owner==null&&j.queuedBy==null&&!j.closed));
+  if(spare)q.jobs=q.jobs.filter(j=>j.orderId!==spare.orderId);
+  replenish(q,s);
+  return orderId;
+ }
  function replenish(q,s){
   for(let count=meals(q).length;count<3;count++){
-   const orderId=q.nextOrder??101;
-   q.nextOrder=orderId+1;
-   const variant=orderId-101;
+   const request=q.waiting?.shift();
+   const orderId=request?.orderId??q.nextOrder??101;
+   if(!request)q.nextOrder=orderId+1;
+   const choice=request&&menu(request.variant);
+   const variant=choice?.burger??orderId-101;
+   const drink=choice?.drink??variant;
    const ticket=type=>{
     const j={id:++q.serial,key:type+':'+orderId,type,target:counters[type],variant,orderId,
      created:s.t,due:1e9,overdue:false,closed:false,quest:null};
+    if(request){
+     if(type==='fries')j.variant=choice.fries;
+     if(type==='hot'||type==='cold')j.variant=drink;
+    }
     if(type==='burger')j.sauce=true;
     q.jobs.push(j);return j;
    };
-   const parts=['burger','fries',variant%3===2?'hot':'cold'].map(type=>{
+   const parts=['burger','fries',drink%3===2?'hot':'cold'].map(type=>{
     const j=ticket(type);
     return {type,job:j.id,name:recipe(j).name,state:'waiting'};
    });
    parts.push({type:'napkin',name:'Napkin',extra:true,state:'ready'});
    if(variant%2)parts.push({type:'fork',name:'Utensils',extra:true,state:'ready'});
-   const order=ticket('pack');order.parts=parts;
+   const order=ticket('pack');order.parts=parts;if(request)order.live=true;
    record(s,'order_open',{orderId});
   }
  }
@@ -236,24 +275,44 @@ export const Q=(()=>{
   const heights=[2,2,2];heights[plan.col]=plan.depth;
   return {heights,cart:[null,null],taken:false,done:false};
  }
- function restock(q,s,item,round,moves){
+ function tidy(q,s,item,round,moves,seat=0){
+  const m=s.mess;
+  if(!m||s.done||item!==m.item||round!==m.plan.round||!Array.isArray(moves)||moves.length>2)return false;
+  const j=activeJob(q);
+  if(!E.adjacent(s,'stock')&&(!j||!supplyFor(j)||!E.adjacent(s,j.target)))return false;
+  const shelf=structuredClone(m.shelf);
+  if(!moves.every(move=>shelfMove(m.plan,shelf,move))||!shelf.done)return false;
+  stats(s).tidied++;
+  if(m.owner!==seat){
+   stats(s).assists++;s.p.xp=(s.p.xp||0)+1;
+   s.thanks={by:s.p.nick||s.p.name,to:m.owner,at:s.t,item};
+  }
+  delete s.mess;return true;
+ }
+ function restock(q,s,item,round,moves,leave=false,seat=0){
   if(s.done||!Object.hasOwn(goods,item)||!Array.isArray(moves)||moves.length>5)return false;
   const g=goods[item],st=stockState(s,item),j=activeJob(q);
   if(!st.low||round!==st.round)return false;
   const rack=E.adjacent(s,'stock');
   if(!rack&&(!j||supplyFor(j)!==item||!E.adjacent(s,j.target)))return false;
-  const plan=layout(s,item);
+  const plan=layout(s,item);let leftover;
   if(g.pipe){
-   if(moves.length!==1||moves[0]!==plan.ends[plan.col])return false;
+   if(leave||moves.length!==1||moves[0]!==plan.ends[plan.col])return false;
   }else{
+   if(s.mess)return false;
    const state=shelfState(plan);
    for(const m of moves)if(!shelfMove(plan,state,m))return false;
-   if(!state.done)return false;
+   if(leave){if(!state.taken||state.done)return false;leftover=state}
+   else if(!state.done)return false;
   }
   if(item==='liner'){
    if(!E.refill(s,item,true))return false;
   }else (s.pantry??={})[item]=g.cap;
   (s.deliveries??={})[item]=round+1;
+  q.started=true;stats(s).restocks++;
+  if(leftover){
+   stats(s).left++;s.mess={item,plan,shelf:leftover,owner:seat,name:s.p.nick||s.p.name};
+  }
   record(s,'restock',{item,round,quantity:stockState(s,item).count-st.count});
   return true;
  }
@@ -352,7 +411,7 @@ export const Q=(()=>{
  }
  function availableTables(q,s){
   return open(q,s).filter(j=>j.type==='table'&&j.owner==null&&j.queuedBy==null&&
-   j.target!==s.otherTray&&j.id!==q.active?.jobId&&s.tables[j.target]&&!s.customers.some(c=>c.table===j.target));
+   !s.otherTrays?.includes(j.target)&&j.id!==q.active?.jobId&&s.tables[j.target]&&!s.customers.some(c=>c.table===j.target));
  }
  function unqueue(q,id,seat=0){
   const j=line(q,seat).find(t=>t.id===id);
@@ -366,7 +425,7 @@ export const Q=(()=>{
  }
  function addJob(q,s,id,seat){
   const j=q.jobs.find(t=>t.id===id);
-  if(s.done||!j||j.target===s.otherTray||j.type==='bin'&&s.binBusy||j.closed||j.owner!=null||j.queuedBy!=null||q.active?.jobId===id)return false;
+  if(s.done||!j||s.otherTrays?.includes(j.target)||j.type==='bin'&&s.binBusy||j.closed||j.owner!=null||j.queuedBy!=null||q.active?.jobId===id)return false;
   if(!q.active||q.active.done)return startQueued(q,s,id,seat);
   const last=line(q,seat).at(-1);
   j.queuedBy=seat??0;j.queuePos=(last?.queuePos||0)+1;
@@ -396,15 +455,19 @@ export const Q=(()=>{
    prior.prep.start=null;prior.prep.failed=false;prior.prep.note='';
   }
   if(counters[j.type]&&!j.prep){
-   j.prep={index:0,start:null,note:'',misses:0};j.created=s.t;j.due=s.t+limits[j.type];
+   j.level=rank(s.p).level;j.prep={index:0,start:null,note:'',misses:0};j.created=s.t;j.due=s.t+limits[j.type];
   }
   if(!j.quest)j.quest={jobId:j.id,type:j.type,target:j.target,cursor:s.events.length,step:0,done:false};q.active=j.quest;q.active.cursor=s.events.length;q.started=true;s.claimedTarget=j.target;record(s,'job_selected',{job_id:j.id,station:j.target,deadline:j.due});return true;}
  function next(q,s){sync(q,s);return false;}
- function finish(q,s,a){if(q.active===a)s.claimedTarget=null;const j=q.jobs.find(t=>t.id===a.jobId);if(j&&!j.closed){j.closed=true;j.closedAt=s.t;j.outcome='completed';const base={table:100,spill:120,bin:100,toilet:110,shelf:80,hot:100,cold:100,fries:120,burger:150,pack:180}[j.type];j.points=Math.max(40,base-(j.prep?.misses||0)*5)+Math.round(50*Math.max(0,Math.min(1,(j.due-s.t)/(j.due-j.created))));s.score+=j.points;record(s,'job_completed',{job_id:j.id,station:j.target,points:j.points,score:s.score,late:s.t>j.due,deadline:j.due});}}
+ function finish(q,s,a){if(q.active===a)s.claimedTarget=null;const j=q.jobs.find(t=>t.id===a.jobId);if(j&&!j.closed){j.closed=true;j.closedAt=s.t;j.outcome='completed';const base={table:100,spill:120,bin:100,toilet:110,shelf:80,hot:100,cold:100,fries:120,burger:150,pack:180}[j.type];j.points=Math.max(40,base-(j.prep?.misses||0)*5)+Math.round(50*Math.max(0,Math.min(1,(j.due-s.t)/(j.due-j.created))));s.score+=j.points;
+   const tally=stats(s);tally.jobs++;tally.points+=j.points;tally.late+=+(s.t>j.due);
+   tally.misses+=j.prep?.misses||0;if(j.type==='pack')tally.orders++;
+   s.p.xp=(s.p.xp||0)+1;
+   record(s,'job_completed',{job_id:j.id,station:j.target,points:j.points,score:s.score,late:s.t>j.due,deadline:j.due});}}
  // Locate the next usable tool or hygiene station without claiming the job.
  function assist(q,s,id,seat=0){
   const j=q.jobs.find(t=>!t.closed&&t.target===id&&!counters[t.type]);
-  if(!j||reserved(j,seat)||s.done||id===s.otherTray)return null;
+  if(!j||reserved(j,seat)||s.done||s.otherTrays?.includes(id))return null;
   let step=0;
   if(id==='bin'&&!s.binLined)step=s.p.inv.bag?1:s.p.dirty?2:3;
   const o=objective({active:{type:j.type,target:id,step}},s);
@@ -417,7 +480,7 @@ export const Q=(()=>{
   const target=id==='trayReturn'?source:id;
   const j=q.jobs.find(t=>!t.closed&&t.target===target&&!counters[t.type]);
   const dumping=id==='bin'&&s.p.inv.trayDirty;
-  if(!dumping&&(j&&reserved(j,seat)||id==='bin'&&s.binBusy||s.otherTray===id)){
+  if(!dumping&&(j&&reserved(j,seat)||id==='bin'&&s.binBusy||s.otherTrays?.includes(id))){
    s.message='A teammate is working here.';return false;
   }
   if(!E.act(s,id))return false;
@@ -508,5 +571,5 @@ export const Q=(()=>{
  }
  function resolve(q,s){const o=objective(q,s);if(o?.kind!=="resolve")return false;const a=q.active;a.step++;a.cursor=s.events.length;if(a.step===templates[a.type].steps.length){a.done=true;q.completed++;q.history.push({type:a.type,target:a.target,sim_seconds:s.t,resolvedByState:true});finish(q,s,a);}return true;}
  function route(s,E,target){if(!target)return [];const f=E.fixtures.find(f=>f.id===target);if(!f)return [];const queue=[[s.p.x,s.p.y,[]]],seen=new Set([s.p.x+","+s.p.y]);for(let i=0;i<queue.length;i++){const [x,y,path]=queue[i];if(E.distanceTo(f,x,y)<=1)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=nx+","+ny;if(!seen.has(key)&&E.valid(s,nx,ny)){seen.add(key);queue.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
- return {goods,stockState,supplyFor,needsStock,layout,shelfMove,shelfState,restock,pick,selections,editable,assist,meals,sizes,work,line,reserved,unqueue,addJob,stackTables,takeNext,availableTables,signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
+ return {menu,admit,rank,stats,memo,tidy,goods,stockState,supplyFor,needsStock,layout,shelfMove,shelfState,restock,pick,selections,editable,assist,meals,sizes,work,line,reserved,unqueue,addJob,stackTables,takeNext,availableTables,signals,sayMs,nameOK,thought,recipe,counters,cook,hazards,expireOrder,stationNames,templates,newState,next,update,objective,resolve,route,sync,open,select,activeJob};
 })();

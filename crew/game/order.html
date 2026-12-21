@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MockDonald’s · Order counter</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#3a241e;background:#f5ddaf;background-image:linear-gradient(45deg,#fadfbd 25%,transparent 25%,transparent 75%,#fadfbd 75%),linear-gradient(45deg,#fadfbd 25%,transparent 25%,transparent 75%,#fadfbd 75%);background-size:52px 52px;background-position:0 0,26px 26px;font:16px system-ui}
+main{width:min(94vw,480px);margin:4dvh auto;background:#fff9ea;border-radius:18px;border:3px solid;overflow:hidden;box-shadow:0 6px #643821,0 14px 30px #72360c30}
+header{background:#b62f23;color:#fff8dd;text-align:center;padding:22px 0 26px;position:relative}
+header:after{content:"";position:absolute;inset:auto 0 0;height:13px;background:repeating-linear-gradient(90deg,#ffce59 0 24px,#fff4d3 24px 48px)}
+h1,h2{margin:0;letter-spacing:-.04em;font-size:30px}small,legend{font-size:12px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+article{padding:18px 22px}
+fieldset{display:flex;gap:6px;border:0;padding:0;margin:0 0 15px;flex-wrap:wrap}
+legend{margin:0 0 7px}button,label{font:700 15px system-ui;cursor:pointer}
+label{flex:1 1 29%;border:2px solid #dacaa9;border-radius:10px;background:white;display:grid;text-align:center;padding:10px 3px;position:relative}
+label:has(:checked){border-color:#754520;background:#ffde82;box-shadow:0 2px #754520}
+label:focus-within{outline:3px solid #11857c}input{opacity:0;position:absolute;width:100%;height:100%;cursor:pointer;margin:0}
+b{font-size:29px}button{padding:14px;background:#ad2e21;color:white;border:2px solid #612419;border-radius:11px;width:100%;box-shadow:0 3px #612419}
+button:disabled{opacity:.6}p{font-size:14px;line-height:1.4}#receipt{text-align:center;padding:15px 0 20px;border-bottom:2px dashed #c0aa85}#receipt h2{font:900 40px monospace;color:#156550}#note{margin:12px 0 0;text-align:center}footer{text-align:center;padding:0 0 15px;font-size:12px}a{color:inherit}
+</style></head><body><main>
+<header><small>Customer counter</small><h1>MockDonald’s</h1></header>
+<article><form id="menu" hidden>
+<fieldset><legend>01 · Burger</legend>
+<label><input type="radio" name="burger" value="0" checked><b>🍔</b>Cheeseburger</label>
+<label><input type="radio" name="burger" value="1"><b>🥬</b>Garden burger</label></fieldset>
+<fieldset><legend>02 · Fries</legend>
+<label><input type="radio" name="fries" value="0">Small</label>
+<label><input type="radio" name="fries" value="1" checked>Medium</label>
+<label><input type="radio" name="fries" value="2">Large</label></fieldset>
+<fieldset><legend>03 · Drink</legend>
+<label><input type="radio" name="drink" value="0" checked>Cola<br>Ice</label>
+<label><input type="radio" name="drink" value="1">Lemon<br>Ice</label>
+<label><input type="radio" name="drink" value="2">Coffee<br>Black</label>
+<label><input type="radio" name="drink" value="3">Cola<br>No ice</label>
+<label><input type="radio" name="drink" value="4">Lemon<br>No ice</label>
+<label><input type="radio" name="drink" value="5">Cocoa<br>Milk</label></fieldset>
+<button id="submitOrder">Send to the kitchen</button></form>
+<div id="receipt" hidden><small>Your order</small><h2 id="number"></h2><p id="meal"></p><strong id="progress"></strong><p id="detail"></p><button id="again" hidden>Order again</button></div>
+<p id="note" role="status">Connecting to the restaurant…</p></article>
+<footer>Game orders only · <a href="/source">Source</a></footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const match=/^#([a-f0-9]{32})\.([a-f0-9]{32})$/.exec(location.hash);
+if(!match)$('note').textContent='Use the customer link from your host.';
+else{
+ const [,room,door]=match;
+ const key='diner-'+room;
+ let customer=crypto.randomUUID().replaceAll('-',''),timer,busy=false;
+ try{customer=localStorage.getItem(key)||customer;localStorage.setItem(key,customer)}catch{}
+ async function send(variant){
+  if(busy)return;busy=true;clearTimeout(timer);$('submitOrder').disabled=true;
+  try{
+   const res=await fetch('/crew',{method:'POST',headers:{'content-type':'application/json','x-crew':'1'},
+    body:JSON.stringify({room,door,customer,op:variant==null?'status':'order',variant}),signal:AbortSignal.timeout(8000)});
+   const r=await res.json();
+   if(!res.ok){
+    if(res.status===403){$('menu').hidden=$('receipt').hidden=true;$('note').textContent='Counter closed. Ask your host for a current customer link.';return}
+    throw Error(r.error||'Try again in a moment.');
+   }
+   const served=r.status==='Served';
+   $('menu').hidden=!!r.orderId;$('receipt').hidden=!r.orderId;
+   $('note').textContent=r.orderId?'':'The crew makes each meal live. One order at a time.';
+   if(r.orderId){
+    $('number').textContent='#'+r.orderId;
+    $('meal').textContent=r.meal;
+    $('progress').textContent=r.status;
+    $('detail').textContent=served?'Enjoy your meal!':r.position?'Waiting for a kitchen slot · '+r.position+' in line':r.ready+' of 3 items prepared';
+    $('again').hidden=!served;
+    if(!served)timer=setTimeout(()=>send(),4500+Math.random()*2200);
+   }
+  }catch(e){$('note').textContent=e.message+' Retrying…';timer=setTimeout(()=>send(),6500)}
+  finally{busy=false;$('submitOrder').disabled=false}
+ }
+ $('menu').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);send(18*f.get('burger')+6*f.get('fries')+Number(f.get('drink')))};
+ $('again').onclick=()=>{$('receipt').hidden=true;$('menu').hidden=false};
+ send();
+}
+</script></body></html>

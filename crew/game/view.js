@@ -50,7 +50,8 @@ function drawFixture(f){
  else if(f.kind==='drink'){box(5,7,w-10,17,'#343b3d');for(let i=0;i<4;i++){r(8+i*12,9,9,6,['#d32e23','#eac657','#44985b','#4b91c3'][i]);r(11+i*12,15,3,4,'#a5b5b9');r(10+i*12,21,6,6,'#fff');}}
  else if(f.kind==='shelf'){box(7,10,w-14,12,s.inside?'#a47245':'#f7f4dc');r(10,12,w-20,2,'#e8d7b5');}
  else if(f.kind==='counter'){box(5,10,w-10,15,'#d22e23');r(9,12,16,10,'#f5c52e');r(11,14,12,2,'#fff7d6');}
- else if(f.kind==='desk'){box(6,7,22,14,'#263132');r(9,9,16,9,'#93c0cf');r(12,22,10,3,'#4b5356');}
+ else if(f.kind==='desk'){box(6,4,29,24,'#a83220');r(9,7,23,4,'#ffce54');r(9,13,23,5,'#342a25');r(14,15,14,13,'#fff1c7');r(16,18,10,2,'#dd7940');r(16,22,7,2,'#96643d');
+ ellipse(x+47,y+15,10,10,'#fff4ce','#462c23');line(x+47,y+15,x+47,y+8,'#41221c',2);line(x+47,y+15,x+52,y+17,'#a62a21',2);}
 }
 // Draw the working appliance and the actual order, including its intermediate states.
 // Coordinates are in the illustrated counter's 540 by 378 drawing space.
@@ -529,7 +530,7 @@ function socialOverlay(x,y,scale,w,h){
   const p=mate.p,stacked=p.x===s.p.x&&p.y===s.p.y;
   const mx=x+((p.x-s.p.x)*32+(stacked?(p.x<15?17:-17):0))*scale,my=y+(p.y-s.p.y)*32*scale;
   if(mx>=0&&mx<=w&&my>=0&&my<=h){
-   const text=p.nick||p.name,tw=Math.min(w-8,155,labelWidth(text,13)+16),th=24;
+   const text=[Q.rank(p).badge,p.nick||p.name].filter(Boolean).join(' '),tw=Math.min(w-8,155,labelWidth(text,13)+16),th=24;
    const left=Math.min(w-tw-4,Math.max(4,mx-tw/2));
    const choices=[[left,my-radius-th-7],[left,my+radius+8],[mx+radius+8,my-12],[mx-radius-tw-8,my-12],
     [left,own[1]-th-7],[left,own[1]+own[3]+7]];
@@ -612,7 +613,7 @@ function placePlayerTag(x,y,scale,w,h){
  const item=carriedItem(s.p),caption=$('carriedItem');
  if(caption.textContent!==item)caption.textContent=item;
  const nick=displayNick();
- const tw=Math.min(w-8,Math.ceil((nick?labelWidth(nick,size):2.4*size)+13+(item?labelWidth(item,size*.94)+20:0))),th=size+14;
+ const tw=Math.min(w-8,Math.ceil((nick?labelWidth(nick,size):2.4*size)+13+(s.p.xp>=3?16:0)+(item?labelWidth(item,size*.94)+20:0))),th=size+14;
  const offset=(s.p.hands.some(Boolean)?25:18)*scale+8;
  const above=[Math.max(3,Math.min(w-tw-3,x-tw/2)),y-17*scale-th-8,'above'];
  const top=Math.max(3,Math.min(h-th-4,y-th/2));
@@ -668,7 +669,7 @@ function drawMapMarker(f,o){
 }
 // Prefer a usable fixture, even if a different job is pinned.
 function near(){
- const p=s.p,nearby=E.fixtures.filter(f=>E.adjacent(s,f.id)&&!['office','pickup'].includes(f.id));
+ const p=s.p,nearby=E.fixtures.filter(f=>E.adjacent(s,f.id)&&f.id!=='pickup');
  const score=f=>{
   if(f.id==='bin'&&p.inv.trayDirty||f.id==='trayReturn'&&p.inv.trayEmpty||f.id==='waste'&&p.inv.bag)return 6;
   if(f.kind==='table'&&s.tables[f.id]&&p.equipped==='blue'||f.id==='spill'&&p.inv.mop||
@@ -700,6 +701,8 @@ function interact(id){
  if(!f||!E.adjacent(s,f.id)){feedback={kind:'blocked',text:'Move next to a table or station.'};render();return}
  ++walkToken;leaveBoard();
  if(['table','toilet','shelf','spill'].includes(f.kind)||f.id==='bin'&&!s.p.inv.trayDirty)guideId=f.id;
+ if(f.id==='office'){openCard();return}
+ if(f.id==='stock'&&s.mess){openTidy();return}
  if(f.kind==='rack'){rackOpen(true);return}
  if(Object.values(Q.counters).includes(f.id)){
   if(quests.active?.target===f.id&&!quests.active.done){enterStation();return}
@@ -727,7 +730,7 @@ function move(dx,dy){
  if(!pending&&!stepAllowed(dx,dy))return false;
  enqueue({op:'step',x:dx,y:dy});return true;
 }
-function actionLabel(f){if(f.kind==='rack')return 'Tools · '+f.label;
+function actionLabel(f){if(f.id==='stock'&&s.mess)return 'Return cartons';if(f.kind==='rack')return 'Tools · '+f.label;
  if(f.id==='utility')return 'Wash tool';
  if(f.kind==='table'&&s.tray.source===f.id)return 'Tray in use';
  if(f.kind==='table'&&s.tables[f.id]===2&&s.p.equipped==='blue'&&!s.wiped?.[f.id])return 'Wipe '+f.label;
@@ -751,7 +754,10 @@ function clickWalk(x,y,station=false){leaveBoard();
   const dx=nx-s.p.x,dy=ny-s.p.y;if(Math.abs(dx)+Math.abs(dy)!==1)break;
   if(!await enqueue({op:'step',x:dx,y:dy}))break;
  }
- if(token===walkToken&&station&&station.id===quests.active?.target)enterStation();
+ if(token===walkToken&&station){
+   if(station.id==='office'||station.id==='stock'&&s.mess)interact(station.id);
+   else if(station.id===quests.active?.target)enterStation();
+  }
  }walk()
 }
 window.addEventListener('resize',()=>{applyLayout();updateCamera();});if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');updateCamera();});ro.observe(inputSurface);ro.observe($('itemTray'));}
@@ -908,10 +914,13 @@ function storeRack(r){
   node.el=storeButton(label,caseArt(label,goal),()=>moveCarton(r,node));
   r.nodes.push(node);
  }
+ if(r.tidy)r.shelf=structuredClone(r.tidy.shelf);
  arrangeCases(r);
 }
 function arrangeCases(r){
  const {heights,cart,taken}=r.shelf;
+ $('coverBoxes').hidden=!!r.tidy||!taken||r.shelf.done||r.busy;
+ $('coverBoxes').textContent=multiplayer?'📦 Ask crew':'Return later';
  const h=heights[r.plan.col];
  const next=cart.findIndex(b=>b&&heights[b.lane]+1===b.row&&(taken||b.lane!==r.plan.col));
  for(const n of r.nodes){
@@ -942,7 +951,7 @@ function arrangeCases(r){
   'Move '+(h===2?'both cartons':'the carton')+' above the green label to the cart. Tap the top one first.';
 }
 function moveCarton(r,node){
- if(r.busy||r.done)return;
+ if(r.busy||r.done||r.retry)return;
  const m=node.action;
  if(m==null){
   r.help=true;arrangeCases(r);
@@ -961,47 +970,78 @@ function moveCarton(r,node){
  arrangeCases(r);
  if(r.shelf.done)finishSupply(r,r.moves);
 }
+function openTidy(station=0,after=null){
+ const m=s.mess;if(!m||restocking||s.done)return;
+ stopKeys();++walkToken;leaveBoard();
+ const r=restocking={item:m.item,plan:m.plan,tidy:m,station,after};
+ storeDialog.removeAttribute('data-done');
+ $('supplyZone').textContent='STOCKROOM  /  '+(m.owner===me?'YOUR CART':'CREW ASSIST');
+ $('supplyName').textContent=m.owner===me?'Return your cartons':'Help '+m.name;
+ $('supplyHelp').textContent='Hint';$('supplyHelp').disabled=false;
+ storeRack(r);storeDialog.showModal();
+}
+$('coverBoxes').onclick=()=>{
+ const r=restocking;if(!r?.shelf?.taken||r.busy||r.tidy)return;
+ r.pass=true;finishSupply(r,r.moves);
+};
 function endSupply(){
  restocking=null;if(storeDialog.open)storeDialog.close();
 }
 function successSupply(r,crew=false){
- r.done=true;
+ r.done=true;$('coverBoxes').hidden=true;
  storeDialog.setAttribute('data-done','');
  $('supplyZone').textContent=crew?'CREW REFILLED':'READY TO GO';
  $('supplyCue').textContent=(crew?'Your teammate topped up ':'Refilled ')+Q.goods[r.item].name.toLowerCase()+' · '+Q.stockState(s,r.item).count+' ready';
  $('supplyHelp').disabled=false;$('supplyHelp').textContent='Back';
- setTimeout(()=>{if(restocking===r)endSupply()},1350);
+ if(r.tidy||r.pass){
+  $('supplyZone').textContent=r.tidy?'CART CLEAR':'RESTOCKED';
+  $('supplyCue').textContent=r.pass?(multiplayer?'Crew request sent. Cartons left on the cart.':'Return these cartons before your next refill.'):
+   crew?'Your teammate cleared the cart.':r.tidy.owner===me?'Everything is back on the shelf.':'Crew assist · +1 XP';
+ }
+ setTimeout(()=>{if(restocking===r)backFromSupply()},r.tidy?800:1350);
+}
+function backFromSupply(){
+ const r=restocking;endSupply();
+ if(r?.done&&r.after)openSupply(r.after,r.station);
 }
 async function finishSupply(r,moves){
  if(r.busy||r.done)return;
  r.busy=true;$('supplyHelp').disabled=true;
  $('supplyCue').textContent='Restocking…';
- const cmd={op:'restock',item:r.item,round:r.plan.round,moves:[...moves]};
+ $('coverBoxes').hidden=true;
+ const cmd={op:r.tidy?'tidy':r.pass?'handoff':'restock',item:r.item,round:r.plan.round,moves:[...moves]};
  let ok;
  if(multiplayer)ok=await enqueue(cmd);
  else{
-  ok=Q.restock(quests,s,cmd.item,cmd.round,cmd.moves);
+  ok=r.tidy?Q.tidy(quests,s,cmd.item,cmd.round,cmd.moves):Q.restock(quests,s,cmd.item,cmd.round,cmd.moves,r.pass);
   render();
  }
  if(restocking!==r)return;
  r.busy=false;
- const changed=Q.stockState(s,r.item).round!==r.plan.round;
+ const changed=r.tidy?!sameCart(r):Q.stockState(s,r.item).round!==r.plan.round;
  if(ok||changed)successSupply(r,!ok);
+ else if(s.mess&&!r.tidy&&!Q.goods[r.item].pipe){endSupply();openTidy(r.station,r.item)}
  else{
   r.retry=moves;$('supplyHelp').disabled=false;$('supplyHelp').textContent='Retry';
   $('supplyCue').textContent='Refill pending. Retry to keep your moves.';
  }
 }
+function sameCart(r){return s.mess?.item===r.item&&s.mess.plan.round===r.plan.round}
 function checkSupply(){
  const r=restocking;if(!r)return;
  if(s.done||r.station&&r.station!==inStation||!r.station&&!E.adjacent(s,'stock')){endSupply();return}
- if(!r.busy&&!r.done&&Q.stockState(s,r.item).round!==r.plan.round)successSupply(r,true);
+ if(!r.busy&&!r.done){
+  if(r.tidy?!sameCart(r):Q.stockState(s,r.item).round!==r.plan.round)successSupply(r,true);
+  else if(!r.tidy&&!Q.goods[r.item].pipe&&s.mess){endSupply();openTidy(r.station,r.item)}
+ }
 }
 function openSupply(item,station=0){
  if(s.done||restocking||!Object.hasOwn(Q.goods,item)||!Q.stockState(s,item).low)return;
  if(!station&&!E.adjacent(s,'stock'))return;
  if(item==='liner'&&E.freeHands(s)<2)return;
  stopKeys();++walkToken;
+ if(s.mess&&!Q.goods[item].pipe){openTidy(station,item);return}
+ $('coverBoxes').hidden=true;
  const r=restocking={item,station,plan:Q.layout(s,item)};
  const g=Q.goods[item];
  storeDialog.removeAttribute('data-done');
@@ -1013,7 +1053,7 @@ function openSupply(item,station=0){
 }
 $('supplyHelp').onclick=()=>{
  const r=restocking;if(!r)return;
- if(r.done){endSupply();return}
+ if(r.done){backFromSupply();return}
  if(r.retry){finishSupply(r,r.retry);return}
  if(r.shelf){r.help=true;arrangeCases(r)}
  else{
@@ -1021,7 +1061,7 @@ $('supplyHelp').onclick=()=>{
   $('supplyCue').textContent='Connect hose '+('ABC'[r.plan.ends[r.plan.col]])+' to the yellow outlet.';
  }
 };
-$('supplyBack').onclick=endSupply;
+$('supplyBack').onclick=backFromSupply;
 storeDialog.addEventListener('cancel',ev=>{ev.preventDefault();endSupply()});
 $('restockBtn').onclick=()=>{
  const j=Q.activeJob(quests),item=Q.supplyFor(j);
@@ -1062,7 +1102,7 @@ function renderOrders(){
  $('ordersBtn').disabled=s.done;
  $('ordersBtn').classList.toggle('ready',!!ready);
  if(!board.open&&board.dataset.last)return;
- $('servedCount').textContent=(quests.served||0)+' served';
+ $('servedCount').textContent=(quests.served||0)+' served'+(quests.waiting?.length?' · '+quests.waiting.length+' queued':'');
  function status(j){
   if(Q.reserved(j,me))return 'Crew';
   if(j.id===quests.active?.jobId)return 'Yours';
@@ -1079,7 +1119,7 @@ function renderOrders(){
     orderIcon(t.type)+'<span>'+t.name+'</span><small>'+label+'</small></button>';
   }).join('');
   const extras=m.parts.filter(t=>t.extra).map(t=>(t.state==='packed'?'✓ ':'')+t.name).join(' + ');
-  return '<section class="meal'+(filled===3?' full':'')+'"><div class="mealTop"><strong>#'+m.orderId+'</strong><span>'+
+  return '<section class="meal'+(filled===3?' full':'')+'"><div class="mealTop"><strong>'+(m.live?'LIVE · ':'')+'#'+m.orderId+'</strong><span>'+
    (filled===3?'Ready to pack':filled+' / 3 made')+'</span></div>'+rows+
    '<div class="addOns">'+extras+'</div><button class="packBtn'+(orderFocus==='assembly'?' focus':'')+
    '" data-ticket="'+m.id+'" '+(Q.reserved(m,me)?'disabled':'')+'>'+
@@ -1438,7 +1478,7 @@ function activateObjective(){
  if(!s.done&&near()){interact();return}
  if(!s.done&&Q.objective(quests,s)?.kind==='kitchen'){headToStation();return}
 
- if(s.done){if(s.t<s.day)enqueue({op:'next'});else openTeam();return}
+ if(s.done){openCard();return}
  const o=Q.objective(quests,s);
  if(!o){showJobs();return}
  enqueue({op:'use',job:quests.active.jobId,kind:o.kind,station:o.station||'',item:o.item||''})
@@ -1469,21 +1509,112 @@ function renderInventory(){
 }
 function selectItem(k,hand){if(k)enqueue({op:'equip',hand})}
 function clockLabel(seconds){const n=Math.max(0,Math.ceil(seconds));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
-function renderTimers(){stationCheck();checkSupply();$('mobileJobs').disabled=s.done;const day=Math.max(0,s.day-s.t),shift=Math.max(0,s.shift-s.t),d=day/s.day,f=shift/Math.max(1,s.shift-s.shiftStart);$('dayRemaining').textContent=clockLabel(day);$('shiftRemaining').textContent=clockLabel(shift);$('dayTimer').dataset.urgent=day<=60;$('shiftTimer').dataset.urgent=shift<=60;$('sandTop').setAttribute('y',28-20*d);$('sandTop').setAttribute('height',20*d);$('sandBottom').setAttribute('y',48-20*(1-d));$('sandBottom').setAttribute('height',20*(1-d));$('sandStream').style.visibility=quests.started&&!s.done?'visible':'hidden';$('watchArc').setAttribute('stroke-dasharray',(100*f)+' 100');$('watchArc').setAttribute('stroke',shift<=60?'#ff9a79':'#93dfad');$('watchHand').setAttribute('transform','rotate('+(360*f)+' 23 28.5)');$('dayTimer').title='Restaurant day · '+clockLabel(day)+' remaining';$('shiftTimer').title='Employee shift '+s.shiftNumber+' · '+clockLabel(shift)+' remaining';}
+// A stamped card belongs to this employee. Co-workers keep the floor open.
+const card=$('punchCard');
+let paper=null,punchBusy=false;
+function paperView(){
+ const m=paper||Q.memo(quests,s),r=m.rank;
+ $('paperTitle').textContent=paper?'Shift memo':'Time card';
+ $('paperName').textContent=displayNick()||s.p.name;
+ $('shiftNo').textContent='SHIFT '+String(m.shift).padStart(2,'0');
+ $('paperRank').textContent=[r.badge,r.name,'·',r.next?r.xp+' / '+r.next+' XP':r.xp+' XP'].filter(Boolean).join(' ');
+ $('timeIn').textContent=clockLabel(m.at);$('timeOut').textContent=clockLabel(m.out);
+ $('stamp').hidden=$('memoRows').hidden=!paper;
+ $('stamp').textContent='OUT ✓';
+ $('cancelPunch').hidden=paper?!multiplayer||s.done&&s.t>=s.day:s.done;
+ $('cancelPunch').textContent=paper?'Crew room':'Keep working';
+ $('stampCard').textContent=!paper?'Stamp & clock out':s.done?s.t<s.day?'Start next shift':multiplayer?'Crew room':'Start new day':'Clock back in';
+ $('stampCard').disabled=punchBusy;
+ if(paper){
+  const rows=[['Jobs finished',m.jobs],['Your points','+'+m.points],['Orders handed over',m.orders],['Restocks',m.restocks],['Cart assists',m.assists],['Cartons still out',m.cartons],['Team orders',m.teamOrders],['Guest satisfaction',m.mood+'%']];
+  $('memoRows').replaceChildren(...rows.map(([name,value])=>{
+   const div=document.createElement('div'),b=document.createElement('b');b.textContent=value;div.append(name,b);return div;
+  }));
+  $('paperTip').textContent=m.cartons?'The cart still holds '+m.cartons+(m.cartons===1?' carton.':' cartons.')+' Clear it before the next refill, or ask the crew to help.':
+   m.misses?m.misses+(m.misses===1?' retry':' retries')+' on completed tickets. Check the recipe and stop the meter inside the green band.':
+   m.late?m.late+(m.late===1?' job':' jobs')+' ran late. Pin nearby tasks together to cut down on walking.':
+   m.assists?'You cleared the cart for a teammate. Each assist earns 1 XP and frees the rack for everyone.':
+   m.mood<70?'Guests noticed the mess. Wipe tables and clear spills between orders to lift satisfaction.':
+   m.jobs&&!r.next?'Sergeant pace. Watch the green band and give teammates a hand between orders.':
+   m.jobs?'Each job or assist earns 1 XP. Your next chevron speeds up timed recipes.':
+   'Try the order board next shift. Pick a dish, put it on the shelf, then pull it at Assembly.';
+ }else $('paperTip').textContent=s.done?'Shift over. Stamp your time card for a personal debrief.':
+  'Clock out now to see your shift memo. '+(multiplayer?'Your jobs will be released to the crew.':'You can clock back in to continue.');
+}
+function openCard(){
+ stopKeys();++walkToken;leaveBoard();rackOpen(false);
+ document.documentElement.dataset.menu='closed';
+ if(!card.open){$('paperError').hidden=true;card.showModal()}
+ paperView();
+}
+function walkTo(id){
+ const f=E.fixtures.find(f=>f.id===id);
+ if(E.adjacent(s,id))interact(id);else clickWalk(f.x,f.y,f);
+}
+$('shiftTimer').onclick=()=>{if(s.done||paper)openCard();else walkTo('office')};
+$('shiftTimer').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();$('shiftTimer').click()}};
+$('clockButton').onclick=()=>{document.documentElement.dataset.menu='closed';$('shiftTimer').click()};
+$('tidyLink').onclick=()=>{walkTo('stock')};
+card.oncancel=e=>{if(s.done||paper||punchBusy)e.preventDefault()};
+$('cancelPunch').onclick=()=>{if(punchBusy)return;card.close();if(paper&&multiplayer)openTeam()};
+$('stampCard').onclick=async()=>{
+ if(punchBusy)return;
+ if(paper&&multiplayer&&s.done&&s.t>=s.day){card.close();openTeam();return}
+ punchBusy=true;paperView();$('paperError').hidden=true;
+ try{
+  if(multiplayer){
+   const op=!paper?'punch':s.done?'next':'resume';
+   if(!await enqueue({op})){
+    $('paperError').textContent='Could not stamp this card. Check your connection and retry.';$('paperError').hidden=false;
+   }
+  }else if(!paper){
+   paper=Q.memo(quests,s);
+  }else{
+   paper=null;card.close();
+   if(s.done&&s.t>=s.day){$('restart').click();return}
+   if(s.done){s.baseScore=s.score;s.baseOrders=quests.served||0;E.nextShift(s)}
+   delete s.p.stats;Q.stats(s).at=s.t;render();
+  }
+ }finally{punchBusy=false;if(card.open)paperView()}
+};
+function shiftUI(){
+ if(!multiplayer){
+  if(s.p.xp==null){try{s.p.xp=Number(localStorage.getItem('mock-xp-'+s.p.profile))||0}catch{s.p.xp=0}}
+  if(s.p.xp!==s.p.savedXP){s.p.savedXP=s.p.xp;try{localStorage.setItem('mock-xp-'+s.p.profile,s.p.xp)}catch{}}
+ }
+ const r=Q.rank(s.p);
+ $('chevrons').dataset.rank=r.level;
+ $('chevrons').title=r.name;
+ $('clockButton').textContent='Time card · '+r.badge+' '+r.name+' · '+r.xp+' XP';
+ $('shiftTimer').querySelector('.timerTitle').textContent=r.badge||'Shift';
+ $('shiftTimer').title+=' · '+r.name+' · Tap to clock out';
+ const m=s.mess;
+ $('tidyLink').hidden=!m||s.done;
+ if(m)$('tidyLink').textContent=m.owner===me?'📦 Return cartons':'📦 Help '+m.name+' · Clear cart';
+ if(card.open)paperView();
+ else if((s.done||paper)&&(!multiplayer||session&&!lobby.open)){
+  if(social.open)social.close();if(board.open)board.close();openCard();
+ }
+}
+
+function renderTimers(){stationCheck();checkSupply();$('mobileJobs').disabled=s.done;const day=Math.max(0,s.day-s.t),shift=Math.max(0,s.shift-s.t),d=day/s.day,f=shift/Math.max(1,s.shift-s.shiftStart);$('dayRemaining').textContent=clockLabel(day);$('shiftRemaining').textContent=clockLabel(shift);$('dayTimer').dataset.urgent=day<=60;$('shiftTimer').dataset.urgent=shift<=60;$('sandTop').setAttribute('y',28-20*d);$('sandTop').setAttribute('height',20*d);$('sandBottom').setAttribute('y',48-20*(1-d));$('sandBottom').setAttribute('height',20*(1-d));$('sandStream').style.visibility=quests.started&&!s.done?'visible':'hidden';$('watchArc').setAttribute('stroke-dasharray',(100*f)+' 100');$('watchArc').setAttribute('stroke',shift<=60?'#ff9a79':'#93dfad');$('watchHand').setAttribute('transform','rotate('+(360*f)+' 23 28.5)');$('dayTimer').title='Restaurant day · '+clockLabel(day)+' remaining';$('shiftTimer').title='Employee shift '+s.shiftNumber+' · '+clockLabel(shift)+' remaining';shiftUI()}
 function render(){renderTimers();if(s.done){$('jobBoard').open=false;document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}renderJobs();renderQuest();showNext();draw();$('mobileStats').innerHTML='<b>'+s.score+' pts</b><span class="statusValues">⚡ '+Math.round(s.p.energy)+'% · ☺ '+Math.round(s.satisfaction)+'%</span><span class="satisfactionTrack" title="Guest satisfaction"><i style="width:'+s.satisfaction+'%"></i></span>';$('profileinfo').textContent=s.p.name+' · '+s.p.height+' cm · '+s.p.style+' shirt · estimated reach cost varies by task';$('profile').value=String(s.p.profile);$('profile').disabled=true;$('stats').innerHTML=[['Clock',s.t.toFixed(1)+'s'],['Energy',Math.round(s.p.energy)+'%'],['Distance',(s.steps*.6).toFixed(1)+'m'],['Points',s.score],['Satisfaction',Math.round(s.satisfaction)+'%']].map(([a,b])=>'<div class="stat"><small>'+a+'</small><b>'+b+'</b></div>').join('');$('msg').dataset.kind=feedback.kind;$('msg').textContent=({success:'✓ DONE · ',blocked:'✗ NOT DONE · ',info:'→ '})[feedback.kind]+feedback.text;$('objectiveResult').dataset.kind=feedback.kind;$('objectiveResult').textContent=feedback.kind==='info'?'':$('msg').textContent;$('objectiveResult').title=$('objectiveResult').textContent;renderInventory();$('inspectToggle').disabled=!$('stock').innerHTML.trim();if($('inspectToggle').disabled){document.documentElement.dataset.inspect='closed';$('inspectToggle').setAttribute('aria-expanded','false');}$('inspectToggle').textContent=$('stock').innerHTML.trim()?'Nearby !':'Nearby';$('itemTray').style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');document.documentElement.style.setProperty('--dock-height',$('itemTray').offsetHeight+'px');updateCamera();$('tasks').innerHTML=Object.entries(s.tables).map(([k,v])=>'<div>Table '+k.slice(1)+': '+['clean','needs wiping','tray & crumbs'][v]+'</div>').join('')+'<div>Toilet: '+(s.toilet?'needs cleaning':'clean')+'</div><div>Bin: '+(s.binLined?s.bin+'% full':'needs new liner')+'</div><div>Hands: '+(s.p.dirty?'wash required':'clean')+'</div>';$('report').innerHTML='Walking: '+(s.steps*.6).toFixed(1)+' metres / '+(s.steps*.6).toFixed(1)+' seconds<br>Events recorded: '+s.events.length+'<br>Day: '+clockLabel(s.day-s.t)+' remaining · Shift '+s.shiftNumber+': '+clockLabel(s.shift-s.t)+' remaining<br>NPC customers present: '+s.customers.length;const nearby=E.fixtures.filter(f=>E.adjacent(s,f.id));$('interact').textContent=near()?'Interact · '+near().label:'Interact';$('interact').disabled=!near()||s.done;
 $('nearActions').innerHTML=nearby.map(f=>'<button data-station="'+f.id+'">'+actionLabel(f)+'</button>').join('');}
-let session=null,me=0,partner=null,seq=0,personal=0,pointerBusy=false,queue=Promise.resolve(),pending=0,toastTimer,lastSent=0,failed=0;
+let mates=[],session=null,me=0,partner=null,seq=0,personal=0,pointerBusy=false,queue=Promise.resolve(),pending=0,toastTimer,lastSent=0,failed=0;
 const lobby=$('lobby'),key='crew-shift-18';
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3200)}
 function drawPartner(){
- if(!partner?.online)return;
- const p=partner.p,x=p.x*T,y=p.y*T;
+ for(const mate of mates){if(!mate.online)continue;
+ const p=mate.p,x=p.x*T,y=p.y*T;
  c.save();
  if(p.x===s.p.x&&p.y===s.p.y)c.translate(x<480?17:-17,0);
  sprite(x,y,p.skin,p.shirt,p.hair,p.dir,Math.round(23+(p.height-150)/5),p.style);
  if(p.equipped!=='none')equipmentArt(p.equipped,x+27,y+18,.95,true,0);
- // Both names use the same camera transform as their speech bubbles.
- c.restore()
+ if(mate!==partner){
+  c.fillStyle='#153f38';c.fillRect(x-6,y-10,44,10);c.font='bold 8px system-ui';c.textAlign='center';c.fillStyle='white';
+  c.fillText((p.speech?Q.signals[p.speech.code][0]+' ':'')+(p.nick||p.name),x+16,y-2,42);
+ }
+ c.restore()}
 }
 function saveSession(){try{if(session)sessionStorage.setItem(key,JSON.stringify(session));else sessionStorage.removeItem(key)}catch{}}
 function showLobby(){
@@ -1492,23 +1623,27 @@ function showLobby(){
 }
 function openTeam(){closePanels();$('notice').textContent='';showLobby()}
 function closePanels(){document.documentElement.dataset.menu='closed';document.documentElement.dataset.inspect='closed';$('mobileMenu').setAttribute('aria-expanded','false');$('inspectToggle').setAttribute('aria-expanded','false');$('jobBoard').open=false}
-function disconnected(message){endSupply();guideId=null;board.close();social.close();lastHeard=0;exitKitchen();$('host').hidden=false;$('inviteField').value='';walkToken++;session=null;saveSession();partner=null;me=0;seq=0;s=E.create();quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:''};closePanels();render();showLobby();$('notice').textContent=message}
+function disconnected(message){card.close();paper=null;mates=[];endSupply();guideId=null;board.close();social.close();lastHeard=0;exitKitchen();$('host').hidden=false;$('inviteField').value='';walkToken++;session=null;saveSession();partner=null;me=0;seq=0;s=E.create();quests=Q.newState();Q.sync(quests,s);feedback={kind:'info',text:''};closePanels();render();showLobby();$('notice').textContent=message}
 function roster(){
- $('roomTitle').textContent=partner?'Your crew':'Invite a teammate';
+ $('roomTitle').textContent='Restaurant crew';
  $('roster').replaceChildren();
- const label=partner?.job?E.fixtures.find(f=>f.id===partner.job)?.label:'Choosing a job';
- for(const t of [(s.p.nick||s.p.name)+' (you) · '+personal+' pts',partner?(partner.p.nick||partner.p.name)+' · '+(partner.online?label:'Away')+' · '+partner.points+' pts':'Waiting for player two']){
-  const el=document.createElement('div');el.textContent=t;$('roster').append(el)
+ for(const m of [{p:s.p,seat:me,online:true,off:!!paper,points:personal},...mates]){
+  const el=document.createElement('div'),rank=Q.rank(m.p);
+  const job=E.fixtures.find(f=>f.id===m.job)?.label;
+  el.textContent=[rank.badge,(m.p.nick||m.p.name)+(m.seat===me?' (you)':''),'·',
+    m.off?'Off duty':m.online?job||rank.name:'Away','·',m.points+' pts'].filter(Boolean).join(' ');
+  $('roster').append(el);
  }
- $('team').textContent=partner?.online?'2/2':'1/2';
- $('team').title=partner?.online?(partner.p.nick||partner.p.name)+' · '+label:'Open crew and invite';
- $('reinvite').hidden=!!me||!!partner&&!partner.replaceable;
- $('inviteBlock').hidden=!session?.invite||!!partner;
+ $('team').textContent=((paper?0:1)+mates.filter(m=>m.online).length)+'/4';
+ $('team').title='Crew and invitations';
+ $('reinvite').hidden=!!me||mates.length===3&&!mates.some(m=>m.replaceable);
+ $('inviteBlock').hidden=!session?.invite;
+ $('reinvite').textContent=session?.invite?'Replace unused link':'Invite another teammate';
  if(!$('inviteBlock').hidden)$('inviteField').value=location.origin+'/#join='+session.invite;
  else $('inviteField').value='';
  $('crewHint').textContent=quests.started?'Team score · '+s.score+' pts. The clock keeps running.':'Pick up a tool, work at a station or pin a job to start the shared clock.';
  $('goPlay').textContent=quests.started?'Back to floor':'Enter restaurant';
- $('leave').textContent=me?'Leave room':'Close room for both players';
+ $('leave').textContent=me?'Leave room':'Close room for the whole crew';
 }
 async function request(body,auth){
  const headers={'content-type':'application/json','x-crew':'1'};
@@ -1523,8 +1658,14 @@ function applyState(data,op){
  if(data.serverNow)serverDelta=data.serverNow-Date.now();
  const wasDone=quests.active?.done,prior=partner?.online;
  const previous=quests.active?.jobId;
- s=data.s;quests=data.q;partner=data.other;me=data.me;personal=data.points;seq=data.seq;
- if(partner&&session.invite){delete session.invite;saveSession()}
+ s=data.s;quests=data.q;mates=data.others||[];partner=mates.find(m=>m.online&&m.p.speech)||mates.find(m=>m.online)||mates[0]||null;me=data.me;
+ paper=data.memo||null;if(card.open&&!paper&&data.ok&&['resume','next'].includes(op))card.close();
+ $('dining').hidden=!!me;$('dinerLink').hidden=!data.door;
+ $('doors').textContent=data.door?'Close customer link':'Open for orders';
+ $('dinerUrl').value=data.door?location.origin+'/order#'+session.room+'.'+data.door:'';
+ if(s.thanks?.to===me&&s.thanks.at!==session.thanked){session.thanked=s.thanks.at;toast('📦 '+s.thanks.by+' cleared your cart!')}
+ personal=data.points;seq=data.seq;
+ if(!data.invited&&session.invite){delete session.invite;saveSession()}
  if(data.invite){session.invite=data.invite;saveSession()}
  if(partner?.online&&!prior&&op==='poll')toast((partner.p.nick||partner.p.name)+' joined your shift');
  if(data.feedback)feedback={kind:data.ok?'success':'blocked',text:data.feedback};
@@ -1589,6 +1730,9 @@ function enqueue(cmd,expectedStep){
  }).finally(()=>pending--);
  queue=task.catch(()=>false);return task;
 }
+$('doors').onclick=()=>enqueue({op:'doors'});
+$('dinerUrl').onclick=()=>$('dinerUrl').select();
+$('copyDiner').onclick=async()=>{try{await navigator.clipboard.writeText($('dinerUrl').value);$('notice').textContent='Customer link copied.'}catch{$('dinerUrl').select();$('notice').textContent='Copy the selected customer link.'}};
 $('reinvite').onclick=()=>enqueue({op:'invite'}).then(ok=>{if(ok)$('notice').textContent='Previous link revoked. Share the new link.'});
 $('host').onclick=()=>start({op:'create'});
 $('joinForm').onsubmit=ev=>{
@@ -1596,8 +1740,8 @@ $('joinForm').onsubmit=ev=>{
  if(!/^[a-f0-9]{32}$/.test(invite)){$('notice').textContent='Check the invite link and try again.';return}
  start({op:'join',invite});
 };
-$('goPlay').onclick=()=>{lobby.close();leaveBoard()};
-$('leave').onclick=()=>{if(confirm(me?'Leave this room? You will need another invite to return.':'Close this restaurant for both players?'))enqueue({op:'leave'})};
+$('goPlay').onclick=()=>{lobby.close();leaveBoard();if(paper||s.done)openCard()};
+$('leave').onclick=()=>{if(confirm(me?'Leave this room? You will need another invite to return.':'Close this restaurant for the whole crew?'))enqueue({op:'leave'})};
 $('team').onclick=$('teamMenu').onclick=openTeam;
 $('copyInvite').onclick=async()=>{try{await navigator.clipboard.writeText($('inviteField').value);$('notice').textContent='Invite link copied.'}catch{$('inviteField').select();$('notice').textContent='Copy the selected link.'}};
 $('inviteField').onclick=()=>$('inviteField').select();
@@ -1628,7 +1772,7 @@ const walkKeys=new Map(),directions={
 let walkTimer;
 function stopKeys(){clearTimeout(walkTimer);walkKeys.clear()}
 function canWalk(){
- return !document.hidden&&!s.done&&!social.open&&!counter.open&&!$('orders')?.open&&!$('storeroom')?.open&&
+ return !document.hidden&&!s.done&&!$('punchCard')?.open&&!social.open&&!counter.open&&!$('orders')?.open&&!$('storeroom')?.open&&
    (!multiplayer||!!session&&!lobby.open)&&document.documentElement.dataset.menu!=='open';
 }
 function leaveBoard(){
@@ -1645,7 +1789,7 @@ function stepKeys(held=false){
  walkTimer=setTimeout(()=>stepKeys(true),held?130:205);
 }
 document.addEventListener('keydown',e=>{
- if(social.open||counter.open||$('storeroom')?.open||$('orders')?.open||(multiplayer&&(lobby.open||!session)))return;
+ if($('punchCard')?.open||social.open||counter.open||$('storeroom')?.open||$('orders')?.open||(multiplayer&&(lobby.open||!session)))return;
  if(e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||
     e.target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
  if(e.key==='Escape'){
