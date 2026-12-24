@@ -661,19 +661,80 @@ html[data-layout=mobile] #stock .itemSlot.questTool{outline:2px solid #fffbd5;ou
 #lobby #dining input{font-size:13px;padding:7px;min-height:30px}
 #lobby #dining small{display:block;font-size:13px;line-height:1.3}
 @media(max-height:490px){#punchCard{width:min(570px,95vw)}#punchCard section{padding:7px 16px 10px}#punchCard .paperBar{padding:6px 16px}#punchCard h2{font-size:21px}#paperName,#paperRank{display:inline-block;margin:3px 9px 0 0;font-size:14px}#memoRows{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}#memoRows>div{font-size:12px;line-height:20px}#paperTip,.punchTimes{margin:6px 0;padding:5px 7px;font-size:13px}}
-</style></head><body><main><header><div><small>DEVELOPMENT BUILD / 0.0.30</small><h1>MockDonald's · First Shift</h1></div><span>Lobby crew · Singapore <span id="modeBadge">Controls</span></span></header><div class="panel" id="crewPanel" style="margin-top:12px"><label for="profile"><b>Choose your crew member</b></label> <select id="profile" style="font:inherit;padding:7px;border:1px solid #b6a991;border-radius:5px"></select><div class="caption" id="profileinfo"></div></div><div class="stats" id="stats"></div><nav id="mobileBar" aria-label="Game controls"><div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.30</small></div><div id="timers"><div class="timepiece" id="dayTimer"><svg viewBox="0 0 44 56" aria-hidden="true"><defs><clipPath id="glassTop"><path d="M9 8H35V14Q35 19 25 25L22 28L19 25Q9 19 9 14Z"/></clipPath><clipPath id="glassBottom"><path d="M22 28L25 31Q35 37 35 42V48H9V42Q9 37 19 31Z"/></clipPath><linearGradient id="glassMetal" x2="0" y2="1"><stop stop-color="#fff0ab"/><stop offset=".5" stop-color="#b17d36"/><stop offset="1" stop-color="#6f4828"/></linearGradient></defs><path d="M9 7H35V14Q35 19 25 25L22 28L25 31Q35 37 35 42V49H9V42Q9 37 19 31L22 28L19 25Q9 19 9 14Z" fill="#d5e3de" stroke="#27383a" stroke-width="2"/><rect id="sandTop" x="8" y="8" width="28" height="20" fill="#f8c64b" clip-path="url(#glassTop)"/><rect id="sandBottom" x="8" y="48" width="28" height="0" fill="#f8c64b" clip-path="url(#glassBottom)"/><path id="sandStream" d="M22 27V46" stroke="#d99525" stroke-width="1.8" stroke-dasharray="1.5 2"/><path d="M12 10V14Q12 18 17 21M12 46V42Q12 38 17 35" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="3" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/><rect x="5" y="47" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/></svg><div class="timerText"><span class="timerTitle">Day</span><output id="dayRemaining" aria-label="Day time remaining">24:00</output></div></div><div class="timepiece" id="shiftTimer" role="button" tabindex="0" aria-label="Walk to clock out"><svg viewBox="0 0 46 57" aria-hidden="true"><rect x="13" y="0" width="20" height="57" rx="4" fill="#232e33" stroke="#0d1a20"/><path d="M16 4H30M16 8H30M16 49H30M16 53H30" stroke="#69767a" stroke-width="2"/><path d="M12 9H34L41 16V41L34 48H12L5 41V16Z" fill="#48555a" stroke="#16252a" stroke-width="2"/><path d="M13 12H33L38 17V40L33 45H13L8 40V17Z" fill="#18292e" stroke="#74858a" stroke-width="1"/><circle cx="23" cy="28.5" r="13" fill="#e9e4ce"/><circle cx="23" cy="28.5" r="14.5" fill="none" stroke="#596c68" stroke-width="2.6"/><circle id="watchArc" cx="23" cy="28.5" r="14.5" pathLength="100" stroke="#93dfad" stroke-width="2.6" stroke-dasharray="100 100" transform="rotate(-90 23 28.5)" fill="none"/><g stroke="#566061" stroke-width="1.2"><path d="M23 17V19.5M23 37.5V40M11.5 28.5H14M32 28.5H34.5"/><path d="M17.3 18.6L18.5 20.6M28.7 18.6L27.5 20.6M17.3 38.4L18.5 36.4M28.7 38.4L27.5 36.4"/></g><path d="M23 28.5L27 24" stroke="#33454b" stroke-width="2.5" stroke-linecap="round"/><path id="watchHand" d="M23 29V19" stroke="#b83926" stroke-width="1.9" stroke-linecap="round"/><circle cx="23" cy="28.5" r="2" fill="#27383a"/><rect x="41" y="25" width="3" height="7" rx="1" fill="#b4c0be"/></svg><div class="timerText"><span class="timerTitle">Shift</span><output id="shiftRemaining" aria-label="Employee shift remaining">8:00</output></div></div></div><span id="mobileStats"></span><button id="mobileJobs">Jobs</button><button id="mobileMenu" aria-expanded="false" aria-label="Game menu">☰</button></nav><div class="layout"><div><details id="jobBoard"><summary id="jobSummary">Job alerts</summary><div id="walkHint">Move with <kbd>WASD</kbd> or <kbd>← ↑ ↓ →</kbd> or click the floor</div><button id="editName" aria-haspopup="dialog"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/></svg><span id="nameLabel">Set your name</span></button><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><section id="stackPanel" aria-label="Job queue">
+@media(min-width:490px){#punchCard{width:min(550px,95vw)}#memoRows{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}}
+#peopleBtn{position:absolute;bottom:7px;right:57px;z-index:3;display:flex;align-items:center;gap:5px;background:#fff6de;color:#48291c;border:2px solid #512918;min-height:40px;padding:5px 10px;font:800 14px system-ui;border-radius:12px;box-shadow:0 2px #542511;cursor:pointer}
+#peopleBtn svg{width:23px;height:23px}#peopleBtn[data-news]::after{content:"";position:absolute;top:-4px;right:-3px;width:10px;height:10px;border:2px solid #fff7da;background:#c73323;border-radius:50%}
+#peopleBtn.away{left:57px;right:auto}
+#peopleBook{padding:0;margin:auto;width:min(610px,95vw);max-width:95vw;max-height:94dvh;overflow:auto;box-sizing:border-box;border-radius:18px;border:3px solid #4f291e;background:#fff8e6;color:#382317;font:16px/1.4 system-ui;box-shadow:0 6px #552619,0 24px 80px #351a1666}
+#peopleBook::backdrop{background:#211a15ae}
+#peopleBook .bookTop{display:flex;position:static;justify-content:space-between;align-items:center;text-align:left;gap:10px;background:#a72b1e;border-bottom:5px solid #ffbd38;color:white;padding:10px 16px}
+#peopleBook h2,#peopleBook h3,#peopleBook p{margin:0;padding:0}
+#peopleBook h2{font:900 24px system-ui;letter-spacing:-.7px}
+#peopleBook h3{font:850 21px/1.18 system-ui;margin:6px 0;letter-spacing:-.45px}
+#peopleBook button{border:2px solid #563123;background:#fffdf3;color:#412316;border-radius:11px;padding:7px 11px;cursor:pointer;font:750 14px system-ui;box-shadow:0 2px #4a2318}
+#peopleBook button:focus-visible,#peopleBtn:focus-visible{outline:3px solid #139b89;outline-offset:1px}
+#peopleBook button[hidden]{display:none!important}
+#peopleBook button:disabled{cursor:auto;opacity:.75;box-shadow:none}
+#peopleBook #faces{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:8px;padding:16px 16px 12px}
+#peopleBook #faces button{display:grid;justify-items:center;gap:3px;min-width:0;padding:7px 1px;border-color:#dfc7a4;box-shadow:none;background:#fffdf7}
+#peopleBook #faces button[aria-pressed=true]{background:#ffe29b;box-shadow:0 2px #59331c;border-color:#61341e}
+#faces svg{width:100%;max-width:48px;height:auto;display:block}
+#peopleBook .bookBody{padding:5px 16px 14px;display:grid;grid-template-columns:1fr 1.15fr;gap:16px}
+#peopleBook small{font:850 12px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#965128}
+#peopleBook .nowCard{border-radius:12px;padding:16px;background:#135e56;color:#fff9e8}
+#peopleBook .nowCard small{color:#ffde91}
+#peopleBook #habit{font-size:14px;color:#d2ede8}
+#peopleBook #idea{font:650 16px/1.38 system-ui;margin:14px 0}
+#peopleBook #waveGuests{background:#ffcf5d;min-height:40px}
+#recollections>div{display:flex;align-items:baseline;gap:9px;font-size:15px;line-height:1.32;border-bottom:1px dashed #c6ac89;padding:10px 0}
+#recollections time{font:700 13px monospace;color:#8b4f2c}
+#peopleBook .bookFoot{display:flex;gap:7px;align-items:center;justify-content:space-between;border-top:1px solid #dac7a6;padding:10px 16px;font-size:13px;color:#624632}
+#localPlans{flex-shrink:0}
+@media(max-width:530px){
+ #peopleBook #faces{padding:10px 9px;gap:4px}#peopleBook #faces button{font-size:12px}
+ #peopleBook .bookBody{display:flex;flex-direction:column;gap:9px;padding:0 10px 10px}
+ #peopleBook .nowCard{padding:12px}#peopleBook #idea{margin:8px 0}
+ #recollections>div{font-size:14px;padding:6px 0}
+ #peopleBook h3{font-size:19px}
+}
+@media(max-height:480px) and (min-width:531px){
+ #peopleBook .bookTop{padding:4px 10px}#peopleBook h2{font-size:20px}
+ #peopleBook #faces{padding:7px 10px;gap:4px}#peopleBook #faces button{display:flex;align-items:center;justify-content:center;font-size:13px;padding:2px 0}
+ #faces svg{width:23px}
+ #peopleBook .nowCard{padding:10px}#peopleBook #idea{margin:6px 0;font-size:14px}
+ #peopleBook .bookBody{padding:4px 12px 7px}#recollections>div{font-size:14px;padding:5px 0}
+ #peopleBook .bookFoot{padding:6px 12px}
+}
+@media(max-width:600px),(max-height:490px){#peopleBtn{padding:4px 7px;right:52px}#peopleBtn.away{left:52px;right:auto}#peopleBtn span{display:none}}
+</style></head><body><main><header><div><small>DEVELOPMENT BUILD / 0.0.31</small><h1>MockDonald's · First Shift</h1></div><span>Lobby crew · Singapore <span id="modeBadge">Controls</span></span></header><div class="panel" id="crewPanel" style="margin-top:12px"><label for="profile"><b>Choose your crew member</b></label> <select id="profile" style="font:inherit;padding:7px;border:1px solid #b6a991;border-radius:5px"></select><div class="caption" id="profileinfo"></div></div><div class="stats" id="stats"></div><nav id="mobileBar" aria-label="Game controls"><div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.31</small></div><div id="timers"><div class="timepiece" id="dayTimer"><svg viewBox="0 0 44 56" aria-hidden="true"><defs><clipPath id="glassTop"><path d="M9 8H35V14Q35 19 25 25L22 28L19 25Q9 19 9 14Z"/></clipPath><clipPath id="glassBottom"><path d="M22 28L25 31Q35 37 35 42V48H9V42Q9 37 19 31Z"/></clipPath><linearGradient id="glassMetal" x2="0" y2="1"><stop stop-color="#fff0ab"/><stop offset=".5" stop-color="#b17d36"/><stop offset="1" stop-color="#6f4828"/></linearGradient></defs><path d="M9 7H35V14Q35 19 25 25L22 28L25 31Q35 37 35 42V49H9V42Q9 37 19 31L22 28L19 25Q9 19 9 14Z" fill="#d5e3de" stroke="#27383a" stroke-width="2"/><rect id="sandTop" x="8" y="8" width="28" height="20" fill="#f8c64b" clip-path="url(#glassTop)"/><rect id="sandBottom" x="8" y="48" width="28" height="0" fill="#f8c64b" clip-path="url(#glassBottom)"/><path id="sandStream" d="M22 27V46" stroke="#d99525" stroke-width="1.8" stroke-dasharray="1.5 2"/><path d="M12 10V14Q12 18 17 21M12 46V42Q12 38 17 35" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="3" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/><rect x="5" y="47" width="34" height="7" rx="2" fill="url(#glassMetal)" stroke="#51371b" stroke-width="1.5"/></svg><div class="timerText"><span class="timerTitle">Day</span><output id="dayRemaining" aria-label="Day time remaining">24:00</output></div></div><div class="timepiece" id="shiftTimer" role="button" tabindex="0" aria-label="Walk to clock out"><svg viewBox="0 0 46 57" aria-hidden="true"><rect x="13" y="0" width="20" height="57" rx="4" fill="#232e33" stroke="#0d1a20"/><path d="M16 4H30M16 8H30M16 49H30M16 53H30" stroke="#69767a" stroke-width="2"/><path d="M12 9H34L41 16V41L34 48H12L5 41V16Z" fill="#48555a" stroke="#16252a" stroke-width="2"/><path d="M13 12H33L38 17V40L33 45H13L8 40V17Z" fill="#18292e" stroke="#74858a" stroke-width="1"/><circle cx="23" cy="28.5" r="13" fill="#e9e4ce"/><circle cx="23" cy="28.5" r="14.5" fill="none" stroke="#596c68" stroke-width="2.6"/><circle id="watchArc" cx="23" cy="28.5" r="14.5" pathLength="100" stroke="#93dfad" stroke-width="2.6" stroke-dasharray="100 100" transform="rotate(-90 23 28.5)" fill="none"/><g stroke="#566061" stroke-width="1.2"><path d="M23 17V19.5M23 37.5V40M11.5 28.5H14M32 28.5H34.5"/><path d="M17.3 18.6L18.5 20.6M28.7 18.6L27.5 20.6M17.3 38.4L18.5 36.4M28.7 38.4L27.5 36.4"/></g><path d="M23 28.5L27 24" stroke="#33454b" stroke-width="2.5" stroke-linecap="round"/><path id="watchHand" d="M23 29V19" stroke="#b83926" stroke-width="1.9" stroke-linecap="round"/><circle cx="23" cy="28.5" r="2" fill="#27383a"/><rect x="41" y="25" width="3" height="7" rx="1" fill="#b4c0be"/></svg><div class="timerText"><span class="timerTitle">Shift</span><output id="shiftRemaining" aria-label="Employee shift remaining">8:00</output></div></div></div><span id="mobileStats"></span><button id="mobileJobs">Jobs</button><button id="mobileMenu" aria-expanded="false" aria-label="Game menu">☰</button></nav><div class="layout"><div><details id="jobBoard"><summary id="jobSummary">Job alerts</summary><div id="walkHint">Move with <kbd>WASD</kbd> or <kbd>← ↑ ↓ →</kbd> or click the floor</div><button id="editName" aria-haspopup="dialog"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/></svg><span id="nameLabel">Set your name</span></button><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><section id="stackPanel" aria-label="Job queue">
  <div id="stackControls"><button id="allTables"></button><button id="stackMode" aria-pressed="false">Stack jobs</button></div>
  <div id="stackOrder" aria-live="polite"></div>
  <div id="stackHint" hidden></div>
 </section>
-<div id="kitchenJobs" aria-label="Kitchen orders"></div><div id="jobList" aria-label="Available jobs"></div><div class="caption" id="jobHelp">Work in any order. Tap a job for directions or × to unpin.</div></details><section id="objectiveHUD" aria-label="Current objective"><div class="objectiveTop"><span id="objectiveTag">CURRENT OBJECTIVE</span><button id="dismissHint" hidden aria-label="Dismiss hint">×</button><span id="objectiveProgress"></span><span id="objectiveDeadline"></span><button id="ordersBtn">Orders</button></div><div id="deadlineTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100" hidden><i id="deadlineFill"></i></div><div id="objectiveHeadline"></div><div id="objectiveHint"></div><button id="questAction"></button><div id="objectiveResult" aria-live="polite"></div><div id="inlineQuest" hidden><h2>Assignment steps</h2><ol id="inlineChecklist"></ol></div></section><div id="mapWrap"><div id="viewport"><button id="tidyLink" hidden>Return cartons</button><div id="walkNotice" role="status" hidden></div><canvas id="map" width="1152" height="768" aria-label="Top-down restaurant map"></canvas><img id="mapImage" width="576" height="384" alt="Interactive restaurant map" draggable="false"><div id="mateTag" dir="auto" hidden></div><div class="quip" role="img" id="mateBubble" hidden><span></span></div><div class="quip" role="img" id="myBubble" hidden><span></span></div><div id="mateSignal" hidden></div><div id="youTag"><em id="chevrons" aria-hidden="true"></em><b id="yourName" dir="auto">YOU</b><span id="carriedItem"></span><i></i></div><div id="edgeMarker" hidden></div><button id="viewToggle" title="Toggle full map / player focus" aria-label="Zoom in on player" aria-pressed="false">＋</button></div><div id="mapLegend">Red tag: you · Gold: active objective · bars: time remaining · people: energy / guest satisfaction · dots: route</div></div><section id="itemTray" aria-label="Inventory"><div id="handBar"><div id="heldLabel"></div><button id="talk" aria-label="Name and emoji" title="Name and emoji" aria-haspopup="dialog"><svg aria-hidden="true" width="24" height="23" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h10a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-5l-6 4v-4a6 6 0 0 1-5-6V8a6 6 0 0 1 6-6Z" fill="#fffdf2"/><path d="M9 8v1m8-1v1m-8 4q4 4 8 0"/></svg><span>Emoji</span></button><button id="inspectToggle" aria-expanded="false">Nearby</button><button id="mobileRest">Rest</button></div><div id="inventory" class="itemGrid"></div><div id="stock"></div></section><div class="msg" id="msg" aria-live="polite"></div><div id="controlHint" class="caption"></div><div class="row" id="desktopVerbs"><button id="interact">Interact (E)</button><button id="trail">Walking trails: off</button><button id="rest">Rest</button></div><div id="nearActions" aria-label="Nearby actions"></div><div class="dpad" id="movementButtons"><span></span><button data-dir="0,-1">↑</button><span></span><button data-dir="-1,0">←</button><button data-dir="0,1">↓</button><button data-dir="1,0">→</button></div><div class="caption" id="desktopFootnote">Stand next to a station to work. Clock runs during play; actions add simulated time.</div></div><aside id="gameMenu"><button id="clockButton">Time card</button><button id="menuName">Name &amp; emoji</button><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><p id="menuHelp">v0.0.30 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. Both start when you accept a job and pause in this menu.</p><section id="questPanel" class="panel" aria-label="Active quest"><div id="questCounter" class="caption"></div><h2 id="questTitle"></h2><ol id="questChecklist"></ol><div id="questLocation" class="caption"></div><div id="questHistory" class="caption"></div></section><details class="panel"><summary>Other jobs around the restaurant</summary><div id="tasks"></div></details><details class="panel"><summary>Time & motion</summary><div id="report"></div><div class="row" style="margin-top:10px"><button id="export">Export event log</button><button id="restart">Replay</button></div></details></aside></div><footer>Independent fictional restaurant simulation; not affiliated with McDonald's. Prototype timings and colour conventions are design assumptions, not official SOPs. No data leaves this browser. <a href="LICENSE">AGPL-3.0 licence</a>.</footer></main><dialog id="social" aria-labelledby="sayTitle">
+<div id="kitchenJobs" aria-label="Kitchen orders"></div><div id="jobList" aria-label="Available jobs"></div><div class="caption" id="jobHelp">Work in any order. Tap a job for directions or × to unpin.</div></details><section id="objectiveHUD" aria-label="Current objective"><div class="objectiveTop"><span id="objectiveTag">CURRENT OBJECTIVE</span><button id="dismissHint" hidden aria-label="Dismiss hint">×</button><span id="objectiveProgress"></span><span id="objectiveDeadline"></span><button id="ordersBtn">Orders</button></div><div id="deadlineTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100" hidden><i id="deadlineFill"></i></div><div id="objectiveHeadline"></div><div id="objectiveHint"></div><button id="questAction"></button><div id="objectiveResult" aria-live="polite"></div><div id="inlineQuest" hidden><h2>Assignment steps</h2><ol id="inlineChecklist"></ol></div></section><div id="mapWrap"><div id="viewport"><button id="tidyLink" hidden>Return cartons</button><div id="walkNotice" role="status" hidden></div><canvas id="map" width="1152" height="768" aria-label="Top-down restaurant map"></canvas><img id="mapImage" width="576" height="384" alt="Interactive restaurant map" draggable="false"><div id="mateTag" dir="auto" hidden></div><div class="quip" role="img" id="mateBubble" hidden><span></span></div><div class="quip" role="img" id="myBubble" hidden><span></span></div><div id="mateSignal" hidden></div><div id="youTag"><em id="chevrons" aria-hidden="true"></em><b id="yourName" dir="auto">YOU</b><span id="carriedItem"></span><i></i></div><div id="edgeMarker" hidden></div><button id="peopleBtn" aria-label="People and memories" title="People and memories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21V18Q11 12 17 12Q23 12 23 18V21Z" fill="#e99825" stroke="#543224" stroke-width="1.6"/><circle cx="17" cy="8" r="4" fill="#ffcf89" stroke="#543224" stroke-width="1.6"/><path d="M1 21V18Q1 12 8 12Q15 12 15 18V21Z" stroke="#403025" fill="#26847b" stroke-width="1.6"/><circle cx="8" cy="7" r="5" fill="#dc9259" stroke="#543224" stroke-width="1.6"/></svg><span>People</span></button><button id="viewToggle" title="Toggle full map / player focus" aria-label="Zoom in on player" aria-pressed="false">＋</button></div><div id="mapLegend">Red tag: you · Gold: active objective · bars: time remaining · people: energy / guest satisfaction · dots: route</div></div><section id="itemTray" aria-label="Inventory"><div id="handBar"><div id="heldLabel"></div><button id="talk" aria-label="Name and emoji" title="Name and emoji" aria-haspopup="dialog"><svg aria-hidden="true" width="24" height="23" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h10a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-5l-6 4v-4a6 6 0 0 1-5-6V8a6 6 0 0 1 6-6Z" fill="#fffdf2"/><path d="M9 8v1m8-1v1m-8 4q4 4 8 0"/></svg><span>Emoji</span></button><button id="inspectToggle" aria-expanded="false">Nearby</button><button id="mobileRest">Rest</button></div><div id="inventory" class="itemGrid"></div><div id="stock"></div></section><div class="msg" id="msg" aria-live="polite"></div><div id="controlHint" class="caption"></div><div class="row" id="desktopVerbs"><button id="interact">Interact (E)</button><button id="trail">Walking trails: off</button><button id="rest">Rest</button></div><div id="nearActions" aria-label="Nearby actions"></div><div class="dpad" id="movementButtons"><span></span><button data-dir="0,-1">↑</button><span></span><button data-dir="-1,0">←</button><button data-dir="0,1">↓</button><button data-dir="1,0">→</button></div><div class="caption" id="desktopFootnote">Stand next to a station to work. Clock runs during play; actions add simulated time.</div></div><aside id="gameMenu"><button id="clockButton">Time card</button><button id="menuName">Name &amp; emoji</button><a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a><p id="menuHelp">v0.0.31 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. Both start when you accept a job and pause in this menu.</p><section id="questPanel" class="panel" aria-label="Active quest"><div id="questCounter" class="caption"></div><h2 id="questTitle"></h2><ol id="questChecklist"></ol><div id="questLocation" class="caption"></div><div id="questHistory" class="caption"></div></section><details class="panel"><summary>Other jobs around the restaurant</summary><div id="tasks"></div></details><details class="panel"><summary>Time & motion</summary><div id="report"></div><div class="row" style="margin-top:10px"><button id="export">Export event log</button><button id="restart">Replay</button></div></details></aside></div><footer>Independent fictional restaurant simulation; not affiliated with McDonald's. Prototype timings and colour conventions are design assumptions, not official SOPs. No data leaves this browser. <a href="LICENSE">AGPL-3.0 licence</a>.</footer></main><dialog id="social" aria-labelledby="sayTitle">
  <div class="cap"><h2 id="sayTitle">Name &amp; emoji</h2><button type="button" id="dismiss" aria-label="Close" autofocus>×</button></div>
  <div class="inside">
  <form id="nameForm"><label for="nickname">Display name</label><div class="nameRow"><input id="nickname" placeholder="YOU" maxlength="32" dir="auto" autocomplete="off" spellcheck="false" aria-describedby="nameHelp"><button id="keepName" type="submit">Save</button></div><small id="nameHelp">Up to 12 characters. Clear to use YOU.</small><div role="alert" id="nameError"></div></form>
  <div><div class="explain">Say it with an emoji</div><div id="signalGrid"></div></div>
  </div>
 </dialog>
-<div aria-live="polite" style="position:fixed;clip-path:inset(50%);width:1px;height:1px" id="announce"></div><dialog id="punchCard" aria-labelledby="paperTitle">
+<div aria-live="polite" style="position:fixed;clip-path:inset(50%);width:1px;height:1px" id="announce"></div><dialog id="peopleBook" aria-labelledby="peopleTitle">
+ <div class="bookTop"><h2 id="peopleTitle">People</h2><button id="exitBook" aria-label="Back to floor">Close</button></div>
+ <div id="faces" role="group" aria-label="Restaurant regulars"></div>
+ <div class="bookBody">
+  <section class="nowCard">
+   <small id="whereNow"></small><h3 id="whosePlan"></h3><div id="habit"></div>
+   <p id="idea"></p>
+   <button id="waveGuests">👋 Wave to guests</button>
+  </section>
+  <section class="notesCard">
+   <small>What I remember</small>
+   <div id="recollections"></div>
+  </section>
+ </div>
+ <div class="bookFoot"><span id="planningInfo">Memories last for this restaurant day.</span><button id="localPlans" hidden></button></div>
+</dialog>
+<dialog id="punchCard" aria-labelledby="paperTitle">
  <div class="paperBar"><span>MOCKDONALD’S</span><span id="shiftNo"></span></div>
  <section>
   <div class="paperHead"><h2 id="paperTitle">Time card</h2><b id="stamp" hidden>OUT</b></div>
@@ -721,10 +782,274 @@ const tools=['blue','green','red','liner','bag','mop','trayDirty','trayEmpty','n
 const itemNames={blue:'Blue cloth',green:'Green cloth',red:'Red cloth',liner:'Bin liner',bag:'Full rubbish bag',mop:'Mop',trayDirty:'Dirty tray',trayEmpty:'Empty tray',none:'Empty hands'};
 const taskLabels={clear:'Picked up dirty tray',emptyTray:'Emptied tray into bin',returnTray:'Returned empty tray',parkTray:'Parked dirty tray',retrieveTray:'Retrieved dirty tray',wipe:'Wipe surface',wipeAround:'Surface clean · tray still on table',toilet:'Clean restroom',remove:'Remove full liner',replace:'Fit fresh liner',dispose:'Dispose of waste',wash:'Wash hands',collect:'Collect equipment',rest:'Take a breather',mop:'Mop floor',inside:'Clean service shelf'};
 const profiles=[{name:'Nurul',height:155,skin:'#a56e48',shirt:'#e9ba36',hair:'#332923',style:'tucked'},{name:'Arun',height:183,skin:'#835337',shirt:'#343b40',hair:'#302723',style:'loose'},{name:'Wei Jie',height:171,skin:'#e0ae84',shirt:'#bf4a40',hair:'#3b3029',style:'tucked'},{name:'Siti',height:164,skin:'#bf855b',shirt:'#343b40',hair:'#35302b',style:'loose'},{name:'Priya',height:176,skin:'#975b40',shirt:'#e9ba36',hair:'#322725',style:'tucked'},{name:'Hafiz',height:190,skin:'#b47c52',shirt:'#bf4a40',hair:'#332c27',style:'loose'}];
-function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.30',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:1,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
+function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];const s={version:'0.0.31',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:1,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:0,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};population(s);lobbyTick(s,0);return s;}
 const site=id=>fixtures.find(f=>f.id===id);const adjacent=(s,id)=>{let f=site(id);return f&&distanceTo(f,s.p.x,s.p.y)<=1;};
 function emit(s,type,detail){s.events.push({seq:s.events.length+1,sim_seconds:+s.t.toFixed(3),actor_kind:'human',type,...detail});}
-function advance(s,seconds,cost=0){if(s.done)return;seconds=Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));s.t+=seconds;s.p.energy=Math.max(0,s.p.energy-cost);const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);s.satisfaction=Math.max(0,Math.min(100,s.satisfaction+(target-s.satisfaction)*Math.min(1,seconds/35)));for(const guest of s.customers)guest.satisfaction=Math.max(0,Math.min(100,guest.satisfaction+(target-guest.satisfaction)*Math.min(1,seconds/25)));tickCrew(s);while(s.nextArrival<=s.t){const i=s.arrival,preferred=['t3','t4','t1','t2'];const target=[...preferred.slice(i%4),...preferred.slice(0,i%4)].find(id=>s.tables[id]===0&&s.claimedTarget!==id&&!s.customers.some(c=>c.table===id));if(!target){s.nextArrival=s.t+5;break;}s.arrival++;s.customers.push({id:i+1,name:['Nurul','Arun','Wei Jie','Siti','Priya','Hafiz'][i%6],table:target,satisfaction:s.satisfaction,leave:s.nextArrival+25+(i%3)*5});emit(s,'npc_arrival',{actor_kind:'npc',customer:i+1,table:target});s.nextArrival+=20+(i%4)*5;}for(const c of s.customers.filter(c=>c.leave<=s.t)){s.tables[c.table]=2;if(c.id%3===0)s.spill=1;if(c.id%4===0)s.toilet=1;emit(s,'npc_departure',{actor_kind:'npc',customer:c.id,table:c.table});}s.customers=s.customers.filter(c=>c.leave>s.t);if(s.t>=s.day||s.t>=s.shift){s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});}}
+// Inspired by Park et al., Generative Agents (2023), arXiv:2304.03442.
+// A single simulation clock owns observations, retrieval, reflection and plans.
+// Only fictional characters and game events go into memory.
+const regulars=[
+ {name:'Mei',trait:'Likes a quiet corner',seat:'t3',wait:14,stay:32,skin:'#db9d70',shirt:'#278782',hair:'#372b33'},
+ {name:'Ravi',trait:'On a short lunch break',seat:'t2',wait:7,stay:20,skin:'#995132',shirt:'#5b68b4',hair:'#251e26'},
+ {name:'Aisyah',trait:'Always makes time for friends',seat:'t4',wait:22,stay:40,skin:'#b6754a',shirt:'#be4d70',hair:'#623046'},
+ {name:'Ben',trait:'Keeps an eye on cleanliness',seat:'t1',wait:12,stay:28,skin:'#e7af81',shirt:'#3977a2',hair:'#70442f'}
+];
+function population(s){
+ if(s.people)return s.people;
+ s.people=regulars.map((r,i)=>({visits:0,memory:[],plan:'Try Table '+r.seat[1],belief:['I like to sit away from the counter.','I need to get back to work soon.','I’ll tell Ben if I find a good spot.','I’d rather wait than sit by a spill.'][i],emoji:'💭',next:i*18}));
+ // Older rooms can have seated diners from before named regulars.
+ for(const [i,g] of s.customers.entries()){
+  g.who=i;g.name=regulars[i].name;g.satAt=s.t;
+  Object.assign(s.people[i],{visits:1,plan:'Eating at Table '+g.table[1],next:null});
+ }
+ s.lobbyStats={waves:0,shared:0,away:0,returned:0};
+ return s.people;
+}
+function recall(a,now,topics=[]){
+ return a.memory.map((e,i)=>({e,i,score:3/(1+Math.max(0,now-e.at)/40)+e.weight+(topics.includes(e.kind)?4:0)}))
+  .sort((x,y)=>y.score-x.score||y.i-x.i).map(t=>t.e);
+}
+function remember(a,at,kind,text,weight=2,table=null){
+ a.memory.push({at,kind,text,weight,table});
+ if(a.memory.length>12)a.memory.shift();
+}
+function reflect(a,at){
+ const recent=recall(a,at,['spill','clean','wait','wave','tip','welcome','full','easy']).slice(0,5);
+ let trust=0,avoid=null,like=null;
+ for(const e of recent){
+  if(e.kind==='spill'||e.kind==='tip'){avoid??=e.table;trust--}
+  if(e.kind==='wait'||e.kind==='full')trust--;
+  if(e.kind==='clean'||e.kind==='easy'||e.kind==='welcome'){like??=e.table;trust++}
+  if(e.kind==='wave')trust++;
+ }
+ a.trust=Math.max(-3,Math.min(3,trust));
+ // A later firsthand cleanup or a fresh report can overturn an old warning.
+ const last=a.memory.slice().reverse().find(e=>e.table===avoid&&['spill','tip','clean','welcome'].includes(e.kind));
+ if(last&&['clean','welcome'].includes(last.kind))avoid=null;
+ a.avoid=avoid;a.like=like===avoid?null:like;
+ const source=recent.find(e=>e.table===like&&['clean','easy','welcome'].includes(e.kind));
+ if(avoid)a.belief='I’ll keep away from Table '+avoid[1]+' if I can.';
+ else if(like&&trust>0)a.belief=source?.kind==='welcome'?
+   'I heard good things about Table '+like[1]+'. I’ll look there first.':
+   'Table '+like[1]+' worked out well. I’ll look there first.';
+ else if(trust<0)a.belief='Seats fill up here. I’ll give it less time.';
+ else if(trust>0)a.belief='They noticed me. I can wait a little longer.';
+}
+function sayBack(a,at,emoji){a.emoji=emoji;a.until=at+6}
+function greet(s){
+ if(s.done)return;
+ const people=population(s);
+ for(const g of [...s.customers,...(s.waiter?[s.waiter]:[])]){
+  if(g.waved)continue;
+  const a=people[g.who];
+  g.waved=true;s.lobbyStats.waves++;
+  if(g===s.waiter){g.until+=6;a.plan='Waiting for a seat · '+Math.ceil(g.until-s.t)+'s'}
+  else g.satisfaction=Math.min(100,g.satisfaction+10);
+  remember(a,s.t,'wave',g===s.waiter?'The crew waved. I can wait six more seconds.':'The crew waved while I was eating.',4,g.table);
+  reflect(a,s.t);sayBack(a,s.t,'👋');
+ }
+}
+function freeSeats(s){
+ return Object.keys(s.tables).filter(id=>s.tables[id]===0&&!reservedArea(s,id)&&!s.customers.some(g=>g.table===id));
+}
+function reservedArea(s,id){
+ return (s.claims?s.claims.includes(id):s.claimedTarget===id)||s.savedTargets?.includes(id)||s.tray?.source===id||s.otherTrays?.includes(id);
+}
+function chooseSeat(s,i){
+ const a=s.people[i],r=regulars[i],options=freeSeats(s);
+ function utility(id){
+  let score=(r.seat===id?3:0)+(a.like===id?5:0)-(a.avoid===id?9:0);
+  if(a.strategy===id)score+=7;
+  if(s.spill&&['t1','t2'].includes(id))score-=i===3?8:2;
+  if((s.bin>=94||!s.binLined)&&id==='t2')score-=4;
+  return score;
+ }
+ return options.sort((x,y)=>utility(y)-utility(x))[0];
+}
+function tellFriend(s,i,at,table,bad){
+ const j=(i+1)%regulars.length,friend=s.people[j],name=regulars[i].name;
+ const note=bad?'watch out for the spill by Table '+table[1]:'try Table '+table[1];
+ remember(friend,at,bad?'tip':'welcome',name+' told me to '+note+'.',4,table);
+ remember(s.people[i],at,'shared','I told '+regulars[j].name+' to '+note+'.',2,table);
+ reflect(friend,at);s.lobbyStats.shared++;
+ if(friend.next!=null){
+  friend.next=Math.min(friend.next,at+12);
+  friend.plan=friend.visits?returnPlan(friend.next):bad?'Look for another table':'Try Table '+table[1];
+  friend.strategy=null;friend.insight=null;friend.decided=false;
+ }
+ sayBack(friend,at,'💬');
+}
+function returnPlan(at){return 'Back around '+Math.floor(at/60)+':'+String(at%60).padStart(2,'0')}
+function finishVisit(s,g,at){
+ const a=s.people[g.who];
+ reflect(a,at);
+ a.next=at+Math.max(22,54-7*(a.trust||0));
+ a.plan=returnPlan(a.next);a.insight=null;
+ a.strategy=null;a.decided=false;
+}
+function sit(s,g,table,at){
+ const i=g.who,a=s.people[i],r=regulars[i];
+ g.table=table;g.satAt=at;g.satisfaction=Math.min(100,s.satisfaction+(g.waved?10:0));
+ g.leave=at+r.stay+(a.strategy==='linger'?8:0);
+ s.customers.push(g);s.waiter=null;
+ a.plan='Eating at Table '+table[1];
+ remember(a,at,'seat',(g.waved?'A seat opened up at ':'I chose ')+'Table '+table[1]+'.',1,table);
+ sayBack(a,at,g.waved?'🙌':a.visits>1?'👋':'🍔');
+ emit(s,'npc_arrival',{actor_kind:'npc',customer:g.id,table});
+}
+function lobbyTick(s,at){
+ const people=population(s);
+ for(const g of s.customers){
+  const a=people[g.who],table=g.table;
+  const nearSpill=!!s.spill&&['t1','t2'].includes(table);
+  const target=s.satisfaction+(g.waved?12:0)-(nearSpill?(g.who===3?38:22):0);
+  g.satisfaction=Math.min(100,Math.max(0,g.satisfaction+(target-g.satisfaction)/12));
+  if(nearSpill&&!g.sawSpill){
+   g.sawSpill=true;
+   remember(a,at,'spill','There was a spill by Table '+table[1]+'.',4,table);
+   a.insight=null;reflect(a,at);
+   a.plan='Watching the spill · Table '+table[1];sayBack(a,at,'💦');
+   if(!g.warned){g.warned=true;tellFriend(s,g.who,at,table,true)}
+   g.leave=Math.min(g.leave,at+(g.who===3?6:12));
+  }else if(!nearSpill&&g.sawSpill){
+   g.sawSpill=false;g.cleaned=true;
+   remember(a,at,'clean','They mopped by Table '+table[1]+' while I was here.',5,table);
+   reflect(a,at);a.plan='Staying longer · Table '+table[1];g.leave+=8;
+   g.satisfaction=Math.min(100,g.satisfaction+15);sayBack(a,at,'✨');
+  }
+  if(at<g.leave)continue;
+  const tidy=(g.waved||g.cleaned||g.who===3||a.strategy==='tidy')&&s.binLined&&s.bin<=92&&!s.binBusy;
+  s.tables[table]=tidy?1:2;
+  if(tidy){s.bin+=8;s.returnedTrays++;s.lobbyStats.returned++;
+   remember(a,at,'tray','I cleared my own tray.',2,table)}
+  if(!g.sawSpill){
+   remember(a,at,'easy','I finished lunch at Table '+table[1]+'.',2,table);
+   if(g.waved||g.cleaned||g.who===2||g.satisfaction>=78)tellFriend(s,g.who,at,table,false);
+  }
+  if(g.id%3===0)s.spill=1;
+  if(g.id%4===0)s.toilet=1;
+  finishVisit(s,g,at);
+  emit(s,'npc_departure',{actor_kind:'npc',customer:g.id,table,tidy});
+ }
+ s.customers=s.customers.filter(g=>g.leave>at);
+ if(!s.waiter&&at>=s.nextArrival){
+  const i=people.map((a,i)=>({a,i})).filter(({a})=>a.next!=null&&a.next<=at).sort((x,y)=>x.a.next-y.a.next)[0]?.i;
+  if(i!==undefined){
+   const a=people[i],r=regulars[i];a.visits++;a.next=null;
+   reflect(a,at);
+   const patience=r.wait+3*(a.trust||0)+(a.strategy==='linger'?8:a.strategy==='quick'?-6:0);
+   s.waiter={who:i,id:++s.arrival,name:r.name,until:at+Math.max(4,patience)};
+   s.nextArrival=at+13;
+   if(!freeSeats(s).length){
+    remember(a,at,'wait','No clean table was free.',2);
+    sayBack(a,at,'⏳');
+   }
+  }
+ }
+ if(s.waiter){
+  const g=s.waiter,a=people[g.who],table=chooseSeat(s,g.who);
+  if(table)sit(s,g,table,at);
+  else if(at>=g.until){
+   remember(a,at,'full','I gave up waiting for a table.',4);
+   s.lobbyStats.away++;s.waiter=null;
+   finishVisit(s,g,at);sayBack(a,at,'🥡');
+  }else a.plan='Waiting for a seat · '+Math.ceil(g.until-at)+'s';
+ }
+}
+// A relief worker fills one vacant place. Real staff always take priority.
+function crewRoute(s,x,y,id){const f=site(id),q=[[x,y,[]]],seen=new Set([x+','+y]);for(let i=0;i<q.length;i++){const [a,b,path]=q[i];if(distanceTo(f,a,b)<=1)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,k=nx+','+ny;if(!seen.has(k)&&valid(s,nx,ny)){seen.add(k);q.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
+function setBuddy(s,active){
+ s.noBuddy=!active;
+ if(!active&&(s.npc.gear||s.npc.target))buddyTick(s,s.t);
+}
+function buddyTick(s,at){
+ const n=s.npc;
+ if(!n.memory)Object.assign(n,{memory:[],plan:'Looking for work',belief:'I can help with wiping.',tables:0,shelves:0});
+ const putBack=()=>{
+  const g=s.gear.find(g=>g.id===n.gear&&g.loc==='npc');
+  if(g){
+   g.loc=n.home;
+   const rack=s.staged[n.home];rack[g.type]=(rack[g.type]||0)+1;
+   emit(s,'place',{actor_kind:'npc',gear_id:g.id,station:g.loc,item:g.type});
+  }
+  n.gear=null;n.target=null;n.phase='idle';
+ };
+ if(s.noBuddy){
+  if(n.gear||n.target)putBack();
+  n.plan='Off duty · human crew on the floor';n.next=at+3;return;
+ }
+ if(n.next>at)return;
+ n.next=at+1;
+ const step=id=>{
+  if(distanceTo(site(id),n.x,n.y)<=1)return true;
+  const next=crewRoute(s,n.x,n.y,id)[0];
+  if(next){
+   [n.x,n.y]=next;n.energy=Math.max(0,n.energy-.35);
+   emit(s,'npc_move',{actor_kind:'npc',actor_id:'crew-1',x:n.x,y:n.y,scheduled_seconds:at});
+  }
+  return false;
+ };
+ const eligible=id=>!reservedArea(s,id)&&(id==='inside'?s.inside:s.tables[id]===1&&!s.customers.some(c=>c.table===id));
+ const cloth=k=>s.gear.find(g=>g.type===k&&g.dirt<dirtyLimit&&['stock','cart'].includes(g.loc));
+ if(n.phase==='idle'){
+  n.energy=Math.min(100,n.energy+2);
+  const jobs=[...Object.keys(s.tables),'inside'].filter(eligible)
+   .filter(id=>cloth(id==='inside'?'green':'blue')&&s.supplies.sanitiser.amount>=8);
+  if(!jobs.length||n.energy<20){n.plan=n.energy<12?'Taking a breather':'Watching for dirty tables';n.next=at+3;return}
+  const preferShelf=n.tables>n.shelves+1&&!s.waiter;
+  if(preferShelf&&jobs.includes('inside'))jobs.unshift('inside');
+  n.target=jobs[0];n.type=n.target==='inside'?'green':'blue';
+  n.phase='fetch';n.plan='Fetching a '+n.type+' cloth';
+  if(s.waiter&&n.type==='blue')remember(n,at,'wait','Someone needs a seat. Tables first.',4);
+ }
+ if(['fetch','work'].includes(n.phase)&&!eligible(n.target)){
+  remember(n,at,'yield','The crew took '+site(n.target).label+'. I’ll switch.',3);
+  n.phase=n.gear?'return':'idle';n.plan='Leaving this job to the crew';n.next=at+2;return;
+ }
+ if(n.phase==='fetch'){
+  const g=cloth(n.type);
+  if(!g){n.phase='idle';return}
+  if(!step(g.loc))return;
+  const rack=s.staged[g.loc];
+  if(rack[g.type]>0)rack[g.type]--;
+  else if(g.loc==='stock'&&s.stock[g.type]>0)s.stock[g.type]--;
+  else {n.phase='idle';return}
+  n.home=g.loc;g.loc='npc';n.gear=g.id;n.phase='work';n.next=at+2;
+  n.plan='Wiping '+site(n.target).label;
+  emit(s,'collect',{actor_kind:'npc',gear_id:g.id,item:g.type,station:n.home});return;
+ }
+ if(n.phase==='work'){
+  if(!step(n.target))return;
+  const g=s.gear.find(g=>g.id===n.gear);
+  if(g&&useTool(s,g,'npc')){
+   const inside=n.target==='inside';
+   if(inside){s.inside=0;n.shelves++}else{s.tables[n.target]=0;n.tables++}
+   n.energy=Math.max(0,n.energy-3);
+   remember(n,at,'work','I wiped '+site(n.target).label+'.',2,n.target);
+   n.belief=n.tables>n.shelves+1?'I’ve focused on tables. Check the shelf next.':'When guests are waiting, tables come first.';
+   emit(s,'task',{actor_kind:'npc',actor_id:'crew-1',task:inside?'inside':'wipe',station:n.target,gear_id:g.id});
+  }
+  n.phase='return';n.plan='Bringing the cloth back';n.next=at+4;return;
+ }
+ if(n.phase==='return'&&step(n.home)){putBack();n.next=at+5;n.plan='Checking the floor'}
+}
+function advance(s,seconds,cost=0){
+ if(s.done)return;
+ const end=s.t+Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));
+ s.p.energy=Math.max(0,s.p.energy-cost);
+ // Process long actions and variably spaced polls in the same order as short steps.
+ for(let at=Math.floor(s.t)+1;at<=end;at++){
+  s.t=at;
+  const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);
+  s.satisfaction+=(target-s.satisfaction)/35;
+  buddyTick(s,at);lobbyTick(s,at);
+ }
+ s.t=end;
+ if(s.t>=s.day||s.t>=s.shift){
+  s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';
+  emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});
+ }
+}
 function ergonomic(height,workHeight){const optimal=height*.56;return +(1+Math.max(0,Math.abs(workHeight-optimal)-8)/30).toFixed(2);}
 function reject(s,msg){s.message=msg;return false;}
 function valid(s,x,y){return x>=0&&x<WIDTH&&y>=0&&y<HEIGHT&&!fixtures.some(f=>distanceTo(f,x,y)===0&&f.kind!=='spill')&&!(y===4&&x>1&&x<16&&x!==6&&x!==11&&x!==15);}
@@ -746,15 +1071,6 @@ function useTool(s,g,actor='human'){const r=cleaningRules[g?.type];if(!r||g.dirt
 function toolReady(s,k){const g=heldGear(s,k),r=cleaningRules[k];if(!g)return reject(s,'Select the required cleaning tool first.');if(g.dirt>=dirtyLimit)return reject(s,'Tool is too dirty. Wash it at the tool wash sink.');if(s.supplies[r.supply].amount<r.dose)return reject(s,'Not enough '+supplyNames[r.supply]+'. Refill from supplies.');return true;}
 function washTool(s,k){if(!adjacent(s,'utility'))return reject(s,'Go to the tool wash sink, not the handwash sink.');const g=heldGear(s,k);if(!g)return reject(s,'Carry the tool to wash it.');if(!consume(s,'detergent',15))return reject(s,'Tool detergent is empty. Refill it from supplies.');g.dirt=0;s.p.dirty=true;advance(s,12,.7);emit(s,'wash_tool',{gear_id:g.id,item:k,dirt:0});s.message='Cleaned '+itemNames[k]+'. Wash your hands before handling clean supplies.';return true;}
 function refill(s,key,restored=false){if(key==='liner'&&!restored)return reject(s,'Find a carton of liners in the stockroom.');if(!adjacent(s,'stock'))return reject(s,'Go to the supplies rack to refill.');if(freeHands(s)<2)return reject(s,'Free both hands before refilling.');const reserve=s.supplies.reserve;if(!Object.hasOwn(reserve,key))return reject(s,'Unknown supply.');const v=s.supplies[key],needed=key==='liner'?5-s.stock.liner:v.capacity-v.amount,qty=Math.min(Math.max(0,needed),reserve[key]);if(qty<=0)return reject(s,'Already full or reserve is empty.');reserve[key]-=qty;if(key==='liner')s.stock.liner+=qty;else v.amount+=qty;advance(s,5,.3);emit(s,'refill',{supply:key,quantity:qty,remaining_reserve:reserve[key]});s.message='Refilled '+supplyNames[key]+' by '+qty+(key==='liner'?' liners':' ml')+'.';return true;}
-// NPC takes a real tool, walks, uses the same supply and dirt functions, then returns it.
-// Its clock is advanced by simulation actions, never by page repaint.
-function crewRoute(s,x,y,id){const f=site(id),q=[[x,y,[]]],seen=new Set([x+','+y]);for(let i=0;i<q.length;i++){const [a,b,path]=q[i];if(distanceTo(f,a,b)<=1)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,k=nx+','+ny;if(!seen.has(k)&&valid(s,nx,ny)){seen.add(k);q.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
-function tickCrew(s){const n=s.npc;let guard=0;while(n.next<=s.t&&guard++<1000){const at=n.next;n.next+=1;const stepTo=id=>{const f=site(id);if(distanceTo(f,n.x,n.y)<=1)return true;const path=crewRoute(s,n.x,n.y,id);if(path.length){[n.x,n.y]=path[0];n.energy=Math.max(0,n.energy-.35);emit(s,'npc_move',{actor_kind:'npc',actor_id:'crew-1',x:n.x,y:n.y,scheduled_seconds:at});}return false;};
- if(n.phase==='idle'){n.energy=Math.min(100,n.energy+1.5);const targets=[['t2','blue'],['t3','blue'],['t4','blue'],['inside','green']].filter(([id,k])=>id==='inside'?s.inside:s.tables[id]===1&&!s.customers.some(c=>c.table===id));const job=targets.find(([id,k])=>id!==s.claimedTarget&&!s.savedTargets?.includes(id)&&s.gear.some(g=>g.type===k&&g.dirt<dirtyLimit&&['stock','cart'].includes(g.loc))&&s.supplies[cleaningRules[k].supply].amount>=cleaningRules[k].dose);if(!job){n.next=at+8;continue;}n.target=job[0];n.type=job[1];n.phase='fetch';}
- if(n.phase==='fetch'){const g=s.gear.filter(g=>g.type===n.type&&g.dirt<dirtyLimit&&['stock','cart'].includes(g.loc)).sort((a,b)=>a.dirt-b.dirt)[0];if(!g){n.phase='idle';continue;}if(!stepTo(g.loc))continue;const loc=g.loc;if(s.staged[loc][g.type]>0)s.staged[loc][g.type]--;else if(loc==='stock'&&s.stock[g.type]>0)s.stock[g.type]--;else{n.phase='idle';continue;}g.loc='npc';n.gear=g.id;n.home=loc;n.phase='work';emit(s,'collect',{actor_kind:'npc',actor_id:'crew-1',gear_id:g.id,item:g.type,station:loc});n.next=at+2;continue;}
- if(n.phase==='work'){if(!stepTo(n.target))continue;const g=s.gear.find(g=>g.id===n.gear);const eligible=n.target!==s.claimedTarget&&!s.savedTargets?.includes(n.target)&&(n.target==='inside'?s.inside:s.tables[n.target]===1&&s.tray.source!==n.target&&!s.customers.some(c=>c.table===n.target));if(eligible&&useTool(s,g,'npc')){n.energy=Math.max(0,n.energy-3);if(n.target==='inside')s.inside=0;else s.tables[n.target]=0;emit(s,'task',{actor_kind:'npc',actor_id:'crew-1',task:n.target==='inside'?'inside':'wipe',station:n.target,gear_id:g.id});}n.phase='return';n.next=at+6;continue;}
- if(n.phase==='return'){if(!stepTo(n.home))continue;const g=s.gear.find(g=>g.id===n.gear);g.loc=n.home;s.staged[n.home][g.type]=(s.staged[n.home][g.type]||0)+1;emit(s,'place',{actor_kind:'npc',actor_id:'crew-1',gear_id:g.id,item:g.type,station:n.home,dirt:g.dirt});n.gear=null;n.phase='idle';n.next=at+8;}
- }}
 function act(s,id){if(s.done||!adjacent(s,id))return reject(s,'Walk next to the task first.');let p=s.p,f=site(id),a='',sec=0,e=0;if(p.energy<3&&id!=='wash')return reject(s,'Too tired — take a breather.');if(f.kind==='table'){if(s.customers.some(c=>c.table===id))return reject(s,'A customer is still using this table.');if(!s.tables[id])return reject(s,'Table is already clean.');if(s.tables[id]===2&&p.equipped==='blue'&&!s.wiped?.[id]){
  if(p.dirty)return reject(s,'Wash hands before wiping a table.');
  if(!toolReady(s,'blue'))return false;
@@ -766,9 +1082,9 @@ function act(s,id){if(s.done||!adjacent(s,id))return reject(s,'Walk next to the 
  s.tray={source:null,parked:false};
  if(p.equipped==='none'&&p.inv.blue){p.equipped='blue';p.selectedGear=p.gearHands[p.hands.indexOf('blue')];}
  a='returnTray';sec=3;e=.3;}else if(p.inv.trayDirty){if(s.tray.parked)return reject(s,'Dirty tray buffer occupied.');release(s,'trayDirty');s.tray.parked=true;a='parkTray';sec=2;e=.2;}else if(s.tray.parked){if(!freeHands(s))return reject(s,'Free one hand to retrieve the tray.');carry(s,'trayDirty');p.equipped='trayDirty';p.dirty=true;s.tray.parked=false;a='retrieveTray';sec=2;e=.2;}else return reject(s,'Bring a tray here to return it.');}else if(id==='waste'){if(p.equipped!=='bag')return reject(s,'Carry a full rubbish bag to the waste bay.');release(s,'bag');p.dirty=true;a='dispose';sec=3;e=1;}else if(id==='wash'){if(s.p.hands.some(k=>k&&!['blue','red','green'].includes(k)))return reject(s,'Put bulky items down before washing your hands.');if(!consume(s,'soap',3))return reject(s,'Hand soap empty. Refill it from supplies.');p.dirty=false;a='wash';sec=20;e=.3;}else if(id==='utility')return washTool(s,p.equipped);else if(id==='assembly'||id==='grill'||id==='drinks'){return reject(s,'Production station locked: food safety and station training required.');}else return reject(s,'No task available here.');const workHeight={wipe:75,clear:75,emptyTray:95,returnTray:95,parkTray:95,retrieveTray:95,inside:105,toilet:55,remove:95,replace:95,mop:85,dispose:85,wash:90}[a]||90;const factor=ergonomic(p.height,workHeight);e=+(e*factor).toFixed(3);advance(s,sec,e);emit(s,'task',{task:a,station:id,duration:sec,energy:e,ergonomic_factor:factor,work_height_cm:workHeight,equipped:p.equipped,hands:[...p.hands]});if(!s.done)s.message=taskLabels[a]+(factor>1?' · Reach ×'+factor:'');return true;}
-function nextShift(s){if(!s.done||s.t>=s.day)return false;s.shiftStart=s.t;s.shift=Math.min(s.day,s.t+SHIFT_LENGTH);s.shiftNumber++;s.done=false;s.message='Clocked in for shift '+s.shiftNumber+'.';emit(s,'shift_start',{shift:s.shiftNumber,deadline:s.shift});return true;}
+function nextShift(s){if(!s.done||s.t>=s.day)return false;s.lobbyBase={...s.lobbyStats};s.shiftStart=s.t;s.shift=Math.min(s.day,s.t+SHIFT_LENGTH);s.shiftNumber++;s.done=false;s.message='Clocked in for shift '+s.shiftNumber+'.';emit(s,'shift_start',{shift:s.shiftNumber,deadline:s.shift});return true;}
 function rest(s){if(s.done)return false;advance(s,12);s.p.energy=Math.min(100,s.p.energy+8);emit(s,'rest',{duration:12});s.message='Recovered energy.';return true;}
-return {create,advance,nextShift,DAY_LENGTH,SHIFT_LENGTH,move,equip,collect,place,distanceTo,freeHands,gripSize,act,rest,heldGear,cleaningRules,dirtyLimit,washTool,refill,supplyNames,fixtures,itemNames,adjacent,valid,profiles,ergonomic,WIDTH,HEIGHT};});
+return {create,setBuddy,regulars,population,greet,recall,advance,nextShift,DAY_LENGTH,SHIFT_LENGTH,move,equip,collect,place,distanceTo,freeHands,gripSize,act,rest,heldGear,cleaningRules,dirtyLimit,washTool,refill,supplyNames,fixtures,itemNames,adjacent,valid,profiles,ergonomic,WIDTH,HEIGHT};});
 
 </script><script>
 const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');let s=E.create(),trails=false;const Q=(function makeQuestEngine(){
@@ -815,7 +1131,7 @@ const E=MockShift,$=x=>document.getElementById(x),c=$('map').getContext('2d');le
   return s.p.stats;
  }
  function memo(q,s){
-  return {...stats(s),out:s.t,rank:rank(s.p),score:s.score-(s.baseScore||0),
+  return {...stats(s),out:s.t,lobby:Object.fromEntries(Object.entries(s.lobbyStats||{}).map(([k,v])=>[k,v-(s.lobbyBase?.[k]||0)])),rank:rank(s.p),score:s.score-(s.baseScore||0),
    teamOrders:(q.served||0)-(s.baseOrders||0),mood:Math.round(s.satisfaction),
    cartons:s.mess?.shelf.cart.filter(Boolean).length||0,dayEnd:s.t>=s.day};
  }
@@ -1719,7 +2035,8 @@ if(target){
  c.restore();
 }
 if(trails&&s.trail.length>1){c.strokeStyle='#c44e3bb0';c.lineWidth=2;c.beginPath();s.trail.forEach(([x,y],i)=>i?c.lineTo(x*T+16,y*T+16):c.moveTo(x*T+16,y*T+16));c.stroke()}
-s.customers.forEach((n,i)=>{let f=E.fixtures.find(f=>f.id===n.table);sprite(f.x*T,(f.y-1)*T,['#bd865f','#865137','#d6aa82'][i%3],['#3583b5','#42985f','#ba6eb5'][i%3],'#493e37','down',24)});sprite(10*T,2*T,'#ba835f','#30383d','#24282e','down',28);sprite(s.npc.x*T,s.npc.y*T,'#855233','#e7b72d','#24282e','down',25);if(s.npc.gear){const g=s.gear.find(g=>g.id===s.npc.gear);equipmentArt(g.type,s.npc.x*T+29,s.npc.y*T+18,.9,false,g.dirt);}drawNearbyMeters();drawJobAlerts(target);drawPeopleMeters();drawMapMarker(target,objective);
+drawRegulars();sprite(10*T,2*T,'#ba835f','#30383d','#24282e','down',28);
+drawNearbyMeters();drawJobAlerts(target);drawPeopleMeters();drawMapMarker(target,objective);
 c.save();c.shadowColor='#ffc335';c.shadowBlur=13;
 playerRing();sprite(s.p.x*T,s.p.y*T,s.p.skin,s.p.shirt,s.p.hair,s.p.dir,Math.round(23+(s.p.height-150)/5),s.p.style);c.restore();drawHeldItems();}
 function drawNearbyMeters(){const bars={bin:s.bin,stock:100*s.supplies.sanitiser.amount/s.supplies.sanitiser.capacity,cart:100*s.supplies.floorSolution.amount/s.supplies.floorSolution.capacity,wash:100*s.supplies.soap.amount/s.supplies.soap.capacity,utility:100*s.supplies.detergent.amount/s.supplies.detergent.capacity};for(const [id,value] of Object.entries(bars)){const f=E.fixtures.find(f=>f.id===id);if(E.distanceTo(f,s.p.x,s.p.y)>2)continue;const x=f.x*T+(f.w||1)*T/2,y=f.y*T+1;worldBar(x,y,value,id==='bin'?(value>=80?'#e13b31':'#efa941'):(value<20?'#e13b31':'#51c779'),Math.max(28,(f.w||1)*T-6));}}
@@ -1744,7 +2061,168 @@ function worldBar(x,y,p,color,width=36,style='segments'){
  if(style==='segments'){for(let i=1;i<8;i++)rect(x+width*i/8-.5,y,1,8,'#202a30');}
 }
 function drawJobAlerts(target){for(const j of Q.open(quests,s)){if(Q.counters[j.type]&&!j.prep)continue;const f=E.fixtures.find(f=>f.id===j.target);if(!f||f.id===target?.id||j.type==='spill'&&!s.spill)continue;const x=f.x*T+(f.w||1)*T/2,y=f.y*T-9,u=urgency(j),p=remainingPercent(j,s.t),width=Math.max(32,(f.w||1)*T-6);worldBar(x,y,p,u==='late'||u==='urgent'?'#e13b31':u==='soon'?'#f5a52d':'#43bfeb',width,'timer');if(j.id===quests.active?.jobId||u==='late')mapLabel(u==='late'?'LATE':timeLabel(j),x,y-3,'#27333a','#fff',9);}}
-function drawPeopleMeters(){worldBar(s.npc.x*T+16,s.npc.y*T-5,s.npc.energy,'#4bbce7',29);worldBar(10*T+16,2*T-5,s.satisfaction,'#51c779',29);for(const guest of s.customers){const f=E.fixtures.find(f=>f.id===guest.table);worldBar(f.x*T+16,(f.y-1)*T-5,guest.satisfaction,guest.satisfaction<45?'#e13b31':'#51c779',29);}}
+// Each on-floor character opens the same memory page as their portrait.
+const peopleBook=$('peopleBook'),buddy={name:'Kai',trait:'Relief crew · keeps the floor clean',skin:'#845038',shirt:'#e7ad27',hair:'#262332'};
+const cast=[...E.regulars,buddy];
+let reading=0,readCount=0;
+function portrait(i){
+ const {skin,hair,shirt}=cast[i];
+ const cut=['M10 26V15Q11 3 23 5Q37 3 38 17V27L34 22L32 13L16 16L13 24Z',
+ 'M10 20V12L15 6L22 7L25 4L34 6L38 11L37 19L32 13L15 15L12 21Z',
+ 'M9 34L7 18Q10 2 24 3Q38 3 41 19L39 35L33 28L35 19L24 12L13 18L15 28Z',
+ 'M10 20L7 13L11 14L10 6L20 8L27 3L31 7L36 6L38 19L33 14L17 13Z',
+ 'M9 20L8 10L15 4H32L37 9V17L32 12H13Z'][i];
+ return '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="'+shirt+'" stroke="#43271e" stroke-width="2" d="M5 46Q6 29 24 30Q42 29 43 46Z"/><path fill="'+skin+'" stroke="#42281d" stroke-width="2" d="M11 17Q11 6 25 6Q38 7 37 20L36 26Q34 34 24 34Q13 34 12 25Z"/><path d="'+cut+'" fill="'+hair+'" stroke="#39251f" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 20V23M30 20V23M21 27Q24 30 27 27" stroke="#321d17" stroke-width="2.4" stroke-linecap="round" fill="none"/>'+(i===3?'<path d="M13 18H35M14 18V24H22V18M26 18V24H34V18" fill="none" stroke="#312b2a" stroke-width="1.5"/>':'')+(i===4?'<path fill="#ffcd46" d="M10 10H38L42 14H12Z"/><path fill="white" d="M27 38H35V41H27Z"/>':'')+'</svg>';
+}
+cast.forEach(({name},i)=>{
+ const el=document.createElement('button');el.innerHTML=portrait(i);el.append(name);
+ el.onclick=()=>{reading=i;showPeople()};$('faces').append(el);
+});
+function guestCoords(g){
+ if(g===s.waiter)return [14,6];
+ const f=E.fixtures.find(f=>f.id===g.table);
+ return [f.x,f.y-1];
+}
+function onFloor(){
+ return [...s.customers,...(s.waiter?[s.waiter]:[]),...(s.noBuddy?[]:[s.npc])];
+}
+function drawRegulars(){
+ for(const g of onFloor()){
+  const helper=g===s.npc,i=helper?4:g.who,r=cast[i];if(!r)continue;
+  const [tx,ty]=helper?[g.x,g.y]:guestCoords(g),x=tx*T,y=ty*T;
+  const a=helper?g:s.people[i];
+  sprite(x,y,r.skin,r.shirt,r.hair,'down',helper?25:24,i===1?'loose':'tucked');
+  if(i===0)ellipse(x+23,y+4,4,4,r.hair,'#30211a');
+  if(i===3){rect(x+9,y+7,14,1,'#2e2626');rect(x+10,y+10,5,1,'#2e2626');rect(x+17,y+10,5,1,'#2e2626')}
+  if(helper){
+   rect(x+8,y+4,18,2,'#ffcc49');
+   const gear=s.gear.find(t=>t.id===g.gear);
+   if(gear)equipmentArt(gear.type,x+29,y+18,.9,false,gear.dirt);
+  }
+  const icon=a.until>s.t?a.emoji:helper?(a.phase==='work'?'🧽':a.phase==='fetch'?'💭':''):g===s.waiter?'⏳':g.sawSpill?'💦':g.waved?'😊':'';
+  const left=x+32;
+  c.save();
+  const width=Math.max(24,r.name.length*5+6);
+  c.fillStyle=helper?'#553218':'#173c45';c.beginPath();c.roundRect(left,y+11,width,13,4);c.fill();
+  c.fillStyle='#fff9df';c.font='bold 9px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(r.name,left+width/2,y+17.5,width-3);
+  if(icon){
+   ellipse(left+8,y-1,13,11,'#fffcf0','#643727');
+   ellipse(left-3,y+6,3,2.5,'#fffcf0');
+   c.font='14px system-ui';c.fillText(icon,left+8,y);
+  }
+  c.restore();
+ }
+}
+function drawPeopleMeters(){
+ worldBar(10*T+16,2*T-5,s.satisfaction,'#51c779',29);
+ for(const g of s.customers){
+  const [x,y]=guestCoords(g);
+  worldBar(x*T+15,y*T-5,g.satisfaction,g.satisfaction<45?'#e13b31':'#51c779',24);
+ }
+}
+function openPeople(i){
+ if(s.done||paper)return;
+ document.documentElement.dataset.menu='closed';$('mobileMenu').setAttribute('aria-expanded','false');
+ reading=i??s.waiter?.who??s.customers[0]?.who??0;
+ stopKeys();++walkToken;leaveBoard();readCount=peopleCount();
+ $('peopleBtn').removeAttribute('data-news');
+ if(!peopleBook.open)peopleBook.showModal();
+ showPeople();
+}
+function peopleCount(){
+ const b=s.lobbyStats;
+ return b?b.shared+b.returned+b.away:0;
+}
+function showPeople(){
+ const a=reading===4?s.npc:s.people[reading],r=cast[reading];
+ const here=s.customers.some(g=>g.who===reading)||s.waiter?.who===reading;
+ for(const [i,b] of [...$('faces').children].entries()){
+  b.setAttribute('aria-pressed',String(reading===i));
+  b.hidden=i===4&&s.noBuddy;
+ }
+ $('whereNow').textContent=r.name+' · '+(reading===4?'Crew':here?'Visit '+a.visits:a.visits?'Away':'On the way');
+ $('whosePlan').textContent=a.plan||'Looking for work';
+ $('habit').textContent=r.trait;
+ $('idea').textContent=a.insight||a.belief||'I’ll leave the crew’s jobs alone.';
+ const list=$('recollections');list.replaceChildren();
+ for(const e of (a.memory||[]).slice(-4).reverse()){
+  const row=document.createElement('div'),t=document.createElement('time');
+  t.textContent=clockLabel(e.at);row.append(t,e.text);list.append(row);
+ }
+ if(!list.childElementCount)list.textContent='No memories yet this day.';
+ const canGreet=onFloor().some(g=>g!==s.npc&&!g.waved);
+ $('waveGuests').disabled=!canGreet;
+ $('waveGuests').textContent=canGreet?'👋 Wave to guests':s.customers.length||s.waiter?'👋 Guests greeted':'No guests nearby';
+}
+function peopleUpdate(){
+ if(!s.people)return;
+ $('peopleBtn').toggleAttribute('data-news',peopleCount()>readCount);
+ if(peopleBook.open){
+  if(s.done||paper){peopleBook.close();return}
+  if(s.noBuddy&&reading===4)reading=0;
+  readCount=peopleCount();showPeople();
+ }
+ thinkLocally();
+}
+$('peopleBtn').onclick=()=>openPeople();
+$('exitBook').onclick=()=>peopleBook.close();
+$('waveGuests').onclick=async()=>{
+ $('waveGuests').disabled=true;
+ if(multiplayer)await enqueue({op:'say',code:0});
+ else {E.greet(s);localSpeech={code:0,until:Date.now()+Q.sayMs};render()}
+ showPeople();
+};
+
+// Only run a browser-resident model that's already installed. No downloads,
+// player text, network prompts or model-written commands enter a crew room.
+let localReady=false,localBusy=false,planEpoch=0;
+const intents=['t1','t2','t3','t4','quick','linger','tidy'];
+function planStatus(){
+ $('localPlans').hidden=false;
+ $('localPlans').textContent=localReady?'On-device AI on':'On-device AI off';
+ $('planningInfo').textContent=localReady?'Your browser helps regulars plan their next visit.':'Regulars plan from memories of this restaurant day.';
+}
+$('localPlans').onclick=()=>{
+ localReady=!localReady;planEpoch++;
+ if(!localReady)for(const a of s.people){a.insight=null;a.strategy=null}
+ planStatus();thinkLocally();if(peopleBook.open)showPeople();
+};
+async function thinkLocally(){
+ if(!localReady||localBusy||s.done||document.hidden)return;
+ const i=s.people.findIndex(a=>a.next!=null&&!a.decided&&a.memory.length&&a.next-s.t>3);
+ if(i<0)return;
+ const a=s.people[i],epoch=planEpoch;
+ const source=a.memory.at(-1);
+ a.decided=true;localBusy=true;
+ let model;
+ try{
+  const signal=AbortSignal.timeout(8000);
+  const facts=E.recall(a,s.t,['spill','clean','tip','welcome','wave','full']).slice(0,5).map(e=>e.text);
+  const prompt='You are a returning diner in a family-friendly restaurant game. '+E.regulars[i].trait+
+   '. Memories ordered by relevance: '+JSON.stringify(facts)+
+   '. Reflect on one memory and decide what to do next visit. Pick t1 through t4 to prefer a particular table, quick to wait less, linger to stay longer, or tidy to return your tray. Give a first-person reason in 12 words or fewer, consistent with the memories. Return JSON.';
+  model=await LanguageModel.create({signal});
+  const raw=await model.prompt(prompt,{signal,responseConstraint:{
+   type:'object',properties:{intent:{type:'string',enum:intents},reason:{type:'string'}},
+   required:['intent','reason'],additionalProperties:false
+  }});
+  const result=JSON.parse(raw);
+  if(epoch!==planEpoch||!localReady||a!==s.people[i]||a.memory.at(-1)!==source||a.next==null||s.done||signal.aborted)return;
+  if(!intents.includes(result?.intent)||typeof result.reason!=='string'||!result.reason.trim()||result.reason.length>120)return;
+  a.strategy=result.intent;a.insight=result.reason.trim();
+  if(peopleBook.open)showPeople();
+ }catch{
+  if(epoch===planEpoch){localReady=false;planStatus()}
+ }finally{model?.destroy();localBusy=false}
+}
+async function checkLocal(){
+ try{
+  if(typeof LanguageModel!=='undefined'&&await LanguageModel.availability()==='available'){
+   localReady=true;planStatus();thinkLocally();
+  }
+ }catch{}
+}
+checkLocal();
 
 // Draw under the local player only. No tint over the other people or the HUD.
 // The nametags and bubbles live in screen space, so they stay readable when zooming.
@@ -1789,7 +2267,7 @@ Q.signals.forEach(([emoji,label],code)=>{
   social.close();
   $('jobBoard').open=false;document.documentElement.dataset.menu='closed';$('mobileMenu').setAttribute('aria-expanded','false');
   if(multiplayer)enqueue({op:'say',code});
-  else{localSpeech={code,until:Date.now()+Q.sayMs};updateCamera()}
+  else{localSpeech={code,until:Date.now()+Q.sayMs};if(code===0){E.greet(s);render()}else updateCamera()}
  };
  $('signalGrid').append(button);
 });
@@ -1818,7 +2296,8 @@ function socialOverlay(x,y,scale,w,h){
  if(goalBox)block(x+goalBox.l*scale,y+goalBox.t*scale,(goalBox.r-goalBox.l)*scale,(goalBox.b-goalBox.t)*scale);
  const radius=scale*17;
  block(x-radius,y-radius,radius*2,radius*2);
- block($('viewToggle').classList.contains('away')?0:w-51,h-51,51,51);
+ const controlWidth=w<600?102:164;
+ block($('viewToggle').classList.contains('away')?0:w-controlWidth,h-51,controlWidth,51);
  const mateEl=$('mateTag'),notice=$('mateSignal');
  let mateRect=null;
  mateEl.hidden=true;$('mateBubble').hidden=true;notice.hidden=true;
@@ -1931,7 +2410,7 @@ function placePlayerTag(x,y,scale,w,h){
  Object.assign(tag.style,{left:Math.round(Math.max(2,Math.min(w-tw-2,a)))+'px',
    top:Math.round(Math.max(2,Math.min(h-th-4,b)))+'px',width:tw+'px',height:th+'px',fontSize:size+'px'});
  tag.style.setProperty('--energy',Math.max(0,Math.min(100,s.p.energy))+'%');
- $('viewToggle').classList.toggle('away',x>w-60-24*scale&&y>h-60-35*scale);
+ $('viewToggle').classList.toggle('away',x>w-Math.min(w*.43,158)-16*scale&&y>h-60-35*scale);
 }
 function drawMapMarker(f,o){
  goalBox=null;
@@ -2036,7 +2515,7 @@ const coarse=matchMedia('(any-pointer: coarse)');controlMode(coarse.matches||nav
 const map=$('map'),inputSurface=$('viewport');let gesture=null,walkToken=0;$('mapImage').addEventListener('error',()=>{document.documentElement.dataset.mapFallback='canvas';});$('mapImage').addEventListener('load',()=>{document.documentElement.dataset.mapFallback='image';});
 function fittedMapRect(width,height,left=0,top=0){const scale=Math.min(width/(E.WIDTH*32),height/(E.HEIGHT*32)),w=E.WIDTH*32*scale,h=E.HEIGHT*32*scale;return {width:w,height:h,left:left+(width-w)/2,top:top+(height-h)/2,scale};}
 let mapFocus=false;
-function updateCamera(){const img=$('mapImage'),vp=$('viewport');$('edgeMarker').hidden=true;const w=vp.clientWidth,h=vp.clientHeight;if(w>0&&h>0){const r=fittedMapRect(w,h),scale=r.scale*(mapFocus?1.75:1),mw=E.WIDTH*32*scale,mh=E.HEIGHT*32*scale,px=(s.p.x+.5)*32*scale,py=(s.p.y+.5)*32*scale;const left=mw<=w?(w-mw)/2:Math.max(w-mw,Math.min(0,w/2-px)),top=mh<=h?(h-mh)/2:Math.max(h-mh,Math.min(0,h/2-py));placePlayerTag(left+px,top+py,scale,w,h);socialOverlay(left+px,top+py,scale,w,h);Object.assign(img.style,{width:mw+'px',height:mh+'px',left:left+'px',top:top+'px'});for(const [k,v] of Object.entries({width:mw,height:mh,left,top}))vp.style.setProperty('--map-'+k,v+'px');}try{const frame=map.toDataURL('image/png');if(frame.length<100)throw Error('Empty frame');if(img.getAttribute('src')!==frame)img.src=frame;}catch(e){document.documentElement.dataset.mapFallback='canvas';}}
+function updateCamera(){const img=$('mapImage'),vp=$('viewport');$('edgeMarker').hidden=true;const w=vp.clientWidth,h=vp.clientHeight;if(w>0&&h>0){const r=fittedMapRect(w,h),scale=r.scale*(mapFocus?1.75:1),mw=E.WIDTH*32*scale,mh=E.HEIGHT*32*scale,px=(s.p.x+.5)*32*scale,py=(s.p.y+.5)*32*scale;const left=mw<=w?(w-mw)/2:Math.max(w-mw,Math.min(0,w/2-px)),top=mh<=h?(h-mh)/2:Math.max(h-mh,Math.min(0,h/2-py));placePlayerTag(left+px,top+py,scale,w,h);$('peopleBtn').classList.toggle('away',$('viewToggle').classList.contains('away'));socialOverlay(left+px,top+py,scale,w,h);Object.assign(img.style,{width:mw+'px',height:mh+'px',left:left+'px',top:top+'px'});for(const [k,v] of Object.entries({width:mw,height:mh,left,top}))vp.style.setProperty('--map-'+k,v+'px');}try{const frame=map.toDataURL('image/png');if(frame.length<100)throw Error('Empty frame');if(img.getAttribute('src')!==frame)img.src=frame;}catch(e){document.documentElement.dataset.mapFallback='canvas';}}
 // A canvas fitted with object-fit:contain has letterboxed margins. Convert touches using the actual drawing, not the outer element.
 function mapContentRect(){const surface=layoutMode==='mobile'&&document.documentElement.dataset.mapFallback!=='canvas'?$('mapImage'):map,b=surface.getBoundingClientRect();return {width:b.width,height:b.height,left:b.left,top:b.top};}
 function desktopRoute(x,y,station){const queue=[[s.p.x,s.p.y,[]]],seen=new Set([s.p.x+','+s.p.y]);for(let i=0;i<queue.length;i++){const [a,b,path]=queue[i];if(station?E.distanceTo(station,a,b)<=1:a===x&&b===y)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,k=nx+','+ny;if(!seen.has(k)&&E.valid(s,nx,ny)){seen.add(k);queue.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
@@ -2051,7 +2530,12 @@ inputSurface.addEventListener('pointerdown',ev=>{if(ev.target.closest('button')|
 function applySwipe(ev){if(!gesture||gesture.id!==ev.pointerId||ev.pointerType==='mouse')return;const g=gesture,threshold=Math.max(15,Math.min(32,mapContentRect().width/E.WIDTH*.8));let step;let limit=0;
 while((step=tileStep(ev.clientX-g.x,ev.clientY-g.y,threshold))&&limit++<20){g.moved=true;g.x+=step[0]*threshold;g.y+=step[1]*threshold;if(!move(...step)){g.x=ev.clientX;g.y=ev.clientY;break;}}}
 inputSurface.addEventListener('pointermove',applySwipe);
-inputSurface.addEventListener('pointerup',ev=>{if(!gesture||gesture.id!==ev.pointerId)return;skipMapClick=true;applySwipe(ev);const g=gesture;gesture=null;if(g.moved||Math.hypot(ev.clientX-g.startX,ev.clientY-g.startY)>12)return;const [x,y]=mapTile(ev.clientX,ev.clientY);const f=E.fixtures.find(f=>E.distanceTo(f,x,y)===0);if(f){
+inputSurface.addEventListener('pointerup',ev=>{if(!gesture||gesture.id!==ev.pointerId)return;skipMapClick=true;applySwipe(ev);const g=gesture;gesture=null;if(g.moved||Math.hypot(ev.clientX-g.startX,ev.clientY-g.startY)>12)return;const [x,y]=mapTile(ev.clientX,ev.clientY);
+ if(!s.done){
+  const guest=onFloor().find(g=>{const [tx,ty]=g===s.npc?[g.x,g.y]:guestCoords(g);return x===tx&&y===ty});
+  if(guest&&!(x===s.p.x&&y===s.p.y)){openPeople(guest===s.npc?4:guest.who);return}
+ }
+ const f=E.fixtures.find(f=>E.distanceTo(f,x,y)===0);if(f){
  if(Object.values(Q.counters).includes(f.id)){
   if(quests.active?.target===f.id&&!quests.active.done){headToStation();return}
   const orders=Q.open(quests,s).filter(j=>j.target===f.id);
@@ -2819,10 +3303,12 @@ function paperView(){
  $('stampCard').disabled=punchBusy;
  if(paper){
   const rows=[['Jobs finished',m.jobs],['Your points','+'+m.points],['Orders handed over',m.orders],['Restocks',m.restocks],['Cart assists',m.assists],['Cartons still out',m.cartons],['Team orders',m.teamOrders],['Guest satisfaction',m.mood+'%']];
+  if(m.lobby)rows.push(['Guests greeted',m.lobby.waves],['Tips between guests',m.lobby.shared],['Trays guests cleared',m.lobby.returned],['Left without a seat',m.lobby.away]);
   $('memoRows').replaceChildren(...rows.map(([name,value])=>{
    const div=document.createElement('div'),b=document.createElement('b');b.textContent=value;div.append(name,b);return div;
   }));
   $('paperTip').textContent=m.cartons?'The cart still holds '+m.cartons+(m.cartons===1?' carton.':' cartons.')+' Clear it before the next refill, or ask the crew to help.':
+   m.lobby?.away?'Some guests left without a seat. Wave to buy six seconds, then clear a table.':
    m.misses?m.misses+(m.misses===1?' retry':' retries')+' on completed tickets. Check the recipe and stop the meter inside the green band.':
    m.late?m.late+(m.late===1?' job':' jobs')+' ran late. Pin nearby tasks together to cut down on walking.':
    m.assists?'You cleared the cart for a teammate. Each assist earns 1 XP and frees the rack for everyone.':
@@ -2870,6 +3356,7 @@ $('stampCard').onclick=async()=>{
  }finally{punchBusy=false;if(card.open)paperView()}
 };
 function shiftUI(){
+ peopleUpdate();
  if(!multiplayer){
   if(s.p.xp==null){try{s.p.xp=Number(localStorage.getItem('mock-xp-'+s.p.profile))||0}catch{s.p.xp=0}}
   if(s.p.xp!==s.p.savedXP){s.p.savedXP=s.p.xp;try{localStorage.setItem('mock-xp-'+s.p.profile,s.p.xp)}catch{}}
@@ -2905,7 +3392,7 @@ const walkKeys=new Map(),directions={
 let walkTimer;
 function stopKeys(){clearTimeout(walkTimer);walkKeys.clear()}
 function canWalk(){
- return !document.hidden&&!s.done&&!$('punchCard')?.open&&!social.open&&!counter.open&&!$('orders')?.open&&!$('storeroom')?.open&&
+ return !document.hidden&&!s.done&&!$('punchCard')?.open&&!$('peopleBook')?.open&&!social.open&&!counter.open&&!$('orders')?.open&&!$('storeroom')?.open&&
    (!multiplayer||!!session&&!lobby.open)&&document.documentElement.dataset.menu!=='open';
 }
 function leaveBoard(){
@@ -2922,7 +3409,7 @@ function stepKeys(held=false){
  walkTimer=setTimeout(()=>stepKeys(true),held?130:205);
 }
 document.addEventListener('keydown',e=>{
- if($('punchCard')?.open||social.open||counter.open||$('storeroom')?.open||$('orders')?.open||(multiplayer&&(lobby.open||!session)))return;
+ if($('peopleBook')?.open||$('punchCard')?.open||social.open||counter.open||$('storeroom')?.open||$('orders')?.open||(multiplayer&&(lobby.open||!session)))return;
  if(e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||
     e.target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
  if(e.key==='Escape'){

@@ -103,3 +103,21 @@ console.log('PASS desktop keys, repeats, release, focus loss, text fields and mo
  }
  console.log('PASS station hit targets and solo/co-op parity for all seven options');
 }
+
+// Exercise the optional local planner without a browser model or a network.
+{
+ const {E}=await import('./engine.js');
+ const planner=solo.slice(solo.indexOf('let localReady='),solo.indexOf('async function checkLocal()'));
+ assert(planner.includes('responseConstraint'));
+ for(const result of [{intent:'t4',reason:'I want a quiet seat.'},{intent:'invent',reason:'No.'},null]){
+  const s=E.create();s.p.nick='PrivateName';E.advance(s,33);
+  let destroyed=0,prompt='';
+  const LanguageModel={async create(){return {async prompt(input){prompt=input;return JSON.stringify(result)},destroy(){destroyed++}}}};
+  const env={s,E,LanguageModel,AbortSignal,document:{hidden:false},peopleBook:{open:false},$:()=>({})};
+  await vm.runInNewContext(planner+';localReady=true;thinkLocally()',env);
+  assert(!prompt.includes(s.p.nick));assert(prompt.includes('Table 3'));
+  assert.equal(destroyed,1);
+  assert.equal(s.people[0].strategy,result?.intent==='t4'?'t4':null);
+ }
+ console.log('PASS simulated on-device planning, input privacy and invalid decision fallback');
+}

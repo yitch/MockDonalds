@@ -7,10 +7,274 @@ const tools=['blue','green','red','liner','bag','mop','trayDirty','trayEmpty','n
 const itemNames={blue:'Blue cloth',green:'Green cloth',red:'Red cloth',liner:'Bin liner',bag:'Full rubbish bag',mop:'Mop',trayDirty:'Dirty tray',trayEmpty:'Empty tray',none:'Empty hands'};
 const taskLabels={clear:'Picked up dirty tray',emptyTray:'Emptied tray into bin',returnTray:'Returned empty tray',parkTray:'Parked dirty tray',retrieveTray:'Retrieved dirty tray',wipe:'Wipe surface',wipeAround:'Surface clean · tray still on table',toilet:'Clean restroom',remove:'Remove full liner',replace:'Fit fresh liner',dispose:'Dispose of waste',wash:'Wash hands',collect:'Collect equipment',rest:'Take a breather',mop:'Mop floor',inside:'Clean service shelf'};
 const profiles=[{name:'Nurul',height:155,skin:'#a56e48',shirt:'#e9ba36',hair:'#332923',style:'tucked'},{name:'Arun',height:183,skin:'#835337',shirt:'#343b40',hair:'#302723',style:'loose'},{name:'Wei Jie',height:171,skin:'#e0ae84',shirt:'#bf4a40',hair:'#3b3029',style:'tucked'},{name:'Siti',height:164,skin:'#bf855b',shirt:'#343b40',hair:'#35302b',style:'loose'},{name:'Priya',height:176,skin:'#975b40',shirt:'#e9ba36',hair:'#322725',style:'tucked'},{name:'Hafiz',height:190,skin:'#b47c52',shirt:'#bf4a40',hair:'#332c27',style:'loose'}];
-function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];return {version:'0.0.30',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:1,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:12,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};}
+function create(seed=42,profile=0){const person=profiles[profile]||profiles[0];const s={version:'0.0.31',seed,t:0,p:{x:3,y:6,dir:'down',energy:100,dirty:false,...person,profile,equipped:'none',hands:[null,null],gearHands:[null,null],selectedGear:null,inv:{blue:0,green:0,red:0,liner:0,bag:0,mop:0,trayDirty:0,trayEmpty:0}},tables:{t1:2,t2:1,t3:0,t4:0},toilet:1,inside:1,spill:1,bin:80,binLined:true,tray:{source:null,parked:false},returnedTrays:0,stock:{blue:1,green:2,red:2,liner:1,mop:0},staged:{stock:{},cart:{mop:1,blue:1}},gear:[{id:'B1',type:'blue',loc:'stock',dirt:0},{id:'B2',type:'blue',loc:'cart',dirt:0},{id:'G1',type:'green',loc:'stock',dirt:0},{id:'G2',type:'green',loc:'stock',dirt:0},{id:'R1',type:'red',loc:'stock',dirt:0},{id:'R2',type:'red',loc:'stock',dirt:0},{id:'M1',type:'mop',loc:'cart',dirt:0}],supplies:{sanitiser:{amount:500,capacity:500,unit:'ml'},floorSolution:{amount:1000,capacity:1000,unit:'ml'},soap:{amount:250,capacity:250,unit:'ml'},detergent:{amount:500,capacity:500,unit:'ml'},reserve:{sanitiser:1000,floorSolution:2000,soap:500,detergent:1000,liner:10}},npc:{x:12,y:2,energy:100,phase:'idle',target:null,gear:null,next:8},npcClock:0,claimedTarget:null,customers:[],nextArrival:0,arrival:0,completed:0,score:0,satisfaction:80,steps:0,trail:[[3,6]],events:[],message:'Welcome! Pick up the dirty tray, empty it and return it before wiping the table.',day:DAY_LENGTH,shift:SHIFT_LENGTH,shiftStart:0,shiftNumber:1,done:false};population(s);lobbyTick(s,0);return s;}
 const site=id=>fixtures.find(f=>f.id===id);const adjacent=(s,id)=>{let f=site(id);return f&&distanceTo(f,s.p.x,s.p.y)<=1;};
 function emit(s,type,detail){s.events.push({seq:s.events.length+1,sim_seconds:+s.t.toFixed(3),actor_kind:'human',type,...detail});}
-function advance(s,seconds,cost=0){if(s.done)return;seconds=Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));s.t+=seconds;s.p.energy=Math.max(0,s.p.energy-cost);const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);s.satisfaction=Math.max(0,Math.min(100,s.satisfaction+(target-s.satisfaction)*Math.min(1,seconds/35)));for(const guest of s.customers)guest.satisfaction=Math.max(0,Math.min(100,guest.satisfaction+(target-guest.satisfaction)*Math.min(1,seconds/25)));while(s.nextArrival<=s.t){const i=s.arrival,preferred=['t3','t4','t1','t2'];const target=[...preferred.slice(i%4),...preferred.slice(0,i%4)].find(id=>s.tables[id]===0&&!s.claims?.includes(id)&&!s.customers.some(c=>c.table===id));if(!target){s.nextArrival=s.t+5;break;}s.arrival++;s.customers.push({id:i+1,name:['Nurul','Arun','Wei Jie','Siti','Priya','Hafiz'][i%6],table:target,satisfaction:s.satisfaction,leave:s.nextArrival+25+(i%3)*5});emit(s,'npc_arrival',{actor_kind:'npc',customer:i+1,table:target});s.nextArrival+=20+(i%4)*5;}for(const c of s.customers.filter(c=>c.leave<=s.t)){s.tables[c.table]=2;if(c.id%3===0)s.spill=1;if(c.id%4===0)s.toilet=1;emit(s,'npc_departure',{actor_kind:'npc',customer:c.id,table:c.table});}s.customers=s.customers.filter(c=>c.leave>s.t);if(s.t>=s.day||s.t>=s.shift){s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});}}
+// Inspired by Park et al., Generative Agents (2023), arXiv:2304.03442.
+// A single simulation clock owns observations, retrieval, reflection and plans.
+// Only fictional characters and game events go into memory.
+const regulars=[
+ {name:'Mei',trait:'Likes a quiet corner',seat:'t3',wait:14,stay:32,skin:'#db9d70',shirt:'#278782',hair:'#372b33'},
+ {name:'Ravi',trait:'On a short lunch break',seat:'t2',wait:7,stay:20,skin:'#995132',shirt:'#5b68b4',hair:'#251e26'},
+ {name:'Aisyah',trait:'Always makes time for friends',seat:'t4',wait:22,stay:40,skin:'#b6754a',shirt:'#be4d70',hair:'#623046'},
+ {name:'Ben',trait:'Keeps an eye on cleanliness',seat:'t1',wait:12,stay:28,skin:'#e7af81',shirt:'#3977a2',hair:'#70442f'}
+];
+function population(s){
+ if(s.people)return s.people;
+ s.people=regulars.map((r,i)=>({visits:0,memory:[],plan:'Try Table '+r.seat[1],belief:['I like to sit away from the counter.','I need to get back to work soon.','I’ll tell Ben if I find a good spot.','I’d rather wait than sit by a spill.'][i],emoji:'💭',next:i*18}));
+ // Older rooms can have seated diners from before named regulars.
+ for(const [i,g] of s.customers.entries()){
+  g.who=i;g.name=regulars[i].name;g.satAt=s.t;
+  Object.assign(s.people[i],{visits:1,plan:'Eating at Table '+g.table[1],next:null});
+ }
+ s.lobbyStats={waves:0,shared:0,away:0,returned:0};
+ return s.people;
+}
+function recall(a,now,topics=[]){
+ return a.memory.map((e,i)=>({e,i,score:3/(1+Math.max(0,now-e.at)/40)+e.weight+(topics.includes(e.kind)?4:0)}))
+  .sort((x,y)=>y.score-x.score||y.i-x.i).map(t=>t.e);
+}
+function remember(a,at,kind,text,weight=2,table=null){
+ a.memory.push({at,kind,text,weight,table});
+ if(a.memory.length>12)a.memory.shift();
+}
+function reflect(a,at){
+ const recent=recall(a,at,['spill','clean','wait','wave','tip','welcome','full','easy']).slice(0,5);
+ let trust=0,avoid=null,like=null;
+ for(const e of recent){
+  if(e.kind==='spill'||e.kind==='tip'){avoid??=e.table;trust--}
+  if(e.kind==='wait'||e.kind==='full')trust--;
+  if(e.kind==='clean'||e.kind==='easy'||e.kind==='welcome'){like??=e.table;trust++}
+  if(e.kind==='wave')trust++;
+ }
+ a.trust=Math.max(-3,Math.min(3,trust));
+ // A later firsthand cleanup or a fresh report can overturn an old warning.
+ const last=a.memory.slice().reverse().find(e=>e.table===avoid&&['spill','tip','clean','welcome'].includes(e.kind));
+ if(last&&['clean','welcome'].includes(last.kind))avoid=null;
+ a.avoid=avoid;a.like=like===avoid?null:like;
+ const source=recent.find(e=>e.table===like&&['clean','easy','welcome'].includes(e.kind));
+ if(avoid)a.belief='I’ll keep away from Table '+avoid[1]+' if I can.';
+ else if(like&&trust>0)a.belief=source?.kind==='welcome'?
+   'I heard good things about Table '+like[1]+'. I’ll look there first.':
+   'Table '+like[1]+' worked out well. I’ll look there first.';
+ else if(trust<0)a.belief='Seats fill up here. I’ll give it less time.';
+ else if(trust>0)a.belief='They noticed me. I can wait a little longer.';
+}
+function sayBack(a,at,emoji){a.emoji=emoji;a.until=at+6}
+function greet(s){
+ if(s.done)return;
+ const people=population(s);
+ for(const g of [...s.customers,...(s.waiter?[s.waiter]:[])]){
+  if(g.waved)continue;
+  const a=people[g.who];
+  g.waved=true;s.lobbyStats.waves++;
+  if(g===s.waiter){g.until+=6;a.plan='Waiting for a seat · '+Math.ceil(g.until-s.t)+'s'}
+  else g.satisfaction=Math.min(100,g.satisfaction+10);
+  remember(a,s.t,'wave',g===s.waiter?'The crew waved. I can wait six more seconds.':'The crew waved while I was eating.',4,g.table);
+  reflect(a,s.t);sayBack(a,s.t,'👋');
+ }
+}
+function freeSeats(s){
+ return Object.keys(s.tables).filter(id=>s.tables[id]===0&&!reservedArea(s,id)&&!s.customers.some(g=>g.table===id));
+}
+function reservedArea(s,id){
+ return (s.claims?s.claims.includes(id):s.claimedTarget===id)||s.savedTargets?.includes(id)||s.tray?.source===id||s.otherTrays?.includes(id);
+}
+function chooseSeat(s,i){
+ const a=s.people[i],r=regulars[i],options=freeSeats(s);
+ function utility(id){
+  let score=(r.seat===id?3:0)+(a.like===id?5:0)-(a.avoid===id?9:0);
+  if(a.strategy===id)score+=7;
+  if(s.spill&&['t1','t2'].includes(id))score-=i===3?8:2;
+  if((s.bin>=94||!s.binLined)&&id==='t2')score-=4;
+  return score;
+ }
+ return options.sort((x,y)=>utility(y)-utility(x))[0];
+}
+function tellFriend(s,i,at,table,bad){
+ const j=(i+1)%regulars.length,friend=s.people[j],name=regulars[i].name;
+ const note=bad?'watch out for the spill by Table '+table[1]:'try Table '+table[1];
+ remember(friend,at,bad?'tip':'welcome',name+' told me to '+note+'.',4,table);
+ remember(s.people[i],at,'shared','I told '+regulars[j].name+' to '+note+'.',2,table);
+ reflect(friend,at);s.lobbyStats.shared++;
+ if(friend.next!=null){
+  friend.next=Math.min(friend.next,at+12);
+  friend.plan=friend.visits?returnPlan(friend.next):bad?'Look for another table':'Try Table '+table[1];
+  friend.strategy=null;friend.insight=null;friend.decided=false;
+ }
+ sayBack(friend,at,'💬');
+}
+function returnPlan(at){return 'Back around '+Math.floor(at/60)+':'+String(at%60).padStart(2,'0')}
+function finishVisit(s,g,at){
+ const a=s.people[g.who];
+ reflect(a,at);
+ a.next=at+Math.max(22,54-7*(a.trust||0));
+ a.plan=returnPlan(a.next);a.insight=null;
+ a.strategy=null;a.decided=false;
+}
+function sit(s,g,table,at){
+ const i=g.who,a=s.people[i],r=regulars[i];
+ g.table=table;g.satAt=at;g.satisfaction=Math.min(100,s.satisfaction+(g.waved?10:0));
+ g.leave=at+r.stay+(a.strategy==='linger'?8:0);
+ s.customers.push(g);s.waiter=null;
+ a.plan='Eating at Table '+table[1];
+ remember(a,at,'seat',(g.waved?'A seat opened up at ':'I chose ')+'Table '+table[1]+'.',1,table);
+ sayBack(a,at,g.waved?'🙌':a.visits>1?'👋':'🍔');
+ emit(s,'npc_arrival',{actor_kind:'npc',customer:g.id,table});
+}
+function lobbyTick(s,at){
+ const people=population(s);
+ for(const g of s.customers){
+  const a=people[g.who],table=g.table;
+  const nearSpill=!!s.spill&&['t1','t2'].includes(table);
+  const target=s.satisfaction+(g.waved?12:0)-(nearSpill?(g.who===3?38:22):0);
+  g.satisfaction=Math.min(100,Math.max(0,g.satisfaction+(target-g.satisfaction)/12));
+  if(nearSpill&&!g.sawSpill){
+   g.sawSpill=true;
+   remember(a,at,'spill','There was a spill by Table '+table[1]+'.',4,table);
+   a.insight=null;reflect(a,at);
+   a.plan='Watching the spill · Table '+table[1];sayBack(a,at,'💦');
+   if(!g.warned){g.warned=true;tellFriend(s,g.who,at,table,true)}
+   g.leave=Math.min(g.leave,at+(g.who===3?6:12));
+  }else if(!nearSpill&&g.sawSpill){
+   g.sawSpill=false;g.cleaned=true;
+   remember(a,at,'clean','They mopped by Table '+table[1]+' while I was here.',5,table);
+   reflect(a,at);a.plan='Staying longer · Table '+table[1];g.leave+=8;
+   g.satisfaction=Math.min(100,g.satisfaction+15);sayBack(a,at,'✨');
+  }
+  if(at<g.leave)continue;
+  const tidy=(g.waved||g.cleaned||g.who===3||a.strategy==='tidy')&&s.binLined&&s.bin<=92&&!s.binBusy;
+  s.tables[table]=tidy?1:2;
+  if(tidy){s.bin+=8;s.returnedTrays++;s.lobbyStats.returned++;
+   remember(a,at,'tray','I cleared my own tray.',2,table)}
+  if(!g.sawSpill){
+   remember(a,at,'easy','I finished lunch at Table '+table[1]+'.',2,table);
+   if(g.waved||g.cleaned||g.who===2||g.satisfaction>=78)tellFriend(s,g.who,at,table,false);
+  }
+  if(g.id%3===0)s.spill=1;
+  if(g.id%4===0)s.toilet=1;
+  finishVisit(s,g,at);
+  emit(s,'npc_departure',{actor_kind:'npc',customer:g.id,table,tidy});
+ }
+ s.customers=s.customers.filter(g=>g.leave>at);
+ if(!s.waiter&&at>=s.nextArrival){
+  const i=people.map((a,i)=>({a,i})).filter(({a})=>a.next!=null&&a.next<=at).sort((x,y)=>x.a.next-y.a.next)[0]?.i;
+  if(i!==undefined){
+   const a=people[i],r=regulars[i];a.visits++;a.next=null;
+   reflect(a,at);
+   const patience=r.wait+3*(a.trust||0)+(a.strategy==='linger'?8:a.strategy==='quick'?-6:0);
+   s.waiter={who:i,id:++s.arrival,name:r.name,until:at+Math.max(4,patience)};
+   s.nextArrival=at+13;
+   if(!freeSeats(s).length){
+    remember(a,at,'wait','No clean table was free.',2);
+    sayBack(a,at,'⏳');
+   }
+  }
+ }
+ if(s.waiter){
+  const g=s.waiter,a=people[g.who],table=chooseSeat(s,g.who);
+  if(table)sit(s,g,table,at);
+  else if(at>=g.until){
+   remember(a,at,'full','I gave up waiting for a table.',4);
+   s.lobbyStats.away++;s.waiter=null;
+   finishVisit(s,g,at);sayBack(a,at,'🥡');
+  }else a.plan='Waiting for a seat · '+Math.ceil(g.until-at)+'s';
+ }
+}
+// A relief worker fills one vacant place. Real staff always take priority.
+function crewRoute(s,x,y,id){const f=site(id),q=[[x,y,[]]],seen=new Set([x+','+y]);for(let i=0;i<q.length;i++){const [a,b,path]=q[i];if(distanceTo(f,a,b)<=1)return path;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,k=nx+','+ny;if(!seen.has(k)&&valid(s,nx,ny)){seen.add(k);q.push([nx,ny,[...path,[nx,ny]]]);}}}return [];}
+function setBuddy(s,active){
+ s.noBuddy=!active;
+ if(!active&&(s.npc.gear||s.npc.target))buddyTick(s,s.t);
+}
+function buddyTick(s,at){
+ const n=s.npc;
+ if(!n.memory)Object.assign(n,{memory:[],plan:'Looking for work',belief:'I can help with wiping.',tables:0,shelves:0});
+ const putBack=()=>{
+  const g=s.gear.find(g=>g.id===n.gear&&g.loc==='npc');
+  if(g){
+   g.loc=n.home;
+   const rack=s.staged[n.home];rack[g.type]=(rack[g.type]||0)+1;
+   emit(s,'place',{actor_kind:'npc',gear_id:g.id,station:g.loc,item:g.type});
+  }
+  n.gear=null;n.target=null;n.phase='idle';
+ };
+ if(s.noBuddy){
+  if(n.gear||n.target)putBack();
+  n.plan='Off duty · human crew on the floor';n.next=at+3;return;
+ }
+ if(n.next>at)return;
+ n.next=at+1;
+ const step=id=>{
+  if(distanceTo(site(id),n.x,n.y)<=1)return true;
+  const next=crewRoute(s,n.x,n.y,id)[0];
+  if(next){
+   [n.x,n.y]=next;n.energy=Math.max(0,n.energy-.35);
+   emit(s,'npc_move',{actor_kind:'npc',actor_id:'crew-1',x:n.x,y:n.y,scheduled_seconds:at});
+  }
+  return false;
+ };
+ const eligible=id=>!reservedArea(s,id)&&(id==='inside'?s.inside:s.tables[id]===1&&!s.customers.some(c=>c.table===id));
+ const cloth=k=>s.gear.find(g=>g.type===k&&g.dirt<dirtyLimit&&['stock','cart'].includes(g.loc));
+ if(n.phase==='idle'){
+  n.energy=Math.min(100,n.energy+2);
+  const jobs=[...Object.keys(s.tables),'inside'].filter(eligible)
+   .filter(id=>cloth(id==='inside'?'green':'blue')&&s.supplies.sanitiser.amount>=8);
+  if(!jobs.length||n.energy<20){n.plan=n.energy<12?'Taking a breather':'Watching for dirty tables';n.next=at+3;return}
+  const preferShelf=n.tables>n.shelves+1&&!s.waiter;
+  if(preferShelf&&jobs.includes('inside'))jobs.unshift('inside');
+  n.target=jobs[0];n.type=n.target==='inside'?'green':'blue';
+  n.phase='fetch';n.plan='Fetching a '+n.type+' cloth';
+  if(s.waiter&&n.type==='blue')remember(n,at,'wait','Someone needs a seat. Tables first.',4);
+ }
+ if(['fetch','work'].includes(n.phase)&&!eligible(n.target)){
+  remember(n,at,'yield','The crew took '+site(n.target).label+'. I’ll switch.',3);
+  n.phase=n.gear?'return':'idle';n.plan='Leaving this job to the crew';n.next=at+2;return;
+ }
+ if(n.phase==='fetch'){
+  const g=cloth(n.type);
+  if(!g){n.phase='idle';return}
+  if(!step(g.loc))return;
+  const rack=s.staged[g.loc];
+  if(rack[g.type]>0)rack[g.type]--;
+  else if(g.loc==='stock'&&s.stock[g.type]>0)s.stock[g.type]--;
+  else {n.phase='idle';return}
+  n.home=g.loc;g.loc='npc';n.gear=g.id;n.phase='work';n.next=at+2;
+  n.plan='Wiping '+site(n.target).label;
+  emit(s,'collect',{actor_kind:'npc',gear_id:g.id,item:g.type,station:n.home});return;
+ }
+ if(n.phase==='work'){
+  if(!step(n.target))return;
+  const g=s.gear.find(g=>g.id===n.gear);
+  if(g&&useTool(s,g,'npc')){
+   const inside=n.target==='inside';
+   if(inside){s.inside=0;n.shelves++}else{s.tables[n.target]=0;n.tables++}
+   n.energy=Math.max(0,n.energy-3);
+   remember(n,at,'work','I wiped '+site(n.target).label+'.',2,n.target);
+   n.belief=n.tables>n.shelves+1?'I’ve focused on tables. Check the shelf next.':'When guests are waiting, tables come first.';
+   emit(s,'task',{actor_kind:'npc',actor_id:'crew-1',task:inside?'inside':'wipe',station:n.target,gear_id:g.id});
+  }
+  n.phase='return';n.plan='Bringing the cloth back';n.next=at+4;return;
+ }
+ if(n.phase==='return'&&step(n.home)){putBack();n.next=at+5;n.plan='Checking the floor'}
+}
+function advance(s,seconds,cost=0){
+ if(s.done)return;
+ const end=s.t+Math.max(0,Math.min(seconds,s.day-s.t,s.shift-s.t));
+ s.p.energy=Math.max(0,s.p.energy-cost);
+ // Process long actions and variably spaced polls in the same order as short steps.
+ for(let at=Math.floor(s.t)+1;at<=end;at++){
+  s.t=at;
+  const target=100-Object.values(s.tables).filter(Boolean).length*7-(s.spill?15:0)-(s.bin>=80?10:0)-(s.toilet?8:0);
+  s.satisfaction+=(target-s.satisfaction)/35;
+  buddyTick(s,at);lobbyTick(s,at);
+ }
+ s.t=end;
+ if(s.t>=s.day||s.t>=s.shift){
+  s.done=true;s.message=s.t>=s.day?'Restaurant day complete.':'Employee shift complete.';
+  emit(s,s.t>=s.day?'day_complete':'shift_complete',{shift:s.shiftNumber});
+ }
+}
 function ergonomic(height,workHeight){const optimal=height*.56;return +(1+Math.max(0,Math.abs(workHeight-optimal)-8)/30).toFixed(2);}
 function reject(s,msg){s.message=msg;return false;}
 function valid(s,x,y){return x>=0&&x<WIDTH&&y>=0&&y<HEIGHT&&!fixtures.some(f=>distanceTo(f,x,y)===0&&f.kind!=='spill')&&!(y===4&&x>1&&x<16&&x!==6&&x!==11&&x!==15);}
@@ -43,9 +307,9 @@ function act(s,id){if(s.done||!adjacent(s,id))return reject(s,'Walk next to the 
  s.tray={source:null,parked:false};
  if(p.equipped==='none'&&p.inv.blue){p.equipped='blue';p.selectedGear=p.gearHands[p.hands.indexOf('blue')];}
  a='returnTray';sec=3;e=.3;}else if(p.inv.trayDirty){if(s.tray.parked)return reject(s,'Dirty tray buffer occupied.');release(s,'trayDirty');s.tray.parked=true;a='parkTray';sec=2;e=.2;}else if(s.tray.parked){if(!freeHands(s))return reject(s,'Free one hand to retrieve the tray.');carry(s,'trayDirty');p.equipped='trayDirty';p.dirty=true;s.tray.parked=false;a='retrieveTray';sec=2;e=.2;}else return reject(s,'Bring a tray here to return it.');}else if(id==='waste'){if(p.equipped!=='bag')return reject(s,'Carry a full rubbish bag to the waste bay.');release(s,'bag');p.dirty=true;a='dispose';sec=3;e=1;}else if(id==='wash'){if(s.p.hands.some(k=>k&&!['blue','red','green'].includes(k)))return reject(s,'Put bulky items down before washing your hands.');if(!consume(s,'soap',3))return reject(s,'Hand soap empty. Refill it from supplies.');p.dirty=false;a='wash';sec=20;e=.3;}else if(id==='utility')return washTool(s,p.equipped);else if(id==='assembly'||id==='grill'||id==='drinks'){return reject(s,'Production station locked: food safety and station training required.');}else return reject(s,'No task available here.');const workHeight={wipe:75,clear:75,emptyTray:95,returnTray:95,parkTray:95,retrieveTray:95,inside:105,toilet:55,remove:95,replace:95,mop:85,dispose:85,wash:90}[a]||90;const factor=ergonomic(p.height,workHeight);e=+(e*factor).toFixed(3);advance(s,sec,e);emit(s,'task',{task:a,station:id,duration:sec,energy:e,ergonomic_factor:factor,work_height_cm:workHeight,equipped:p.equipped,hands:[...p.hands]});if(!s.done)s.message=taskLabels[a]+(factor>1?' · Reach ×'+factor:'');return true;}
-function nextShift(s){if(!s.done||s.t>=s.day)return false;s.shiftStart=s.t;s.shift=Math.min(s.day,s.t+SHIFT_LENGTH);s.shiftNumber++;s.done=false;s.message='Clocked in for shift '+s.shiftNumber+'.';emit(s,'shift_start',{shift:s.shiftNumber,deadline:s.shift});return true;}
+function nextShift(s){if(!s.done||s.t>=s.day)return false;s.lobbyBase={...s.lobbyStats};s.shiftStart=s.t;s.shift=Math.min(s.day,s.t+SHIFT_LENGTH);s.shiftNumber++;s.done=false;s.message='Clocked in for shift '+s.shiftNumber+'.';emit(s,'shift_start',{shift:s.shiftNumber,deadline:s.shift});return true;}
 function rest(s){if(s.done)return false;advance(s,12);s.p.energy=Math.min(100,s.p.energy+8);emit(s,'rest',{duration:12});s.message='Recovered energy.';return true;}
-return {create,advance,nextShift,DAY_LENGTH,SHIFT_LENGTH,move,equip,collect,place,distanceTo,freeHands,gripSize,act,rest,heldGear,cleaningRules,dirtyLimit,washTool,refill,supplyNames,fixtures,itemNames,adjacent,valid,profiles,ergonomic,WIDTH,HEIGHT};})();
+return {create,setBuddy,regulars,population,greet,recall,advance,nextShift,DAY_LENGTH,SHIFT_LENGTH,move,equip,collect,place,distanceTo,freeHands,gripSize,act,rest,heldGear,cleaningRules,dirtyLimit,washTool,refill,supplyNames,fixtures,itemNames,adjacent,valid,profiles,ergonomic,WIDTH,HEIGHT};})();
 export const Q=(()=>{
  // Co-op shares only these fixed emoji codes, never player-authored chat.
  const signals=[['👋','Hello'],['👍','OK'],['🆘','Help'],['⏳','Wait'],['🙏','Thanks'],['✅','Done'],['😅','Oops'],['🎉','Yay']];
@@ -90,7 +354,7 @@ export const Q=(()=>{
   return s.p.stats;
  }
  function memo(q,s){
-  return {...stats(s),out:s.t,rank:rank(s.p),score:s.score-(s.baseScore||0),
+  return {...stats(s),out:s.t,lobby:Object.fromEntries(Object.entries(s.lobbyStats||{}).map(([k,v])=>[k,v-(s.lobbyBase?.[k]||0)])),rank:rank(s.p),score:s.score-(s.baseScore||0),
    teamOrders:(q.served||0)-(s.baseOrders||0),mood:Math.round(s.satisfaction),
    cartons:s.mess?.shelf.cart.filter(Boolean).length||0,dayEnd:s.t>=s.day};
  }

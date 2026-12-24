@@ -15,11 +15,14 @@ export function create(now,nick=""){
 export function join(room,now,nick=""){const i=[1,2,3].find(i=>!room.players[i]||room.players[i].vacant);
  if(i==null)return -1;
  room.players[i]=seat(i,now,nick);
+ E.setBuddy(room.s,room.players.filter(b=>!b.vacant&&b.seen&&!b.memo).length===1);
  Q.stats({...room.s,p:room.players[i].p}).at=room.s.t;return i}
 function attach(room,i){
   const {s,q,players}=room,a=players[i];
   s.p=a.p;s.tray=a.tray;s.steps=a.steps;s.message='';
-  s.claims=q.jobs.filter(j=>j.owner!=null&&!j.closed).map(j=>j.target);
+  s.claims=q.jobs.filter(j=>(j.owner!=null||j.queuedBy!=null)&&!j.closed).map(j=>j.target);
+  E.setBuddy(s,players.filter(b=>!b.vacant&&b.seen&&!b.memo).length===1);
+  E.population(s);
   s.p.nick=a.nick;
   s.otherTrays=players.filter((p,k)=>k!==i&&p.tray.source).map(p=>p.tray.source);
   s.binBusy=players.some((b,k)=>k!==i&&(b.p.inv.bag||b.tray.parked&&b.p.inv.liner))
@@ -61,7 +64,7 @@ export function tick(room,now){
    const legacy=room.q.jobs.filter(j=>Q.counters[j.type]);
    for(const p of room.players)if(legacy.some(j=>j.id===p.active))p.active=null;
    room.q.jobs=room.q.jobs.filter(j=>!Q.counters[j.type]);
-   room.s.version='0.0.30';attach(room,0);Q.sync(room.q,room.s);save(room,0);
+   room.s.version='0.0.31';attach(room,0);Q.sync(room.q,room.s);save(room,0);
   }
   // Settle the cook's timer even when the other player is polling.
   if(!room.s.done)for(const j of room.q.jobs){
@@ -128,6 +131,7 @@ export function act(room,i,cmd,now){
       if(!Number.isInteger(cmd.code)||!Q.signals[cmd.code])return {ok:false};
       if(a.speech?.until>now+Q.sayMs-1200)return {ok:false,feedback:'Give it a second before sending another emoji.'};
       a.speech={code:cmd.code,until:now+Q.sayMs};
+      if(cmd.code===0)E.greet(s);
     }
     a.last=now;return {ok:true};
   }
