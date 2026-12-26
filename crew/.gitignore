@@ -1,0 +1,6 @@
+/node_modules/
+/game/generated/
+/.env*
+/.dev.vars*
+/.wrangler/
+/dist/

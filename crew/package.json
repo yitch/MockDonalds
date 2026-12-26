@@ -1,0 +1,17 @@
+{
+  "name": "mockdonalds-crew",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/source.mjs",
+    "pages": "node scripts/source.mjs --pages",
+    "test": "node scripts/test.mjs",
+    "verify": "node scripts/test.mjs --pages"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.0"
+  }
+}

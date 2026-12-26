@@ -1,10 +1,16 @@
 # Crew Shift
 
-The solo game runs from the repository's index.html. Crew Shift needs a Worker and a D1 database. It uses server-owned game state, private one-use invitations and expiring sessions. The Worker also serves the solo build at `/solo`.
+[Play online](https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/) · [Solo](https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/solo) · [Architecture](ARCHITECTURE.md) · [Security and privacy](SECURITY.md)
 
-- Run `node game/test.mjs` and `node game/marker.test.mjs` from this directory with Node 24.
-- Use a Sites Vinext Worker starter in this directory. Preserve the parent index.html for the solo import. Bind D1 as DB and apply the SQL in drizzle to a new database once. Existing deployments retain their migrations.
-- Run `node scripts/source.mjs` to produce the source download before bundling. The Vite build handles the raw text imports in worker/index.ts.
-- Serve over HTTPS. The browser and API must share an origin. Link the solo lobby buttons to the deployed Worker origin when hosting a fork.
+Use Node 24. From this directory, run the following for a clean local build and test.
 
-Generated archives, credentials, room data and deployment-specific project identities are excluded.
+```sh
+npm ci
+npm run verify
+```
+
+The repository root contains the generated solo game. Open it directly for offline play. Change the modules here, then run `npm run pages` and `npm run verify` before committing both source and output. Use `npm test` to run the tests while editing without checking the published copy.
+
+Live multiplayer needs a Worker and a D1 database. In a Sites Vinext Worker starter, copy the game, worker, migration and database sources plus the two scripts. Preserve the starter dependencies and add the pinned esbuild development dependency. Bind D1 as DB. Apply the migration once for a fresh database. Run `node scripts/source.mjs` before the starter build. The Worker uses Vite raw text imports. Host the API and the browser on one dedicated HTTPS origin. Update the solo lobby links when deploying a fork.
+
+The portable checkout omits deployment identities, saved rooms and service credentials.

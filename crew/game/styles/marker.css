@@ -1,0 +1,500 @@
+/* The player and tool share one pointer. The restaurant's warm red anchors it. */
+
+#youTag {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 5px 4px;
+  background: #8b3026;
+  color: #fff8e9;
+  border: 1.5px solid #fff4d7;
+  border-radius: 9px;
+  font: 800 13px/1 Arial,sans-serif;
+  letter-spacing: .02em;
+  box-shadow: 0 1px 4px #45201048;
+}
+
+#youTag span {
+  background: #fff4d7;
+  color: #62301f;
+  padding: 3px 5px;
+  font-size: .94em;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+  border-radius: 5px;
+}
+
+#youTag span:empty {
+  display: none;
+}
+
+#youTag i {
+  position: absolute;
+  bottom: 2px;
+  left: 7px;
+  right: 7px;
+  height: 2px;
+  border-radius: 3px;
+  background: linear-gradient(90deg,#ffd479 var(--energy),#581d18 var(--energy));
+}
+
+#youTag::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  background: #8b3026;
+  border: solid #fff4d7;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  left: calc(var(--tip-x) - 4.5px);
+  bottom: -6px;
+}
+
+#youTag[data-side=below]::after {
+  top: -6px;
+  bottom: auto;
+  transform: rotate(225deg);
+}
+
+#youTag[data-side=right]::after {
+  left: -6px;
+  bottom: auto;
+  top: calc(var(--tip-y) - 4.5px);
+  transform: rotate(135deg);
+}
+
+#youTag[data-side=left]::after {
+  left: auto;
+  right: -6px;
+  bottom: auto;
+  top: calc(var(--tip-y) - 4.5px);
+  transform: rotate(-45deg);
+}
+
+#inventory .itemSlot.questTool:not(:disabled) {
+  outline: 2px solid #ffe0a0;
+  outline-offset: 0;
+  background: #fff0c6;
+  border-color: #a55128;
+}
+
+#inventory .itemSlot.active {
+  background: #ffe2a0;
+  color: #522819;
+  border: 2px solid #fff4d7;
+  box-shadow: inset 0 0 0 1px #a85a2e;
+}
+
+#viewToggle.away {
+  left: 6px;
+  right: auto;
+}
+
+#kitchenJobs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 5px 0 10px;
+}
+
+#kitchenJobs button {
+  display: flex;
+  align-items: center;
+  padding: 5px 6px;
+  gap: 7px;
+  border-radius: 9px;
+  text-align: left;
+  color: #502820;
+  background: #fff6dd;
+  border: 1px solid #e2b976;
+  box-shadow: 0 2px #dfbd80;
+  min-height: 54px;
+  font: 800 14px/1.15 system-ui;
+}
+
+#kitchenJobs small {
+  display: block;
+  font-size: 11px;
+  color: #865332;
+  margin-top: 3px;
+}
+
+#kitchenJobs svg {
+  width: 35px;
+  height: 35px;
+  flex: none;
+}
+
+#kitchenJobs button:hover,#kitchenJobs button:focus-visible {
+  background: #ffdf94;
+}
+
+#kitchenJobs button:disabled {
+  opacity: .6;
+}
+
+#counter {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  inset: 0;
+  background: #f6d899;
+  border: 0;
+  color: #50271c;
+  overflow: hidden;
+  font: 600 16px/1.25 system-ui,sans-serif;
+}
+
+#counter[open] {
+  display: block;
+}
+
+#counter * {
+  box-sizing: border-box;
+}
+
+#counter .counterBody {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) clamp(305px,34vw,470px);
+  grid-template-rows: auto minmax(0,1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+#counter .counterTop {
+  grid-column: 1/-1;
+  display: flex!important;
+  flex-wrap: nowrap;
+  border-radius: 0;
+  position: static;
+  background: #a82c1d;
+  color: ivory;
+  border-bottom: 4px solid #f7b942;
+  align-items: center;
+  gap: 16px;
+  padding: 9px clamp(10px,2vw,28px);
+  font-size: clamp(16px,2.1vw,25px);
+  letter-spacing: -.02em;
+}
+
+#counter #orderTime {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  color: #ffedbb;
+}
+
+#counter button {
+  appearance: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  border-radius: 10px;
+  min-height: 44px;
+  border: 0;
+  padding: 9px;
+  box-shadow: 0 3px #9e5421;
+  background: #ffbf3c;
+  color: #502411;
+  font: 800 clamp(15px,1.5vw,19px)/1.15 system-ui;
+  white-space: normal;
+}
+
+#counter button:hover {
+  filter: brightness(1.05);
+}
+
+#counter button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+#counter button:focus-visible {
+  outline: 3px solid #80361a;
+  outline-offset: 2px;
+}
+
+#counter #exitCounter {
+  background: #fff2ce;
+  color: #83241b;
+  box-shadow: 0 2px #7c1f17;
+  font-size: 14px;
+  padding: 8px 14px;
+}
+
+#scene {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 45%,#ffedb7,#efc782);
+  overflow: hidden;
+}
+
+#counter #food {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  width: 100%;
+  height: 100%;
+  display: block;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+  touch-action: manipulation;
+  image-rendering: auto;
+}
+
+#ticket {
+  background: #fff4d8;
+  border-left: 2px solid #e8b870;
+  padding: clamp(14px,2.6vw,36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px,4vh,36px);
+  min-height: 0;
+  overflow: auto;
+}
+
+#ticket .slip {
+  background: #fffdf5;
+  box-shadow: 0 3px 0 #6639181c;
+  padding: 18px;
+  border-radius: 5px;
+  border-bottom: 2px dashed #ddb580;
+}
+
+#ticketID {
+  font-size: 13px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #a63221;
+  font-weight: 850;
+}
+
+#ticket h2 {
+  color: #47261f;
+  font: 900 clamp(22px,2.5vw,35px)/1.08 system-ui;
+  letter-spacing: -.04em;
+  margin: 7px 0;
+}
+
+#ingredients,#counterHint {
+  font: 600 15px/1.35 system-ui;
+  color: #74503a;
+  margin: 0;
+}
+
+#stamps {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+#stamps i {
+  flex: 1;
+  height: 6px;
+  background: #ebdebf;
+  border-radius: 4px;
+}
+
+#stamps .filled {
+  background: #b33723;
+}
+
+#stamps .here {
+  background: #e99d21;
+}
+
+#instruction {
+  font-size: clamp(20px,2.1vw,28px);
+  font-weight: 850;
+  margin-bottom: 5px;
+  letter-spacing: -.03em;
+}
+
+#choices {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+
+#choices button:only-child,#choices button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+
+#choices button:only-child {
+  min-height: 58px;
+}
+
+#choices button.stop {
+  color: #fffbe7;
+  background: #af3423;
+  box-shadow: 0 3px #77231a;
+}
+
+#band {
+  margin: 14px 5px;
+  height: 18px;
+  background: #ead6a8;
+  border-radius: 8px;
+  position: relative;
+  box-shadow: inset 0 1px 3px #66390e36;
+}
+
+#band i {
+  position: absolute;
+  left: 60%;
+  width: 28%;
+  height: 100%;
+  background: repeating-linear-gradient(130deg,#39765a 0 6px,#4e8967 6px 10px);
+  border-inline: 2px solid #2f5235;
+}
+
+#band b {
+  position: absolute;
+  left: 0;
+  width: 6px;
+  transform: translateX(-50%);
+  height: calc(100% + 10px);
+  top: -5px;
+  background: #55291a;
+  border: 1px solid #fff6dd;
+  border-radius: 6px;
+}
+
+@media(max-width:680px) and (orientation:portrait),(max-aspect-ratio:4/5) {
+
+  #counter .counterBody {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr) auto;
+  }
+
+  #counter .counterTop {
+    gap: 7px;
+    padding: 6px 10px;
+  }
+
+  #ticket {
+    border: 0;
+    border-top: 2px solid #e8b870;
+    padding: 12px 16px 16px;
+    gap: 11px;
+  }
+
+  #ticket .slip {
+    padding: 9px 12px;
+  }
+
+  #ticket h2 {
+    font-size: 22px;
+    margin: 3px 0;
+  }
+
+  #stamps {
+    margin-top: 6px;
+  }
+
+  #choices {
+    gap: 7px;
+  }
+
+  #counter #choices button {
+    min-height: 44px;
+  }
+
+  #choices:has(button:nth-child(3)) {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+  #counter #choices button:last-child:nth-child(7) {
+    grid-column: 1/-1;
+  }
+}
+
+@media(max-height:625px) {
+
+  #ticket {
+    padding: 9px 12px 12px;
+    gap: 8px;
+  }
+
+  #ticket .slip {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+  }
+
+  #ticket h2 {
+    font-size: 20px;
+    margin: 2px 0;
+  }
+
+  #ticketID,#ingredients,#counterHint {
+    font-size: 12px;
+  }
+
+  #instruction {
+    font-size: 17px;
+    margin: 0;
+  }
+
+  #stamps {
+    margin-top: 4px;
+  }
+
+  #band {
+    margin: 8px 4px;
+    height: 12px;
+  }
+
+  #choices {
+    gap: 6px;
+  }
+
+  #counter #choices button {
+    min-height: 40px;
+    font-size: 14px;
+    padding: 6px 4px;
+  }
+
+  #counter .counterTop {
+    padding: 4px 10px;
+    gap: 8px;
+  }
+
+  #counter #exitCounter {
+    min-height: 36px;
+  }
+
+  #choices:has(button:nth-child(3)) {
+    grid-template-columns: repeat(3,1fr);
+  }
+}
+
+@media(max-height:380px) {
+
+  #ticket:has(#choices button:nth-child(3)) #counterHint,#ticket:has(#choices button:nth-child(3)) #stamps {
+    display: none;
+  }
+
+  #counter #choices button {
+    min-height: 34px;
+    padding: 5px 3px;
+  }
+}

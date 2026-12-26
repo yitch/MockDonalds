@@ -1,0 +1,354 @@
+#lobby {
+  padding: 0;
+  border: 3px solid #352a22;
+  border-radius: 18px;
+  max-width: min(390px,94vw);
+  width: 100%;
+  max-height: 94dvh;
+  color: #302822;
+  background: #fff9e9;
+  box-shadow: 0 6px 0 #352a22,0 20px 60px #10251e60;
+}
+
+#lobby::backdrop {
+  background: #14231fd9;
+  backdrop-filter: blur(3px);
+}
+
+.awning {
+  height: 27px;
+  background: repeating-linear-gradient(90deg,#d52e20 0 30px,#fff3cd 30px 60px);
+  border-bottom: 3px solid #352a22;
+  box-shadow: 0 5px 0 #e8dfc5;
+}
+
+.ticket {
+  padding: 22px 25px 16px;
+  text-align: center;
+}
+
+.ticket h1 {
+  font: 1000 34px/1.05 system-ui;
+  letter-spacing: -1.7px;
+  color: #bf261b;
+  margin: 9px 0 18px;
+}
+
+.ticket h2 {
+  font-size: 21px;
+  line-height: 1.2;
+  margin: 10px 0;
+}
+
+.ticket p {
+  font-size: 16px;
+  line-height: 1.4;
+  color: #574c41;
+  margin: 8px 0 16px;
+}
+
+.ticket button,.ticket input {
+  font: 750 16px system-ui;
+  border: 2px solid #39291e;
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 46px;
+  min-width: 0;
+  width: 100%;
+  background: #ffefbe;
+  color: #39291e;
+}
+
+.ticket button {
+  box-shadow: 0 3px 0 #39291e;
+  margin: 0 0 8px;
+}
+
+.ticket button.primary {
+  background: #ffc72c;
+}
+
+.ticket button:hover {
+  background: #ffdb70;
+}
+
+.ticket input {
+  background: white;
+  font-weight: 500;
+}
+
+.ticket label {
+  display: block;
+  text-align: left;
+  font-weight: 750;
+  margin: 12px 0 6px;
+}
+
+.joinRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.joinRow button {
+  width: 80px;
+}
+
+#inviteField {
+  font: 13px ui-monospace,monospace;
+  min-height: 36px;
+}
+
+#leave,.ticket a.solo {
+  display: block;
+  color: #ae2c21;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  box-shadow: none;
+  margin: 6px 0 0;
+  font-weight: 700;
+}
+
+.fine {
+  font-size: 13px;
+  color: #685d4f;
+  border-top: 2px dashed #d9cdb2;
+  padding-top: 10px;
+  margin-top: 14px;
+}
+
+#notice:not(:empty) {
+  font-size: 14px;
+  margin-top: 10px;
+  color: #932e20;
+  font-weight: 700;
+}
+
+#roster {
+  border-block: 2px dashed #d7c49b;
+  padding: 10px 0;
+  line-height: 1.85;
+  font-weight: 700;
+}
+
+.burger {
+  width: 62px;
+  margin: auto;
+  filter: drop-shadow(0 3px 0 #d6b377);
+}
+
+.burger>* {
+  display: block;
+  border: 3px solid #3d2720;
+  border-radius: 6px;
+}
+
+.burger i {
+  background: radial-gradient(ellipse 2px 1px at 50% 26%,white 80%,transparent),radial-gradient(ellipse 2px 1px at 30% 55%,white 80%,transparent),radial-gradient(ellipse 2px 1px at 75% 56%,white 80%,transparent),#ffb43c;
+  border-radius: 30px 30px 3px 3px;
+  height: 21px;
+}
+
+.burger b {
+  height: 18px;
+  background: linear-gradient(#75b248 30%,#ffdc44 30% 50%,#813a2d 50%);
+  margin: -3px -3px;
+}
+
+.burger em {
+  height: 13px;
+  background: #ffad3b;
+  border-radius: 3px 3px 12px 12px;
+}
+
+#toast {
+  position: fixed;
+  max-width: 88%;
+  background: #233c39;
+  color: #fff;
+  border-radius: 8px;
+  padding: 9px 15px;
+  font-weight: 700;
+  left: 50%;
+  top: 65px;
+  transform: translateX(-50%);
+  z-index: 15;
+  pointer-events: none;
+}
+
+html[data-layout=mobile] #mobileBar {
+  grid-template-columns: auto auto minmax(0,1fr) auto auto auto;
+  gap: 8px;
+}
+
+html[data-layout=mobile] #team {
+  background: #135c52;
+  color: #fff;
+  border-color: #153f3b;
+}
+
+#teamMenu {
+  width: 100%;
+  background: #ffc72c;
+  margin-bottom: 8px;
+}
+
+#crewPanel,#desktopVerbs,#export,#restart,#gameMenu #desktopVerbs,#gameMenu #crewPanel {
+  display: none!important;
+}
+
+#jobBoard .jobRow:disabled {
+  opacity: .7;
+  background: #dceddf;
+}
+
+#jobBoard .jobName {
+  font-size: 16px;
+}
+
+html[data-layout=mobile] #objectiveResult {
+  font-size: 13px;
+}
+
+html[data-layout=mobile] #inventory .itemSlot .itemName,html[data-layout=mobile] #heldLabel {
+  font-size: 12px;
+}
+
+@media(max-width:649px),(max-aspect-ratio:5/4) {
+
+  html[data-layout=mobile] #mobileBar {
+    grid-template-columns: auto minmax(0,1fr) auto auto auto;
+    gap: 4px;
+  }
+
+  #barBrand {
+    display: none;
+  }
+}
+
+@media(max-width:520px) {
+
+  html[data-layout=mobile] #mobileBar {
+    grid-template-columns: auto minmax(0,1fr) auto auto;
+    gap: 3px;
+  }
+
+  html[data-layout=mobile] #mobileStats {
+    display: none;
+  }
+
+  html[data-layout=mobile] #mobileBar button#mobileJobs {
+    justify-self: end;
+    max-width: 62px;
+  }
+
+  html[data-layout=mobile] #mobileBar button#team {
+    justify-self: end;
+  }
+
+  .timepiece svg {
+    width: 26px;
+    height: 38px;
+  }
+
+  .timepiece output {
+    font-size: 13px;
+  }
+
+  #timers {
+    gap: 3px;
+  }
+}
+
+@media(max-height:520px) and (min-width:520px) {
+
+  #lobby {
+    max-width: min(660px,96vw);
+  }
+
+  .ticket {
+    padding: 9px 18px;
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    gap: 3px 18px;
+    align-items: center;
+  }
+
+  .ticket h1 {
+    grid-area: 2/1;
+    font-size: 24px;
+    align-self: start;
+  }
+
+  .burger {
+    grid-area: 1/1;
+    align-self: end;
+  }
+
+  #welcome,#roomView {
+    grid-area: 1/2/4/3;
+  }
+
+  .fine {
+    grid-area: 3/1;
+    margin: 0;
+    align-self: start;
+  }
+
+  #notice {
+    grid-column: 1/-1;
+  }
+
+  .ticket p {
+    font-size: 14px;
+    margin: 4px 0 9px;
+  }
+
+  .awning {
+    height: 16px;
+  }
+
+  .ticket h2 {
+    margin: 6px 0;
+  }
+}
+
+#lobby [hidden] {
+  display: none!important;
+}
+
+#lobby #roster {
+  font-size: 16px;
+}
+
+#team:focus-visible,#host:focus-visible {
+  outline: 3px solid #167694;
+  outline-offset: 3px;
+}
+
+@media(max-width:350px) {
+
+  html[data-layout=mobile] #mobileBar button {
+    min-width: 40px;
+    padding-inline: 3px;
+  }
+
+  html[data-layout=mobile] #mobileBar button#mobileJobs {
+    max-width: 49px;
+  }
+}
+
+@media(min-width:650px) {
+
+  #team::before {
+    content: 'Crew ';
+  }
+}
+
+@media(max-width:520px) {
+
+  #mobileBar #team {
+    font-size: 12px;
+  }
+}

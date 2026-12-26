@@ -1,0 +1,266 @@
+#punchCard {
+  box-sizing: border-box;
+  color: #41271d;
+  width: min(410px,95vw);
+  max-height: 95dvh;
+  border: 3px solid #392218;
+  border-radius: 16px;
+  background: #fff7df;
+  padding: 0;
+  margin: auto;
+  box-shadow: 0 6px #371e15,0 18px 60px #160b0460;
+  overflow: auto;
+  font: 15px/1.4 system-ui;
+  text-align: left;
+}
+
+#punchCard::backdrop {
+  background: #24150db0;
+}
+
+#punchCard [hidden],#coverBoxes[hidden],#tidyLink[hidden] {
+  display: none!important;
+}
+
+#punchCard section {
+  padding: 14px 22px 22px;
+  background: repeating-linear-gradient(#fff9eb 0 27px,#f3e4c9 27px 28px);
+}
+
+#punchCard h2 {
+  font: 900 28px system-ui;
+  letter-spacing: -1px;
+  margin: 0;
+}
+
+.paperBar,.paperHead,.punchTimes,.paperActions,#memoRows>div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.paperBar {
+  background: #ad3122;
+  color: #fff5d5;
+  padding: 12px 22px;
+  border-bottom: 5px solid #ffca46;
+  font: 900 13px system-ui;
+  letter-spacing: 1px;
+}
+
+#paperName {
+  font-size: 18px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+}
+
+#paperRank {
+  color: #176250;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.punchTimes {
+  padding: 10px 0;
+  border-block: 2px dashed #bea584;
+  margin: 12px 0;
+  font: 700 15px monospace;
+}
+
+.punchTimes strong {
+  font-size: 19px;
+}
+
+#stamp {
+  color: #a52316;
+  border: 3px double;
+  padding: 3px 9px;
+  transform: rotate(-9deg);
+  font: 900 17px monospace;
+  letter-spacing: 2px;
+}
+
+#memoRows>div {
+  line-height: 26px;
+  font-size: 14px;
+}
+
+#memoRows b {
+  font-variant-numeric: tabular-nums;
+}
+
+#paperTip {
+  background: #ffedaf;
+  border-left: 4px solid #f5b834;
+  padding: 10px 12px;
+  margin: 12px 0 16px;
+  font-size: 14px;
+}
+
+.paperActions button,#coverBoxes,#tidyLink {
+  border: 2px solid #442219;
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: #ffce57;
+  color: #341e14;
+  font: 800 14px system-ui;
+  cursor: pointer;
+  box-shadow: 0 2px #432419;
+}
+
+#stampCard {
+  flex: 1;
+  background: #b22f21;
+  color: white;
+}
+
+#cancelPunch {
+  background: #fff7e6;
+}
+
+#tidyLink {
+  position: absolute;
+  z-index: 23;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 75%;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+
+#storeroom #coverBoxes {
+  background: #ffda73;
+  flex: none;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+
+#punchCard button:disabled {
+  opacity: .55;
+}
+
+#lobby #dining {
+  padding: 8px;
+  background: #ffedb7;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+
+#lobby #dining button {
+  min-height: 36px;
+  padding: 7px;
+  font-size: 14px;
+  margin: 4px 0;
+}
+
+#lobby #dining input {
+  font-size: 13px;
+  padding: 7px;
+  min-height: 30px;
+}
+
+#lobby #dining small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+@media(max-height:490px) {
+
+  #punchCard {
+    width: min(570px,95vw);
+  }
+
+  #punchCard section {
+    padding: 7px 16px 10px;
+  }
+
+  #punchCard .paperBar {
+    padding: 6px 16px;
+  }
+
+  #punchCard h2 {
+    font-size: 21px;
+  }
+
+  #paperName,#paperRank {
+    display: inline-block;
+    margin: 3px 9px 0 0;
+    font-size: 14px;
+  }
+
+  #memoRows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+  }
+
+  #memoRows>div {
+    font-size: 12px;
+    line-height: 20px;
+  }
+
+  #paperTip,.punchTimes {
+    margin: 6px 0;
+    padding: 5px 7px;
+    font-size: 13px;
+  }
+}
+
+@media(min-width:490px) {
+
+  #punchCard {
+    width: min(550px,95vw);
+  }
+
+  #memoRows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 22px;
+  }
+}
+
+#peopleBtn {
+  position: absolute;
+  bottom: 7px;
+  right: 57px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #fff6de;
+  color: #48291c;
+  border: 2px solid #512918;
+  min-height: 40px;
+  padding: 5px 10px;
+  font: 800 14px system-ui;
+  border-radius: 12px;
+  box-shadow: 0 2px #542511;
+  cursor: pointer;
+}
+
+#peopleBtn svg {
+  width: 23px;
+  height: 23px;
+}
+
+#peopleBtn[data-news]::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff7da;
+  background: #c73323;
+  border-radius: 50%;
+}
+
+#peopleBtn.away {
+  left: 57px;
+  right: auto;
+}

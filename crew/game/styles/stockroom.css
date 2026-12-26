@@ -1,0 +1,330 @@
+#storeroom {
+  --ink: #44271e;
+  --cream: #fff5d9;
+  box-sizing: border-box;
+  max-height: 96dvh;
+  width: min(95vw,740px,calc((100dvh - 178px)*1.77));
+  min-width: min(94vw,326px);
+  max-width: 96vw;
+  margin: auto;
+  padding: 0;
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 7px #562d20,0 18px 60px #28150366;
+  font: 700 16px/1.25 system-ui;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#storeroom::backdrop {
+  background: #25170ed6;
+}
+
+#storeroom * {
+  box-sizing: border-box;
+}
+
+.storeTop,.storeFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+}
+
+.storeTop {
+  background: #a82c1d;
+  color: #fff9de;
+  border-bottom: 4px solid #ffbd3a;
+}
+
+#storeroom .storeTop small {
+  display: block;
+  letter-spacing: .12em;
+  color: #ffda88;
+  font: 850 12px system-ui;
+  letter-spacing: .12em;
+}
+
+#storeroom h2 {
+  font: 900 clamp(20px,3vw,28px)/1.1 system-ui;
+  letter-spacing: -.04em;
+  margin: 1px 0 0;
+  color: inherit;
+}
+
+#storeroom button {
+  touch-action: manipulation;
+  cursor: pointer;
+  font: 850 16px/1.2 system-ui;
+  border: 0;
+  color: var(--ink);
+  background: #ffc44d;
+  border-radius: 10px;
+  box-shadow: 0 3px #a96927;
+  padding: 11px 15px;
+}
+
+#storeroom button:focus-visible {
+  outline: 4px solid #fff4ad;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #1a4748;
+}
+
+#storeroom #supplyBack {
+  width: 42px;
+  height: 42px;
+  font-size: 28px;
+  line-height: 36px;
+  padding: 0;
+  background: #fff0ca;
+  box-shadow: 0 3px #681c10;
+  flex: none;
+}
+
+#storeroom #supplyHelp {
+  flex: none;
+  min-width: 73px;
+}
+
+.storeFoot {
+  border-top: 3px solid #5f3724;
+  min-height: 72px;
+  line-height: 1.35;
+}
+
+#supplyStage {
+  aspect-ratio: 640/354;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #3d4c4b;
+  isolation: isolate;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+#supplyStage svg {
+  pointer-events: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#supplyStage>svg {
+  position: absolute;
+  inset: 0;
+}
+
+#supplyStage svg text {
+  font-family: system-ui;
+  font-weight: 900;
+}
+
+#storeroom #supplyStage button {
+  position: absolute;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  transition: transform .15s,filter .2s;
+}
+
+#storeroom #supplyStage button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+#storeroom #supplyStage button:focus-visible {
+  outline: 3px solid #fff6c9;
+  z-index: 6;
+}
+
+#storeroom #supplyStage button:not(:disabled):hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+#storeroom #supplyStage button.lit {
+  filter: drop-shadow(0 0 5px #ffbc22);
+  outline: 3px solid #ffda64;
+  outline-offset: -3px;
+}
+
+#supplyStage .trace {
+  stroke-dasharray: 8 15;
+  animation: syrupFlow .5s linear infinite;
+}
+
+@keyframes syrupFlow {
+
+  to {
+    stroke-dashoffset: -23;
+  }
+}
+
+@keyframes supplyNudge {
+
+  30% {
+    transform: translateX(-5px);
+  }
+
+  70% {
+    transform: translateX(5px);
+  }
+}
+
+#supplyStage .nudge {
+  animation: supplyNudge .25s;
+}
+
+#storeroom[data-done] .storeTop {
+  background: #1b6051;
+}
+
+#storeroom[data-done] .storeFoot {
+  color: #195843;
+}
+
+#counter #restockBtn,.rackRefill {
+  display: block;
+  width: 100%;
+  border: 2px solid #b97925;
+  background: #ffe5a0;
+  color: #65310d;
+  box-shadow: none;
+  min-height: 40px;
+  padding: 7px 10px;
+  font: bold 15px/1.2 system-ui;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+#counter #restockBtn[hidden] {
+  display: none;
+}
+
+#counter #restockBtn.empty,.rackRefill.empty {
+  background: #aa3320;
+  color: #fff5d8;
+  border-color: #862812;
+}
+
+#counter #ticket:has(#restockBtn:not([hidden])) {
+  gap: clamp(7px,1.5vh,15px);
+}
+
+#counter #ticket:has(#restockBtn:not([hidden])) #ingredients {
+  display: none;
+}
+
+#counter #ticket:has(#restockBtn:not([hidden])) #stamps {
+  margin-top: 6px;
+}
+
+.rackRefill {
+  margin: 6px 0;
+}
+
+@media(max-height:540px) {
+
+  #storeroom {
+    width: min(94vw,calc((100dvh - 120px)*1.76));
+    border-radius: 10px;
+  }
+
+  .storeTop,.storeFoot {
+    padding: 5px 12px;
+    min-height: 48px;
+    font-size: 13px;
+  }
+
+  #storeroom .storeTop small {
+    font-size: 10px;
+  }
+
+  #storeroom h2 {
+    font-size: 18px;
+  }
+
+  #storeroom #supplyHelp {
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+
+  #storeroom #supplyBack {
+    width: 34px;
+    height: 34px;
+    line-height: 28px;
+  }
+
+  #counter #ticket:has(#restockBtn:not([hidden])) {
+    gap: 6px;
+    padding: 5px 9px;
+  }
+
+  #counter #restockBtn {
+    font-size: 13px;
+    min-height: 34px;
+    padding: 4px;
+  }
+
+  #counter #ticket:has(#restockBtn:not([hidden])) #stamps {
+    display: none;
+  }
+}
+
+@media(max-width:500px) {
+
+  .storeTop,.storeFoot {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+  #storeroom #supplyStage button {
+    transition: none;
+  }
+
+  #supplyStage .trace,#supplyStage .nudge {
+    animation: none;
+  }
+}
+
+#chevrons {
+  display: none;
+}
+
+#chevrons[data-rank]:not([data-rank="0"]) {
+  display: block;
+  flex: none;
+  width: 12px;
+  height: 15px;
+  background: #ffcf65;
+  clip-path: polygon(0 30%,50% 7%,100% 30%,100% 52%,50% 29%,0 52%);
+}
+
+#chevrons[data-rank="2"] {
+  clip-path: polygon(0 25%,50% 3%,100% 25%,100% 45%,50% 23%,0 45%,0 60%,50% 38%,100% 60%,100% 80%,50% 58%,0 80%)!important;
+}
+
+#chevrons[data-rank="3"] {
+  clip-path: polygon(0 20%,50% 0,100% 20%,100% 37%,50% 17%,0 37%,0 51%,50% 31%,100% 51%,100% 68%,50% 48%,0 68%,0 83%,50% 63%,100% 83%,100% 100%,50% 80%,0 100%)!important;
+}
+
+#shiftTimer {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#shiftTimer:hover,#shiftTimer:focus-visible {
+  outline: 2px solid #ffc94b;
+}

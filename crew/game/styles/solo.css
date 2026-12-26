@@ -1,0 +1,20 @@
+.coopEntry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  background: #116454;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 750;
+  text-decoration: none;
+  margin: 2px 0 8px;
+}
+
+.coopEntry:hover,.coopEntry:focus-visible {
+  background: #0c4d41;
+  text-decoration: underline;
+}

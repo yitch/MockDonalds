@@ -1,0 +1,20 @@
+# Crew Shift security
+
+## Access
+
+Anyone with the game URL can create a room. Treat each invitation as a private key to its role. A staff link admits one person. A customer link admits multiple diners and stays valid until the host closes it or the room ends. Replacing a staff link invalidates the unused link. To remove everybody immediately, close the restaurant.
+
+Rooms expire after an hour. Expiry blocks access at read time. Database rows are cleaned up on subsequent room creation, so physical deletion can happen later. An idle seat releases its work after 45 seconds and can be replaced by the host. An expired room or replaced seat cannot be restored with an old token.
+
+## Data and controls
+
+- Browser tabs hold active room credentials in session storage. A customer should keep the same tab open to track a receipt. Closing a tab can lose access. A copied link, compromised device, extension or script running on the same origin can still expose access. Use a dedicated HTTPS origin.
+- Customer and staff links carry secrets in fragments. The browser removes the fragment on load. API calls use same-origin JSON POSTs with explicit role checks. The server stores credential digests. Older room state is upgraded on the next successful write. Avoid logging bodies, session headers, links or database dumps.
+- Other staff can see a display name, sprite, rank, held items, reactions, tasks and points. Customers can retrieve their own ticket using their customer identifier and the counter link. Use a nickname. Do not share personal details.
+- The Worker checks command shapes, lengths, turn order, room revisions, task ownership and game rules. Per-instance bursts supplement persistent creation, invitation redemption and order quotas. A deployment should use its trusted edge-provided client address and rate limiting. A shared network can hit a quota together.
+- The browser loads bundled first-party scripts. Hosted solo play has no allowed network connection for scripts. The downloadable build authorizes its script by content hash. Inline styling remains enabled for game controls. Keep user and model text in text nodes.
+- The public source view includes code and schema. Never put credentials in game source. Keep deployment configuration, operational data and credentials out of the repository.
+
+## Reporting
+
+Report concerns privately to the maintainer with the release number, affected role and expected behaviour. Remove links, room IDs, player details and session credentials. Use local test rooms for verification. Never test against other players. These regression checks do not certify the service against every attack or provide a distributed load test.
