@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { MANAGER_PLAYTEST } from '../version.js';
+import { validPlan } from '../jobs/management.js';
 import { E, Q } from '../engine.js';
 
 const exact = (o, ...keys) => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).length === keys.length && keys.every(k => Object.hasOwn(o, k));
@@ -8,6 +10,9 @@ const station = id => E.fixtures.some(f => f.id === id);
 const actions = ['act', 'collect', 'place', 'refill', 'washTool', 'wait', 'equip', 'resolve', 'rest', 'kitchen'];
 const gear = ['blue', 'green', 'red', 'mop', 'liner'];
 export function valid(b) {
+  if (MANAGER_PLAYTEST && exact(b, 'op', 'nick', 'preview')) {
+    return b.op === 'create' && b.preview === true && Q.nameOK(b.nick);
+  }
   if (exact(b, 'op', 'nick')) return b.op === 'create' && Q.nameOK(b.nick);
   if (exact(b, 'op', 'invite', 'nick')) return b.op === 'join' && id(b.invite) && Q.nameOK(b.nick);
   if (exact(b, 'op')) return b.op === 'create';
@@ -18,6 +23,13 @@ export function valid(b) {
   if (!num(b.seq)) return false;
   const fields = (...keys) => exact(b, 'op', 'room', 'seq', ...keys);
   switch (b.op) {
+    case 'practice':
+      return MANAGER_PLAYTEST && fields();
+    case 'manage':
+    case 'staff':
+      return fields();
+    case 'dispatch':
+      return fields('plan', 'breaks', 'cases') && num(b.plan) && validPlan(b);
     case 'rename':
       return fields('nick') && Q.nameOK(b.nick);
     case 'say':

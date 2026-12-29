@@ -22,7 +22,7 @@ async function bundle(entry) {
 }
 
 function screen(mode) {
-  const styles = ['base', 'layout', mode, 'marker', 'stations', 'stockroom', 'clock', 'people'];
+  const styles = ['base', 'layout', mode, 'marker', 'stations', 'stockroom', 'clock', 'people', 'manager'];
   const css = styles.map(name => read('game/styles/' + name + '.css')).join('\n');
   return read('game/screen.html')
     .replace(/<!-- (crew|solo) -->([\s\S]*?)<!-- end -->/g, (_, scope, text) => scope === mode ? text : '')

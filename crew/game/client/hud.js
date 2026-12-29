@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { syncOffice } from './manager.js';
 import { stationCheck } from './kitchen.js';
 import { checkSupply } from './stockroom.js';
 import { $, multiplayer } from './dom.js';
@@ -37,6 +38,7 @@ function renderTimers() {
   $('dayTimer').title = 'Restaurant day · ' + clockLabel(day) + ' remaining';
   $('shiftTimer').title = 'Employee shift ' + runtime.s.shiftNumber + ' · ' + clockLabel(shift) + ' remaining';
   shiftUI();
+  syncOffice();
 }
 
 function render() {

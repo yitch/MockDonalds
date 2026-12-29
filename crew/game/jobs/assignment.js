@@ -67,6 +67,7 @@ function finish(q, s, a) {
     j.closed = true;
     j.closedAt = s.t;
     j.outcome = 'completed';
+    q.finished = (q.finished || 0) + 1;
     const base = {
       table: 100,
       spill: 120,

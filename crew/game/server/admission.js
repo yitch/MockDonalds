@@ -19,6 +19,7 @@ export async function admit({
     const room = random(16),
       invite = random(16),
       world = create(now, b.nick);
+    if (b.preview) world.preview = true;
     const res = await db.batch([query('DELETE FROM quotas WHERE until<=?', now), query('DELETE FROM rooms WHERE expires<=?', now), query('INSERT INTO rooms(id,invite,host,rev,expires,state) SELECT ?,?,?,0,?,? WHERE (SELECT count(*) FROM rooms)<300', room, await digest(invite), hash, now + 3600000, JSON.stringify(world))]);
     if (!res[2].meta.changes) return busy();
     return reply({

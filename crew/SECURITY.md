@@ -18,3 +18,9 @@ Rooms expire after an hour. Expiry blocks access at read time. Database rows are
 ## Reporting
 
 Report concerns privately to the maintainer with the release number, affected role and expected behaviour. Remove links, room IDs, player details and session credentials. Use local test rooms for verification. Never test against other players. These regression checks do not certify the service against every attack or provide a distributed load test.
+
+## Manager preview and release
+
+The manager playtest is public while `MANAGER_PLAYTEST` is enabled in `game/version.js`. Add `?playtest=manager` to solo or the lobby. Anyone can create a fresh test room. Only the creating host gets the trial role there. A guest still earns their own promotion. The role grants gameplay actions only. Room admission, invitations and customer access remain separate.
+
+For general release, set the flag to `false`, bump `VERSION`, regenerate Pages, run verification and redeploy the Worker and solo build together. Ordinary play continues to use earned XP. The server checks eligibility, ownership, round ID, case limits and cooldown independently of the UI. Offline copies run entirely on the player's device and cannot grant multiplayer XP or staff permissions. Already downloaded copies cannot be remotely revoked.

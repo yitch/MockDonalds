@@ -32,7 +32,7 @@ function stopKeys() {
 }
 
 function canWalk() {
-  return !document.hidden && !runtime.s.done && !$('punchCard')?.open && !$('peopleBook')?.open && !social.open && !counter.open && !$('orders')?.open && !$('storeroom')?.open && (!multiplayer || !!runtime.session && !lobby.open) && document.documentElement.dataset.menu !== 'open';
+  return !$('managerDesk')?.open && !document.hidden && !runtime.s.done && !$('punchCard')?.open && !$('peopleBook')?.open && !social.open && !counter.open && !$('orders')?.open && !$('storeroom')?.open && (!multiplayer || !!runtime.session && !lobby.open) && document.documentElement.dataset.menu !== 'open';
 }
 
 function leaveBoard() {
@@ -62,7 +62,7 @@ function stepKeys(held = false) {
 
 export function bindKeyboard() {
   document.addEventListener('keydown', e => {
-    if ($('peopleBook')?.open || $('punchCard')?.open || social.open || counter.open || $('storeroom')?.open || $('orders')?.open || multiplayer && (lobby.open || !runtime.session)) return;
+    if ($('managerDesk')?.open || $('peopleBook')?.open || $('punchCard')?.open || social.open || counter.open || $('storeroom')?.open || $('orders')?.open || multiplayer && (lobby.open || !runtime.session)) return;
     if (e.defaultPrevented || e.isComposing || e.altKey || e.metaKey || e.ctrlKey || e.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     if (e.key === 'Escape') {
       stopKeys();

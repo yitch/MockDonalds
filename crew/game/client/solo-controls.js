@@ -148,7 +148,7 @@ export function bindSoloControls() {
     runtime.pointerBusy = false;
   });
   setInterval(() => {
-    if (runtime.paper || !runtime.quests.started || runtime.s.done || document.hidden || runtime.pointerBusy || runtime.gesture || document.documentElement.dataset.menu === 'open') return;
+    if ($('managerDesk').open || runtime.paper || !runtime.quests.started || runtime.s.done || document.hidden || runtime.pointerBusy || runtime.gesture || document.documentElement.dataset.menu === 'open') return;
     E.advance(runtime.s, 1, 0);
     render();
   }, 1000);

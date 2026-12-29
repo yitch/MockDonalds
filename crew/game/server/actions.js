@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { isPreviewHost, manage } from '../jobs/management.js';
 import { E, Q } from '../engine.js';
 import { attach, detach, save, release } from './players.js';
 
@@ -67,6 +68,12 @@ export function act(room, i, cmd, now) {
     return {
       ok: true
     };
+  }
+  if (['manage', 'staff', 'dispatch', 'practice'].includes(cmd.op)) {
+    return manage({
+      s, q, player: a.p, seat: i, preview: isPreviewHost(room, i),
+      crew: players.filter(member => !member.vacant && member.seen && !member.memo).map(member => member.p)
+    }, cmd);
   }
   // A social action cannot advance a task, spend energy or start the clock.
   if (cmd.op === 'rename' || cmd.op === 'say') {

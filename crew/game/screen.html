@@ -243,7 +243,9 @@
 <div class="caption" id="desktopFootnote">Stand next to a station to work. Clock runs during play; actions add simulated time.</div>
 </div>
 <aside id="gameMenu">
+<button id="officeButton" hidden></button>
 <button id="clockButton">Time card</button>
+<small id="xpNote"></small>
 <button id="menuName">Name &amp; emoji</button>
 <!-- solo -->
 <a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a>
@@ -407,6 +409,15 @@
 <button id="localPlans" hidden>
 </button>
 </div>
+</dialog>
+<dialog id="managerDesk" aria-labelledby="officeTitle">
+  <div class="mgrHead">
+    <span id="mgrTag"></span><span id="mgrStep"></span>
+    <button id="officeClose" aria-label="Close office">×</button>
+  </div>
+  <article id="mgrBody"></article>
+  <div id="mgrNote" role="status"></div>
+  <div id="mgrButtons"></div>
 </dialog>
 <dialog id="punchCard" aria-labelledby="paperTitle">
  <div class="paperBar">

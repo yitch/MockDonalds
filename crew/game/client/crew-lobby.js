@@ -119,7 +119,9 @@ function roster() {
     const el = document.createElement('div'),
       rank = Q.rank(m.p);
     const job = E.fixtures.find(f => f.id === m.job)?.label;
-    el.textContent = [rank.badge, (m.p.nick || m.p.name) + (m.seat === runtime.me ? ' (you)' : ''), '·', m.off ? 'Off duty' : m.online ? job || rank.name : 'Away', '·', m.points + ' pts'].filter(Boolean).join(' ');
+    const managing = m.manager || runtime.s.office?.owner === m.seat;
+    const duty = m.off ? 'Off duty' : !m.online ? 'Away' : managing ? 'Manager' : job || rank.name;
+    el.textContent = [rank.badge, (m.p.nick || m.p.name) + (m.seat === runtime.me ? ' (you)' : ''), '·', duty, '·', m.points + ' pts'].filter(Boolean).join(' ');
     $('roster').append(el);
   }
   $('team').textContent = (runtime.paper ? 0 : 1) + runtime.mates.filter(m => m.online).length + '/4';

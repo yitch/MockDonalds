@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { releaseDesk } from '../jobs/management.js';
 import { $, multiplayer } from './dom.js';
 import { displayNick, social } from './social.js';
 import { leaveBoard, stopKeys } from './keyboard.js';
@@ -40,6 +41,7 @@ function paperView() {
   if (runtime.paper) {
     const rows = [['Jobs finished', m.jobs], ['Your points', '+' + m.points], ['Orders handed over', m.orders], ['Restocks', m.restocks], ['Cart assists', m.assists], ['Cartons still out', m.cartons], ['Team orders', m.teamOrders], ['Guest satisfaction', m.mood + '%']];
     if (m.lobby) rows.push(['Guests greeted', m.lobby.waves], ['Tips between guests', m.lobby.shared], ['Trays guests cleared', m.lobby.returned], ['Left without a seat', m.lobby.away]);
+    if (m.plans) rows.push(['Plans filed', m.plans], ['Last plan', m.lastPlan + '/100'], ['Blocks covered', m.covered + '/3'], ['Short units', m.short], ['Excess cases', m.extra]);
     $('memoRows').replaceChildren(...rows.map(([name, value]) => {
       const div = document.createElement('div'),
         b = document.createElement('b');
@@ -74,7 +76,7 @@ function shiftUI() {
   if (!multiplayer) {
     if (runtime.s.p.xp == null) {
       try {
-        runtime.s.p.xp = Number(localStorage.getItem('mock-xp-' + runtime.s.p.profile)) || 0;
+        runtime.s.p.xp = Math.min(1e7, Math.max(0, Math.floor(Number(localStorage.getItem('mock-xp-' + runtime.s.p.profile))) || 0));
       } catch {
         runtime.s.p.xp = 0;
       }
@@ -87,10 +89,13 @@ function shiftUI() {
     }
   }
   const r = Q.rank(runtime.s.p);
-  $('chevrons').dataset.rank = r.level;
+  const manager = runtime.s.office?.owner === runtime.me;
+  $('chevrons').dataset.rank = manager ? 3 : r.level;
+  $('chevrons').classList.toggle('managerKey', manager);
+  $('xpNote').textContent = (multiplayer ? 'Room' : 'Profile') + ' XP · +1 per job or cart assist';
   $('chevrons').title = r.name;
   $('clockButton').textContent = 'Time card · ' + r.badge + ' ' + r.name + ' · ' + r.xp + ' XP';
-  $('shiftTimer').querySelector('.timerTitle').textContent = r.badge || 'Shift';
+  $('shiftTimer').querySelector('.timerTitle').textContent = manager ? 'MGR' : r.badge || 'Shift';
   $('shiftTimer').title += ' · ' + r.name + ' · Tap to clock out';
   const m = runtime.s.mess;
   $('tidyLink').hidden = !m || runtime.s.done;
@@ -148,6 +153,7 @@ export function bindTimeCard() {
           $('paperError').hidden = false;
         }
       } else if (!runtime.paper) {
+        releaseDesk(runtime.s, runtime.me);
         runtime.paper = Q.memo(runtime.quests, runtime.s);
       } else {
         runtime.paper = null;

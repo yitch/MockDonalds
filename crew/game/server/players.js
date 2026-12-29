@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { releaseDesk } from '../jobs/management.js';
 import { E, Q } from '../engine.js';
 
 function seat(i, now, nick = "") {
@@ -108,6 +109,7 @@ export function release(room, i) {
     } = room,
     a = players[i];
   if (!a) return;
+  releaseDesk(s, i);
   for (const j of Q.line(q, i)) Q.unqueue(q, j.id, i);
   for (const j of q.jobs) if (j.owner === i && !j.closed) {
     delete j.owner;

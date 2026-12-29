@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { previewLink } from './manager.js';
 import { $ } from './dom.js';
 import { enqueue, start } from './crew-network.js';
 import { closePanels, lobby, openTeam } from './crew-lobby.js';
@@ -29,8 +30,9 @@ export function bindCrewControls() {
   }).then(ok => {
     if (ok) $('notice').textContent = 'Previous link revoked. Share the new link.';
   });
+  if (previewLink) $('host').textContent = 'Create manager test room';
   $('host').onclick = () => start({
-    op: 'create'
+    op: 'create', ...(previewLink ? { preview: true } : {})
   });
   $('joinForm').onsubmit = ev => {
     ev.preventDefault();

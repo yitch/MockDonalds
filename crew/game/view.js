@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { bindManager } from './client/manager.js';
 import { bindSession } from './client/session.js';
 import { bindDrawing } from './client/drawing.js';
 import { bindPeople } from './client/people.js';
@@ -33,5 +34,6 @@ bindJobs();
 bindTimeCard();
 if (multiplayer) bindCrewControls();
 bindKeyboard();
+bindManager();
 if (!multiplayer) bindSoloControls();
 if (multiplayer) bindCrewStart();

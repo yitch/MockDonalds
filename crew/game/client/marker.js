@@ -56,7 +56,7 @@ function placePlayerTag(x, y, scale, w, h) {
     caption = $('carriedItem');
   if (caption.textContent !== item) caption.textContent = item;
   const nick = displayNick();
-  const tw = Math.min(w - 8, Math.ceil((nick ? labelWidth(nick, size) : 2.4 * size) + 13 + (runtime.s.p.xp >= 3 ? 16 : 0) + (item ? labelWidth(item, size * .94) + 20 : 0))),
+  const tw = Math.min(w - 8, Math.ceil((nick ? labelWidth(nick, size) : 2.4 * size) + 13 + (runtime.s.p.xp >= 3 || runtime.s.office && runtime.s.office.owner === runtime.me ? 16 : 0) + (item ? labelWidth(item, size * .94) + 20 : 0))),
     th = size + 14;
   const offset = (runtime.s.p.hands.some(Boolean) ? 25 : 18) * scale + 8;
   const above = [Math.max(3, Math.min(w - tw - 3, x - tw / 2)), y - 17 * scale - th - 8, 'above'];

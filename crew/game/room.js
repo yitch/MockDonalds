@@ -1,10 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { eligible, isPreviewHost, releaseDesk } from './jobs/management.js';
 import { E, Q } from './engine.js';
 import { attach, save, release } from './server/players.js';
 import { VERSION } from './version.js';
 export { create, join, release } from './server/players.js';
 export { act } from './server/actions.js';
 export function tick(room, now) {
+  const owner = room.s.office?.owner;
+  if (owner != null && !isPreviewHost(room, owner) &&
+      (room.s.office.practiceUntil || !eligible(room.players[owner].p))) {
+    releaseDesk(room.s, owner);
+  }
   if (!room.q.nextOrder) {
     const legacy = room.q.jobs.filter(j => Q.counters[j.type]);
     for (const p of room.players) if (legacy.some(j => j.id === p.active)) p.active = null;
@@ -55,6 +61,11 @@ export function snapshot(room, i, now) {
     speech: seat.speech?.until > now ? seat.speech : null
   });
   Object.assign(s.p, identity(a));
+  delete s.officeSerial;
+  if (isPreviewHost(room, i)) s.previewHost = true;
+  // Teammates see the role, never another player's private planning screen.
+  if (!eligible(a.p, s.previewHost)) delete s.office;
+  else if (s.office && s.office.owner !== i) s.office = { owner: s.office.owner };
   const others = [];
   for (const [k, b] of players.entries()) {
     if (k === i || b.vacant) continue;
@@ -68,6 +79,7 @@ export function snapshot(room, i, now) {
     const thought = Q.thought(b.p, view.q.active, Q.objective(view.q, view.s));
     others.push({
       seat: k,
+      manager: room.s.office?.owner === k,
       p: {
         ...publicSprite(b.p),
         ...identity(b)

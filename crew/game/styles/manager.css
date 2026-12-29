@@ -1,0 +1,179 @@
+/* Manager stationery uses the restaurant's paper, tomato, mustard and ink. */
+#officeButton:not([hidden]) {
+  display: block;
+  background: #1a534c;
+  color: #fff1be;
+  border: 2px solid #36221d;
+  margin-bottom: 6px;
+  font-weight: 850;
+}
+#xpNote { display: block; color: #60443a; margin: 4px 0 8px; font-size: 14px }
+#youTag #chevrons.managerKey[data-rank="3"] {
+  width: 14px;
+  background: #ffe58a;
+  clip-path: polygon(50% 0,64% 32%,100% 36%,73% 60%,80% 98%,50% 78%,19% 98%,26% 60%,0 36%,36% 32%)!important;
+}
+#managerDesk {
+  --ink: #392520;
+  --green: #18574c;
+  --bisque: #fff6de;
+  --gold: #ffcd4a;
+  --red: #ad3927;
+  color: var(--ink);
+  background: var(--bisque);
+  padding: 0;
+  margin: auto;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 6px 0 var(--ink), 0 22px 60px #200d0066;
+  font: 16px/1.32 system-ui,sans-serif;
+  width: min(620px, 96vw);
+  max-width: 96vw;
+  max-height: calc(100dvh - 22px);
+  overflow: hidden;
+}
+#managerDesk[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto auto;
+  animation: openLetter .24s ease-out;
+}
+@keyframes openLetter { from {transform:translateY(14px) rotate(-1deg);opacity:.65} }
+#managerDesk::backdrop { background:#231913b5; backdrop-filter:blur(3px) }
+#managerDesk * { box-sizing: border-box }
+#managerDesk button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  font: 800 16px/1.12 system-ui,sans-serif;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  border-radius: 9px;
+  background: #fffdf5;
+  color: var(--ink);
+}
+#managerDesk button:disabled { opacity: .47; cursor: default; box-shadow: none }
+#managerDesk button:enabled:hover { filter: brightness(.95); background-color:#ffe59a }
+#managerDesk button:enabled:active { transform:translateY(2px); box-shadow:none }
+#managerDesk button:focus-visible { outline: 3px solid #2581aa;outline-offset:2px }
+#managerDesk[aria-busy] button { pointer-events: none; opacity: .65 }
+#managerDesk .mgrHead {
+  background: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  padding: 9px 14px 9px 21px;
+  font-weight: 800;
+  font-size: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+#mgrTag { margin-right: auto; text-transform: uppercase; letter-spacing: .08em; color: #ffdb78 }
+#managerDesk #officeClose {
+  font-size:24px; color:#fffbee; border:1px solid #ffffff73; min-height:32px;
+  width:34px; flex:none; padding:0; background:transparent; box-shadow:none;
+}
+#mgrBody { overflow: auto; overscroll-behavior: contain; padding: 20px 24px 15px }
+#mgrBody h2 { margin:0; color:var(--ink); font: 950 clamp(24px,5vw,32px)/1.08 system-ui; letter-spacing:-.035em }
+#mgrBody p { margin: 8px 0 0; line-height:1.4; color:#594137 }
+#managerDesk small { color: inherit; font-size: 14px; font-weight: 650; display:block }
+#managerDesk[data-page="offer"] { width:min(468px,95vw); text-align:center }
+#managerDesk[data-page="offer"] #mgrBody {
+  background: radial-gradient(ellipse at 50% 14%,#ffdf8d 5%,transparent 65%),var(--bisque);
+  padding: 16px 32px 18px;
+}
+.mgrEnvelope { width:min(216px,33dvh); margin: 0 auto 8px; }
+.mgrEnvelope svg, .mgrItem svg, #van svg, .mgrPerson svg { width:100%;display:block }
+.mgrAddress { font-size:15px; color:var(--red); display:block; margin-bottom:6px; overflow-wrap:anywhere }
+#mgrNote { font-size:14px; font-weight:700; background:#faeac4; padding:10px 22px; border-block:2px dashed #d8bd8d; color:#68402d }
+#mgrButtons { display:flex; justify-content:space-between; gap:12px; padding:16px 22px 19px }
+#mgrButtons button { min-height:46px; flex:1 }
+#managerDesk button.mgrPrimary { background:var(--gold) }
+.mgrRota {
+  display:grid; grid-template-columns:1.35fr repeat(3,1fr); gap:10px 8px;
+  align-items: center; text-align:center; margin:18px 0 6px;
+}
+.mgrRota b { font-weight:850 }
+.mgrRota>b:first-child,.mgrRota>b:nth-last-child(4) { text-align:left }
+#mgrBody .mgrRota small { color:#705044 }
+.mgrPerson { display:flex; gap:7px; align-items:center; text-align:left }
+.mgrPerson svg { width:40px; flex:none }
+#managerDesk .mgrRota button { min-height:46px; background:#fffdf6; border: 2px solid #b89363; box-shadow:0 2px #b89363 }
+#managerDesk .mgrRota button[aria-pressed=true] { background:#ffcd4a; color:#572707; border-color:#7d4e1e; box-shadow: 0 2px #7d4e1e }
+.mgrRota output { font-weight:850; padding:7px 0; border-radius:7px }
+#mgrBody [data-met=true] { background:#d8edde; color:#185246 }
+#mgrBody [data-met=false] { background:#ffddca; color:#912c21 }
+.mgrGoods { display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 }
+.mgrGoods section { padding:10px 5px; background:#fffdf5; border:2px solid #ddc89d; border-radius:12px; text-align:center }
+.mgrItem { display:flex; justify-content:center;align-items:center;gap:4px }
+.mgrItem svg {width:42px}
+.mgrBars { display:flex; justify-content:center; gap:3px;align-items:flex-end; height:54px; margin:0 auto 6px; border-bottom:2px solid #b59b76; max-width:120px }
+.mgrBars span { color:var(--green); flex:1; max-width:32px;font-size:14px; font-weight:800 }
+.mgrBars span::after { display:block; content:""; height:var(--bar); background:#438274; border-radius:4px 4px 0 0 }
+.mgrQty { display:flex; gap:4px; align-items:center; justify-content:space-evenly; margin:10px 0 8px }
+#managerDesk .mgrQty button { padding:0; width:40px; font-size:22px; background:var(--gold) }
+.mgrQty b {font-size:20px}
+.mgrGoods strong { font-size:14px; color:var(--green) }
+.mgrLoad {display:flex;gap:14px;align-items:center;justify-content:center}
+#van {width:30%}
+.mgrScore { margin:15px 0; padding:10px 16px; display:flex; align-items:center; justify-content:space-evenly; gap:12px; background:var(--green); color:white; border-radius:10px }
+.mgrScore strong { font:950 36px/1 system-ui;color:var(--gold) }
+#managerDesk .mgrScore small { display:inline; font-size:16px }
+.mgrReceipt { display:grid; grid-template-columns:1.2fr repeat(3,1fr); text-align:center;align-items:center;gap:4px; font-variant-numeric:tabular-nums }
+.mgrReceipt :nth-child(4n+1) {text-align:left}
+.mgrReceipt span {padding:5px;border-radius:6px}
+#mgrBody p.mgrFine { font-size:14px; margin-top:14px }
+@media(max-width:520px) {
+  #managerDesk { font-size:15px }
+  #managerDesk .mgrHead { padding:7px 9px;gap:6px }
+  #mgrTag {letter-spacing:0}
+  #mgrBody, #managerDesk[data-page="offer"] #mgrBody { padding:14px 12px }
+  #mgrButtons { padding:11px 10px 15px;gap:7px }
+  #mgrButtons button {padding:5px;font-size:15px}
+  #mgrNote {padding:7px 12px}
+  .mgrGoods {gap:4px}
+  .mgrGoods section {padding:8px 2px}
+  .mgrItem {flex-direction:column;gap:1px}
+  .mgrItem svg {width:34px}
+  .mgrQty {gap:1px}
+  #managerDesk .mgrQty button {width:34px;min-height:38px}
+  .mgrQty b {font-size:17px}
+  .mgrLoad {font-size:14px;gap:6px}
+  .mgrRota {gap:9px 4px;grid-template-columns:1.1fr repeat(3,1fr)}
+  #managerDesk .mgrRota button {padding:4px;font-size:14px}
+  .mgrPerson svg {display:none}
+  .mgrReceipt {font-size:14px}
+}
+@media(max-height:570px) and (min-width:540px) {
+  #managerDesk { width:min(750px,97vw);font-size:14px;max-height:calc(100dvh - 12px) }
+  #managerDesk .mgrHead {padding:3px 10px}
+  #mgrBody {padding:6px 14px}
+  #mgrBody h2 {font-size:21px}
+  #mgrBody p {margin:3px 0; line-height:1.2}
+  #mgrNote {padding:4px 12px;text-align:center}
+  #mgrButtons {padding:5px 14px 9px}
+  #mgrButtons button {min-height:36px}
+  #managerDesk[data-page="offer"] {width:min(640px,95vw)}
+  .mgrEnvelope {float:left;margin-right:16px}
+  .mgrRota {margin:5px 0;gap:5px 8px}
+  #managerDesk .mgrRota button {min-height:32px;padding:3px}
+  .mgrPerson svg {width:30px}
+  .mgrPerson b small,.mgrRota>b small {display:inline!important;margin-left:4px}
+  .mgrRota output {padding:3px 0}
+  .mgrGoods {margin:5px 0}
+  .mgrGoods section {padding:4px;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .mgrItem svg {width:26px}
+  .mgrBars {width:94%;height:46px}
+  .mgrBars span::after {height:calc(var(--bar) * .65)}
+  .mgrQty {margin:0 0 4px;gap:2px;grid-column:1/-1}
+  #managerDesk .mgrQty button {min-height:30px}
+  .mgrGoods strong,.mgrGoods small {grid-column:1/-1}
+  .mgrLoad #van {width:94px}
+  .mgrScore {margin:4px 0;padding:4px}
+  .mgrReceipt span {padding:1px}
+  #mgrBody p.mgrFine {margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce) { #managerDesk[open] {animation:none} }
+@media(max-width:450px) {
+  #mgrButtons:has(button:nth-child(3)) {gap:5px;padding-inline:6px}
+  #mgrButtons:has(button:nth-child(3)) button {font-size:14px;padding-inline:2px}
+}
