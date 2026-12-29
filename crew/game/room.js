@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { runTeam, startTeam, syncTeam, allows, postFor } from './jobs/dispatch.js';
 import { eligible, isPreviewHost, releaseDesk } from './jobs/management.js';
 import { E, Q } from './engine.js';
 import { attach, save, release } from './server/players.js';
@@ -10,6 +11,10 @@ export function tick(room, now) {
   if (owner != null && !isPreviewHost(room, owner) &&
       (room.s.office.practiceUntil || !eligible(room.players[owner].p))) {
     releaseDesk(room.s, owner);
+  }
+  // Managers who already held the keys before the live desk update.
+  if (room.s.office?.owner != null && !room.s.ops && !room.s.done) {
+    startTeam(room.s, room.q, owner, room.players);
   }
   if (!room.q.nextOrder) {
     const legacy = room.q.jobs.filter(j => Q.counters[j.type]);
@@ -32,6 +37,7 @@ export function tick(room, now) {
   if (q.started && !s.done && now > room.clock) {
     attach(room, 0);
     E.advance(s, (now - room.clock) / 1000);
+    runTeam(s, q, room.players);
     Q.sync(q, s);
     save(room, 0);
   }
@@ -62,6 +68,33 @@ export function snapshot(room, i, now) {
   });
   Object.assign(s.p, identity(a));
   delete s.officeSerial;
+  if (s.ops) syncTeam(s, players);
+  delete s.unitSerial;
+  delete s.issueSerial;
+  if (s.ops) {
+    if (s.ops.owner === i && !s.ops.incident?.sent) delete s.ops.incident;
+    if (s.ops.owner !== i) {
+      const { units, incident } = s.ops;
+      const unit = units[i];
+      if (incident?.seat === i) s.incident = incident;
+      if (unit.reply?.until > s.t) s.support = unit.reply;
+      if (unit.post !== 'flex') {
+        s.lane = unit.post;
+        if (unit.post !== 'assembly') {
+          q.tickets = Q.meals(q).map(({ orderId, live, parts }) => ({
+            orderId, live, parts: parts.filter(t => !t.extra && postFor(t) === unit.post)
+          })).filter(m => m.parts.length);
+        }
+        q.jobs = q.jobs.filter(j => allows(unit.post, j));
+        q.history = q.history.filter(j => allows(unit.post, j));
+        delete q.waiting;
+        delete s.claims;
+        delete s.claimedTarget;
+      }
+      s.relief = units.filter(u => !u.human).map(({ seat, name, x, y }) => ({ seat, name, x, y }));
+      delete s.ops;
+    }
+  }
   if (isPreviewHost(room, i)) s.previewHost = true;
   // Teammates see the role, never another player's private planning screen.
   if (!eligible(a.p, s.previewHost)) delete s.office;

@@ -41,6 +41,7 @@ function paperView() {
   if (runtime.paper) {
     const rows = [['Jobs finished', m.jobs], ['Your points', '+' + m.points], ['Orders handed over', m.orders], ['Restocks', m.restocks], ['Cart assists', m.assists], ['Cartons still out', m.cartons], ['Team orders', m.teamOrders], ['Guest satisfaction', m.mood + '%']];
     if (m.lobby) rows.push(['Guests greeted', m.lobby.waves], ['Tips between guests', m.lobby.shared], ['Trays guests cleared', m.lobby.returned], ['Left without a seat', m.lobby.away]);
+    if (m.supported || m.unanswered) rows.push(['Crew supported', m.supported || 0], ['Calls missed', m.unanswered || 0]);
     if (m.plans) rows.push(['Plans filed', m.plans], ['Last plan', m.lastPlan + '/100'], ['Blocks covered', m.covered + '/3'], ['Short units', m.short], ['Excess cases', m.extra]);
     $('memoRows').replaceChildren(...rows.map(([name, value]) => {
       const div = document.createElement('div'),

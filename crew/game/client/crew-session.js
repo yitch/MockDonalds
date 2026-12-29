@@ -38,6 +38,12 @@ function applyState(data, op) {
   const wasDone = runtime.quests.active?.done,
     prior = runtime.partner?.online;
   const previous = runtime.quests.active?.jobId;
+  if (runtime.s.lane !== data.s.lane) {
+    ++runtime.walkToken;
+    runtime.guideId = null;
+    runtime.feedback = { kind: 'info', text: 'Check the board for open jobs.' };
+    closePanels();
+  }
   runtime.s = data.s;
   runtime.quests = data.q;
   runtime.mates = data.others || [];

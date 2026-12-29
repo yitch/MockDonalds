@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { syncTeam } from '../jobs/dispatch.js';
 import { releaseDesk } from '../jobs/management.js';
 import { E, Q } from '../engine.js';
 
@@ -41,7 +42,8 @@ export function join(room, now, nick = "") {
   const i = [1, 2, 3].find(i => !room.players[i] || room.players[i].vacant);
   if (i == null) return -1;
   room.players[i] = seat(i, now, nick);
-  E.setBuddy(room.s, room.players.filter(b => !b.vacant && b.seen && !b.memo).length === 1);
+  syncTeam(room.s, room.players);
+  E.setBuddy(room.s, !room.s.ops && room.players.filter(b => !b.vacant && b.seen && !b.memo).length === 1);
   Q.stats({
     ...room.s,
     p: room.players[i].p
@@ -60,7 +62,7 @@ function attach(room, i) {
   s.steps = a.steps;
   s.message = '';
   s.claims = q.jobs.filter(j => (j.owner != null || j.queuedBy != null) && !j.closed).map(j => j.target);
-  E.setBuddy(s, players.filter(b => !b.vacant && b.seen && !b.memo).length === 1);
+  E.setBuddy(s, !s.ops && players.filter(b => !b.vacant && b.seen && !b.memo).length === 1);
   E.population(s);
   s.p.nick = a.nick;
   s.otherTrays = players.filter((p, k) => k !== i && p.tray.source).map(p => p.tray.source);
@@ -150,5 +152,7 @@ export function release(room, i) {
     active: null,
     seen: 0
   });
+  syncTeam(s, room.players);
+  E.setBuddy(s, !s.ops && room.players.filter(b => !b.vacant && b.seen && !b.memo).length === 1);
 }
 export { seat, attach, detach, save };

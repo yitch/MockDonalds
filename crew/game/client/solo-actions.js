@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { runTeam, soloTeam } from '../jobs/dispatch.js';
 import { render } from './hud.js';
 import { $ } from './dom.js';
 import { headToStation } from './kitchen.js';
@@ -88,6 +89,7 @@ function equipLocal(k, hand) {
 function updateLocal() {
   if (!runtime.s.done) Q.expireOrder(Q.activeJob(runtime.quests), runtime.s.p, Date.now());
   Q.update(runtime.quests, runtime.s);
+  runTeam(runtime.s, runtime.quests, soloTeam(runtime.s, runtime.quests));
   Q.sync(runtime.quests, runtime.s);
   if (Q.takeNext(runtime.quests, runtime.s)) {
     ++runtime.walkToken;

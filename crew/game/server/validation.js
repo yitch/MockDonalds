@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { posts } from '../jobs/dispatch.js';
 import { MANAGER_PLAYTEST } from '../version.js';
 import { validPlan } from '../jobs/management.js';
 import { E, Q } from '../engine.js';
@@ -23,6 +24,13 @@ export function valid(b) {
   if (!num(b.seq)) return false;
   const fields = (...keys) => exact(b, 'op', 'room', 'seq', ...keys);
   switch (b.op) {
+    case 'assign':
+      return fields('unit', 'post') && num(b.unit) && typeof b.post === 'string' && Object.hasOwn(posts, b.post);
+    case 'complain':
+    case 'dismiss':
+      return fields('issue') && num(b.issue);
+    case 'resolveCase':
+      return fields('issue', 'choice') && num(b.issue) && ['cover', 'listen'].includes(b.choice);
     case 'practice':
       return MANAGER_PLAYTEST && fields();
     case 'manage':

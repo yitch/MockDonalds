@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { stationAllowed } from '../jobs/dispatch.js';
 import { $, multiplayer } from './dom.js';
 import { enqueue } from './crew-network.js';
 import { perform } from './solo-actions.js';
@@ -15,7 +16,7 @@ import { E, Q } from '../engine.js';
 // Prefer a usable fixture, even if a different job is pinned.
 function near() {
   const p = runtime.s.p,
-    nearby = E.fixtures.filter(f => E.adjacent(runtime.s, f.id) && f.id !== 'pickup');
+    nearby = E.fixtures.filter(f => E.adjacent(runtime.s, f.id) && f.id !== 'pickup' && stationAllowed(runtime.s.lane, f.id));
   const score = f => {
     if (f.id === 'bin' && p.inv.trayDirty || f.id === 'trayReturn' && p.inv.trayEmpty || f.id === 'waste' && p.inv.bag) return 6;
     if (f.kind === 'table' && runtime.s.tables[f.id] && p.equipped === 'blue' || f.id === 'spill' && p.inv.mop || f.id === 'wash' && p.dirty || f.id === 'bin' && !runtime.s.binLined && p.inv.liner) return 5;
@@ -55,6 +56,11 @@ function interact(id) {
       kind: 'blocked',
       text: 'Move next to a table or station.'
     };
+    render();
+    return;
+  }
+  if (!stationAllowed(runtime.s.lane, f.id)) {
+    runtime.feedback = { kind: 'blocked', text: 'Station unavailable. Check your jobs.' };
     render();
     return;
   }

@@ -4,7 +4,7 @@ import { counters, sizes } from './stations.js';
 import { record } from './jobs.js';
 
 function meals(q) {
-  return q.jobs.filter(j => j.type === 'pack' && !j.closed).sort((a, b) => Number(!!b.live) - Number(!!a.live) || a.orderId - b.orderId);
+  return q.tickets ?? q.jobs.filter(j => j.type === 'pack' && !j.closed).sort((a, b) => Number(!!b.live) - Number(!!a.live) || a.orderId - b.orderId);
 }
 // Promote a customer's order only into an untouched ticket slot.
 

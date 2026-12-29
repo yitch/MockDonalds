@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { buildOperations, drawOperations, refreshOperations, workerNotice, updateDeskClock } from './operations.js';
+import { dispatchAction, soloTeam } from '../jobs/dispatch.js';
 import { $, multiplayer } from './dom.js';
 import { runtime as r } from './state.js';
 import { stopKeys, leaveBoard } from './keyboard.js';
@@ -49,6 +51,8 @@ function show(section, title, hint) {
   controls.replaceChildren();
   body.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
+  updateDeskClock(page);
+  $('crewCall').hidden = true;
 }
 
 // Only fixed artwork, menu strings and bounded numbers enter the templates.
@@ -64,10 +68,22 @@ function offer() {
   offerTaken = r.s.office?.owner != null;
   body.insertAdjacentHTML('beforeend', offerTaken ?
     '<p>A teammate has the keys. You can take over when they return them.</p>' :
-    '<p>Want to be shift manager? Plan breaks, load the delivery truck and keep your crew ready for the rush.</p>');
+    '<p>Want to be shift manager? Direct the crew, handle complaints and finish your paperwork while the shift runs.</p>');
   note.textContent = 'You can change roles later in the game menu.';
   button('Stay on staff', () => dialog.close());
   if (!offerTaken) button('Be manager', () => send({ op: 'manage' }), 'mgrPrimary');
+}
+
+function operations() {
+  show('ops', 'Shift command');
+  $('mgrStep').textContent = 'Shift command';
+  button('Return keys', () => send({ op: 'staff' }));
+  button('Paperwork', () => {
+    if (r.s.office.report && !jobsLeft(r.s, r.quests)) send({ op: 'manage' });
+    else begin();
+  }, 'mgrPrimary').id = 'opsPaper';
+  buildOperations(body, send);
+  note.textContent = 'Pick a worker, then a station. Assigned NPCs work faster. Flex opens all stations.';
 }
 
 function begin() {
@@ -76,10 +92,11 @@ function begin() {
   if (!draft || draft.id !== desk.id || draft.room !== r.session || draft.profile !== r.s.p.profile) {
     draft = { id: desk.id, room: r.session, profile: r.s.p.profile, breaks: [-1, -1, -1], cases: [0, 0, 0] };
   }
-  rota();
+  if (draft.delivery) logistics(); else rota();
 }
 
 function rota() {
+  draft.delivery = false;
   const { event, rates } = r.s.office;
   const rush = events[event];
   show('rota', rush.name + ' rota', (r.s.office.practiceUntil ? 'Practice uses sample stock. ' : '') + 'Tap one break per relief worker. Keep each block at or above its meal target.');
@@ -122,6 +139,7 @@ function rota() {
 }
 
 function logistics() {
+  draft.delivery = true;
   const { items, event } = r.s.office;
   show('truck', 'Load the truck', 'Use the three sample days to estimate average sales. ' + events[event].clue);
   const cards = items.map(({ history, booked, onHand }, i) =>
@@ -180,7 +198,7 @@ function report() {
   if (preview() && left) button('Practice', () => send({ op: 'practice' }));
   remainingJobs = left;
   if (!left) button('Next rush', () => send({ op: 'manage' }), 'mgrPrimary');
-  else button('Back to floor', () => dialog.close(), 'mgrPrimary');
+  else button('Live floor', operations, 'mgrPrimary');
   note.textContent = left ? 'Next plan after ' + left + ' more crew job' + (left === 1 ? '.' : 's.') : 'A new brief is ready.';
 }
 
@@ -190,13 +208,26 @@ async function send(cmd) {
   dialog.setAttribute('aria-busy', 'true');
   note.textContent = 'Filing…';
   try {
-    let ok;
-    if (multiplayer) ok = await enqueue(cmd);
-    else {
+    let ok, feedback;
+    const onFloor = cmd.op === 'assign' || cmd.op === 'resolveCase';
+    const takingKeys = cmd.op === 'manage' && !ownsDesk();
+    if (multiplayer) {
+      ok = await enqueue(cmd);
+      feedback = r.feedback.text;
+    } else if (onFloor) {
+      ({ ok, feedback } = dispatchAction(r.s, r.quests, soloTeam(r.s, r.quests), r.me, cmd));
+      render();
+    } else {
       ok = manage({ s: r.s, q: r.quests, player: r.s.p, seat: r.me, crew: [r.s.p], preview: preview() }, cmd).ok;
       render();
     }
     if (!dialog.open) return;
+    if (onFloor && r.s.ops) {
+      refreshOperations();
+      drawOperations();
+      note.textContent = feedback || 'Check the floor and try again.';
+      return;
+    }
     if (!ok) {
       if (cmd.op === 'manage' && !ownsDesk()) offer();
       note.textContent = 'Couldn’t file that change. Reopen the office to check the latest shift.';
@@ -205,7 +236,8 @@ async function send(cmd) {
     if (cmd.op === 'staff') {
       draft = null;
       dialog.close();
-    } else begin();
+    } else if (takingKeys) operations();
+    else begin();
   } finally {
     busy = false;
     dialog.removeAttribute('aria-busy');
@@ -220,11 +252,13 @@ function enter() {
   document.documentElement.dataset.menu = document.documentElement.dataset.inspect = 'closed';
   $('mobileMenu').setAttribute('aria-expanded', 'false');
   $('inspectToggle').setAttribute('aria-expanded', 'false');
-  if (ownsDesk()) begin();
+  if (ownsDesk() && r.s.ops) operations();
+  else if (ownsDesk()) begin();
   else offer();
 }
 
 export function syncOffice() {
+  workerNotice(enter);
   const available = !r.s.done && !r.paper && (!multiplayer || !!r.session) && eligible(r.s.p, preview());
   const entry = $('officeButton');
   entry.hidden = !available;
@@ -236,7 +270,12 @@ export function syncOffice() {
   const desk = r.s.office;
   entry.textContent = ownsDesk() ? '★ Manager’s desk' : 'Open promotion letter';
   if (dialog.open) {
+    updateDeskClock(page);
     if (busy) return;
+    if (page === 'ops' && ownsDesk() && r.s.ops) {
+      refreshOperations();
+      return;
+    }
     if (page !== 'offer' && !ownsDesk()) dialog.close();
     else if (ownsDesk() && (page === 'offer' || (page === 'report') !== !!desk.report || draft?.id !== desk.id && !desk.report)) begin();
     else if (page === 'offer' && offerTaken !== (desk?.owner != null)) offer();
@@ -264,6 +303,10 @@ export function bindManager() {
   for (const panel of document.querySelectorAll('dialog:not(#managerDesk)')) {
     panel.addEventListener('close', () => { if (!dialog.open) syncOffice(); });
   }
+  $('mgrLive').onclick = () => {
+    if (page !== 'ops') operations();
+    else $('opsCall').scrollIntoView({ block: 'nearest' });
+  };
   $('officeButton').onclick = enter;
   $('officeClose').onclick = () => { if (!busy) dialog.close(); };
   dialog.oncancel = event => { if (busy) event.preventDefault(); };

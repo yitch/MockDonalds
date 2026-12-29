@@ -97,6 +97,12 @@ function renderJobs() {
   $('mobileJobs').textContent = '! ' + jobs.length + ' jobs' + (late ? ' · ' + late + ' late' : '');
   $('mobileJobs').style.color = late ? '#a23328' : '';
   $('jobSummary').textContent = '! ' + jobs.length + ' FLOOR JOBS' + (late ? ' · ' + late + ' OVERDUE' : '') + (jobs.length ? ' · ' + timeLabel(jobs[0]) + ' earliest' : '');
+  const kitchenOnly = runtime.s.lane && runtime.s.lane !== 'floor';
+  if (kitchenOnly) {
+    $('mobileJobs').textContent = all.length + ' jobs';
+    $('jobSummary').textContent = all.length + ' KITCHEN JOBS';
+  }
+  $('jobList').hidden = !!kitchenOnly;
   $('jobSummary').dataset.urgency = late ? 'late' : jobs.some(j => urgency(j) === 'urgent') ? 'urgent' : 'normal';
   const html = jobs.map(j => {
     const selected = runtime.quests.active?.jobId === j.id && !runtime.quests.active.done,

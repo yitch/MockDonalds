@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { soloTeam, startTeam } from './dispatch.js';
+import { E } from '../simulation/index.js';
 import { MANAGER_PLAYTEST } from '../version.js';
 import { rank, stats } from './progression.js';
 import { menu } from './orders.js';
@@ -76,6 +78,8 @@ export function releaseDesk(s, seat) {
   if (s.office?.owner !== seat) return;
   if (s.office.prior) s.office = s.office.prior;
   s.office.owner = null;
+  delete s.ops;
+  E.setBuddy(s, true);
 }
 
 function evaluate(desk, plan) {
@@ -98,7 +102,7 @@ function evaluate(desk, plan) {
 
 // Called on the authoritative room state in co-op and on local state in solo.
 // Dispatch is atomic. Replaying, changing seats or rejoining cannot double pay.
-export function manage({ s, q, player, crew, seat, preview }, cmd) {
+export function manage({ s, q, player, crew, seat, preview, players }, cmd) {
   const fail = feedback => ({ ok: false, feedback });
   if (s.done || !eligible(player, preview)) return fail('The office is unavailable.');
   let desk = s.office;
@@ -109,6 +113,7 @@ export function manage({ s, q, player, crew, seat, preview }, cmd) {
       desk = s.office = brief(s, q, s.officeSerial);
     }
     desk.owner = seat;
+    startTeam(s, q, seat, players || soloTeam(s, q));
     return { ok: true, feedback: 'You have the office keys.' };
   }
   if (desk?.owner !== seat || desk.shift !== s.shiftNumber) return fail('Take the keys first.');
@@ -133,6 +138,9 @@ export function manage({ s, q, player, crew, seat, preview }, cmd) {
   }
   report.nextAt = (q.finished || 0) + jobsPerPlan;
   report.energy = report.covered * 3;
+  for (const bot of s.ops?.units || []) {
+    if (!bot.human) bot.energy = Math.min(100, bot.energy + report.energy);
+  }
   for (const member of crew) member.energy = Math.min(100, member.energy + report.energy);
   for (const [i, item] of products.entries()) {
     const count = stockState(s, item).count;

@@ -177,3 +177,77 @@
   #mgrButtons:has(button:nth-child(3)) {gap:5px;padding-inline:6px}
   #mgrButtons:has(button:nth-child(3)) button {font-size:14px;padding-inline:2px}
 }
+
+/* Shift command */
+#managerDesk[data-page=ops] {width:min(830px,97vw)}
+#managerDesk[data-page=ops] #mgrBody {padding:12px 16px 8px}
+#managerDesk[data-page=ops] h2 {position:absolute;clip-path:inset(100%)}
+#managerDesk #mgrLive {margin-right:auto; color:#fff6cd; background:#10433b; border:1px solid #ffedb577; font-size:15px; font-variant-numeric:tabular-nums; min-height:33px; padding:4px 10px; box-shadow:none}
+#managerDesk #mgrLive[data-alarm=true] {color:#441e10;background:#ffcf52}
+#managerDesk [hidden],#crewCall[hidden],#crewCall button[hidden],#ordersBtn[hidden] {display:none!important}
+.opsStats {display:flex;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums;color:#5a3828;font-size:16px;margin:0 2px 8px}
+.opsStats b:last-child {color:#18574c}
+.opsBoard {display:grid;grid-template-columns:minmax(0,1.74fr) minmax(0,1fr);gap:11px}
+.opsView {background:#242825;border:3px solid #36231e;border-radius:12px;overflow:hidden;align-self:center}
+#opsMap {width:100%;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
+#opsRoster {display:grid;grid-template-rows:repeat(3,1fr);gap:9px}
+#managerDesk #opsRoster button {display:flex;gap:10px;align-items:center;text-align:left;padding:8px;min-width:0;overflow:hidden}
+#opsRoster svg {width:22%;max-width:55px}
+#opsRoster span {min-width:0;flex:1}
+#opsRoster b,#managerDesk #opsRoster small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#managerDesk #opsRoster small {margin-top:4px}
+#opsRoster progress {display:block;width:100%;height:8px;accent-color:#1f7661;margin-top:6px}
+#opsPosts {grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#managerDesk #opsPosts button {padding:4px 2px;min-height:44px;font-size:15px}
+#managerDesk #opsRoster button[aria-pressed=true] {background:#ffda68;color:#402913}
+#managerDesk #opsPosts button[aria-pressed=true] {background:#18574c;color:#fff5d9}
+#opsPosts b {border-radius:5px;color:#fff6d7;background:#6c5144;display:inline-block;padding:3px 5px;font-size:13px}
+#opsPosts [data-wait=true] b {background:#b33820;color:#fff}
+#opsCall {margin-top:12px;display:flex;gap:6px;align-items:center;padding:8px 10px;background:#e0ecd7;color:#18574c;font-size:15px;border-radius:8px;font-weight:800}
+#opsCall[data-active=true] {background:#ffdfc2;color:#782713;border:1px solid #d08653}
+#opsCall span {flex:1}
+#managerDesk #opsCall button {font-size:14px;min-height:42px;padding:5px 9px}
+#managerDesk[data-page=ops] #mgrButtons {padding:9px 16px 14px}
+#managerDesk[data-page=ops] #mgrNote {padding:6px 16px;font-size:14px}
+#crewCall {position:fixed;z-index:9999;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:12px;background:#ffecb4;color:#432218;border:2px solid #42251a;box-shadow:0 4px 0 #41281c;width:max-content;max-width:min(95vw,530px);font:750 15px/1.2 system-ui}
+#crewCall button {flex:none;border-radius:8px;padding:8px;background:#1b574f;color:white;border:0;font:bold 14px system-ui;min-height:39px}
+#crewCall button:last-child {background:#fffafa;color:#4a2417}
+@media(max-width:590px) {
+  #managerDesk[data-page=ops] #mgrBody {padding:7px 9px}
+  #managerDesk #mgrLive {font-size:13px;padding-inline:6px}
+  #managerDesk #mgrStep {font-size:12px}
+  .opsStats {font-size:14px;margin-bottom:5px}
+  .opsBoard {grid-template-columns:minmax(0,1fr);gap:7px}
+  .opsView {width:min(100%,42dvh);justify-self:center}
+  #opsRoster {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;gap:5px}
+  #managerDesk #opsRoster button {padding:6px 4px;text-align:center;font-size:13px}
+  #opsRoster svg {display:none}
+  #managerDesk #opsRoster small {font-size:12px}
+  #opsPosts {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #managerDesk #opsPosts button {min-height:38px;font-size:14px}
+  #opsCall {margin-top:8px;font-size:13px;padding:6px}
+  #managerDesk #opsCall small {font-size:12px}
+  #managerDesk #opsCall button {font-size:13px;padding:4px}
+  #managerDesk[data-page=ops] #mgrNote {padding:5px 9px;font-size:13px}
+  #managerDesk[data-page=ops] #mgrButtons {padding:7px 9px 10px}
+  #crewCall {font-size:13px;padding:6px;gap:4px}
+  #crewCall button {font-size:13px;padding:5px}
+}
+@media(max-height:570px) and (min-width:591px) {
+  #managerDesk[data-page=ops] #mgrBody {padding:4px 10px}
+  .opsBoard {grid-template-columns: minmax(0,1.3fr) 1fr 1fr;gap:8px}
+  .opsView {max-width:64dvh;justify-self:center}
+  #opsPosts {grid-column:auto;grid-template-columns:repeat(2,1fr);gap:5px}
+  #opsRoster {gap:5px}
+  #managerDesk #opsRoster button {padding:3px 5px;font-size:13px;gap:5px}
+  #managerDesk #opsRoster small {margin-top:1px;font-size:12px}
+  #opsRoster progress {height:5px;margin-top:2px}
+  #opsRoster svg {max-width:32px}
+  #managerDesk #opsPosts button {font-size:13px;min-height:36px}
+  .opsStats {margin:0 0 4px;font-size:13px}
+  #opsCall {margin-top:5px;padding:3px 6px;font-size:13px}
+  #managerDesk #opsCall button {font-size:12px;min-height:30px;padding:2px 7px}
+  #managerDesk #opsCall small {display:inline;margin-left:6px;font-size:12px}
+  #managerDesk[data-page=ops] #mgrNote {padding:2px 7px;font-size:12px}
+  #managerDesk[data-page=ops] #mgrButtons {padding:4px 10px 7px}
+}

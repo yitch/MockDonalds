@@ -24,3 +24,9 @@ Report concerns privately to the maintainer with the release number, affected ro
 The manager playtest is public while `MANAGER_PLAYTEST` is enabled in `game/version.js`. Add `?playtest=manager` to solo or the lobby. Anyone can create a fresh test room. Only the creating host gets the trial role there. A guest still earns their own promotion. The role grants gameplay actions only. Room admission, invitations and customer access remain separate.
 
 For general release, set the flag to `false`, bump `VERSION`, regenerate Pages, run verification and redeploy the Worker and solo build together. Ordinary play continues to use earned XP. The server checks eligibility, ownership, round ID, case limits and cooldown independently of the UI. Offline copies run entirely on the player's device and cannot grant multiplayer XP or staff permissions. Already downloaded copies cannot be remotely revoked.
+
+## Station access and crew support
+
+The server checks the current office owner, the current occupant identifier and a fixed set of stations. A reassigned worker receives filtered jobs and tickets. The server also checks direct actions and queued jobs. The current client can infer its own allowed station. The quiet handoff is a gameplay choice and provides no secrecy guarantee against inspection of the client. Returning the keys clears restrictions.
+
+Guest incidents use preset fictional situations. They never quote or identify online customers. A worker may escalate only their current incident. The manager receives the case after escalation. There is no player-authored complaint text. A consumed, expired or replaced case cannot pay out again.

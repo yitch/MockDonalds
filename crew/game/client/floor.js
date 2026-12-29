@@ -84,6 +84,12 @@ function draw() {
   }
   drawRegulars();
   sprite(10 * T, 2 * T, '#ba835f', '#30383d', '#24282e', 'down', 28);
+  for (const u of runtime.s.relief || runtime.s.ops?.units || []) {
+    if (u.human) continue;
+    const x = u.x * T, y = u.y * T;
+    sprite(x, y, ['#a56442','#f3bb87','#985232','#e49b66'][u.seat], '#286459', '#36211f', 'down', 25);
+    mapLabel(u.name, x + 16, y - 3, '#18574c', '#fff5cf', 9);
+  }
   if (multiplayer) drawPartner();
   drawNearbyMeters();
   drawJobAlerts(target);

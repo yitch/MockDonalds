@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-iDfVv92pfVEq0kY3R/otsgm57h1RO4KMMSSy0GjGOhI='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-DAUtNnnP8NfZ7gAd7g9Bi2ldkC1hKuNq4M1cZlTtJQY='">
 <title>MockDonald's · First Shift</title>
 <style>* {
   box-sizing: border-box;
@@ -5290,13 +5290,87 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   #mgrButtons:has(button:nth-child(3)) {gap:5px;padding-inline:6px}
   #mgrButtons:has(button:nth-child(3)) button {font-size:14px;padding-inline:2px}
 }
+
+/* Shift command */
+#managerDesk[data-page=ops] {width:min(830px,97vw)}
+#managerDesk[data-page=ops] #mgrBody {padding:12px 16px 8px}
+#managerDesk[data-page=ops] h2 {position:absolute;clip-path:inset(100%)}
+#managerDesk #mgrLive {margin-right:auto; color:#fff6cd; background:#10433b; border:1px solid #ffedb577; font-size:15px; font-variant-numeric:tabular-nums; min-height:33px; padding:4px 10px; box-shadow:none}
+#managerDesk #mgrLive[data-alarm=true] {color:#441e10;background:#ffcf52}
+#managerDesk [hidden],#crewCall[hidden],#crewCall button[hidden],#ordersBtn[hidden] {display:none!important}
+.opsStats {display:flex;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums;color:#5a3828;font-size:16px;margin:0 2px 8px}
+.opsStats b:last-child {color:#18574c}
+.opsBoard {display:grid;grid-template-columns:minmax(0,1.74fr) minmax(0,1fr);gap:11px}
+.opsView {background:#242825;border:3px solid #36231e;border-radius:12px;overflow:hidden;align-self:center}
+#opsMap {width:100%;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
+#opsRoster {display:grid;grid-template-rows:repeat(3,1fr);gap:9px}
+#managerDesk #opsRoster button {display:flex;gap:10px;align-items:center;text-align:left;padding:8px;min-width:0;overflow:hidden}
+#opsRoster svg {width:22%;max-width:55px}
+#opsRoster span {min-width:0;flex:1}
+#opsRoster b,#managerDesk #opsRoster small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#managerDesk #opsRoster small {margin-top:4px}
+#opsRoster progress {display:block;width:100%;height:8px;accent-color:#1f7661;margin-top:6px}
+#opsPosts {grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#managerDesk #opsPosts button {padding:4px 2px;min-height:44px;font-size:15px}
+#managerDesk #opsRoster button[aria-pressed=true] {background:#ffda68;color:#402913}
+#managerDesk #opsPosts button[aria-pressed=true] {background:#18574c;color:#fff5d9}
+#opsPosts b {border-radius:5px;color:#fff6d7;background:#6c5144;display:inline-block;padding:3px 5px;font-size:13px}
+#opsPosts [data-wait=true] b {background:#b33820;color:#fff}
+#opsCall {margin-top:12px;display:flex;gap:6px;align-items:center;padding:8px 10px;background:#e0ecd7;color:#18574c;font-size:15px;border-radius:8px;font-weight:800}
+#opsCall[data-active=true] {background:#ffdfc2;color:#782713;border:1px solid #d08653}
+#opsCall span {flex:1}
+#managerDesk #opsCall button {font-size:14px;min-height:42px;padding:5px 9px}
+#managerDesk[data-page=ops] #mgrButtons {padding:9px 16px 14px}
+#managerDesk[data-page=ops] #mgrNote {padding:6px 16px;font-size:14px}
+#crewCall {position:fixed;z-index:9999;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:12px;background:#ffecb4;color:#432218;border:2px solid #42251a;box-shadow:0 4px 0 #41281c;width:max-content;max-width:min(95vw,530px);font:750 15px/1.2 system-ui}
+#crewCall button {flex:none;border-radius:8px;padding:8px;background:#1b574f;color:white;border:0;font:bold 14px system-ui;min-height:39px}
+#crewCall button:last-child {background:#fffafa;color:#4a2417}
+@media(max-width:590px) {
+  #managerDesk[data-page=ops] #mgrBody {padding:7px 9px}
+  #managerDesk #mgrLive {font-size:13px;padding-inline:6px}
+  #managerDesk #mgrStep {font-size:12px}
+  .opsStats {font-size:14px;margin-bottom:5px}
+  .opsBoard {grid-template-columns:minmax(0,1fr);gap:7px}
+  .opsView {width:min(100%,42dvh);justify-self:center}
+  #opsRoster {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;gap:5px}
+  #managerDesk #opsRoster button {padding:6px 4px;text-align:center;font-size:13px}
+  #opsRoster svg {display:none}
+  #managerDesk #opsRoster small {font-size:12px}
+  #opsPosts {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #managerDesk #opsPosts button {min-height:38px;font-size:14px}
+  #opsCall {margin-top:8px;font-size:13px;padding:6px}
+  #managerDesk #opsCall small {font-size:12px}
+  #managerDesk #opsCall button {font-size:13px;padding:4px}
+  #managerDesk[data-page=ops] #mgrNote {padding:5px 9px;font-size:13px}
+  #managerDesk[data-page=ops] #mgrButtons {padding:7px 9px 10px}
+  #crewCall {font-size:13px;padding:6px;gap:4px}
+  #crewCall button {font-size:13px;padding:5px}
+}
+@media(max-height:570px) and (min-width:591px) {
+  #managerDesk[data-page=ops] #mgrBody {padding:4px 10px}
+  .opsBoard {grid-template-columns: minmax(0,1.3fr) 1fr 1fr;gap:8px}
+  .opsView {max-width:64dvh;justify-self:center}
+  #opsPosts {grid-column:auto;grid-template-columns:repeat(2,1fr);gap:5px}
+  #opsRoster {gap:5px}
+  #managerDesk #opsRoster button {padding:3px 5px;font-size:13px;gap:5px}
+  #managerDesk #opsRoster small {margin-top:1px;font-size:12px}
+  #opsRoster progress {height:5px;margin-top:2px}
+  #opsRoster svg {max-width:32px}
+  #managerDesk #opsPosts button {font-size:13px;min-height:36px}
+  .opsStats {margin:0 0 4px;font-size:13px}
+  #opsCall {margin-top:5px;padding:3px 6px;font-size:13px}
+  #managerDesk #opsCall button {font-size:12px;min-height:30px;padding:2px 7px}
+  #managerDesk #opsCall small {display:inline;margin-left:6px;font-size:12px}
+  #managerDesk[data-page=ops] #mgrNote {padding:2px 7px;font-size:12px}
+  #managerDesk[data-page=ops] #mgrButtons {padding:4px 10px 7px}
+}
 </style>
 </head>
 <body>
 <main>
 <header>
 <div>
-<small>DEVELOPMENT BUILD / 0.0.33</small>
+<small>DEVELOPMENT BUILD / 0.0.34</small>
 <h1>MockDonald's · First Shift</h1>
 </div>
 <span>Lobby crew · Singapore <span id="modeBadge">Controls</span>
@@ -5314,7 +5388,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 </div>
 <nav id="mobileBar" aria-label="Game controls">
 
-<div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.33</small>
+<div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.34</small>
 
 
 </div>
@@ -5530,7 +5604,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 <button id="menuName">Name &amp; emoji</button>
 
 <a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a>
-<p id="menuHelp">v0.0.33 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. Both start when you accept a job and pause in this menu.</p>
+<p id="menuHelp">v0.0.34 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. Both start when you accept a job and pause in this menu.</p>
 
 
 <section id="questPanel" class="panel" aria-label="Active quest">
@@ -5625,9 +5699,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 </button>
 </div>
 </dialog>
+<aside id="crewCall" role="status" hidden><span></span><button></button><button>Let it go</button></aside>
 <dialog id="managerDesk" aria-labelledby="officeTitle">
   <div class="mgrHead">
-    <span id="mgrTag"></span><span id="mgrStep"></span>
+    <button hidden id="mgrLive"></button><span id="mgrTag"></span><span id="mgrStep"></span>
     <button id="officeClose" aria-label="Close office">×</button>
   </div>
   <article id="mgrBody"></article>
@@ -5751,7 +5826,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   </section>
  </div>
 </dialog>
-<script>// MockDonald’s 0.0.33 · AGPL-3.0-only
+<script>// MockDonald’s 0.0.34 · AGPL-3.0-only
 "use strict";
 (() => {
   // game/client/dom.js
@@ -5976,7 +6051,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }];
 
   // game/version.js
-  var VERSION = "0.0.33";
+  var VERSION = "0.0.34";
   var MANAGER_PLAYTEST = true;
 
   // game/simulation/regulars.js
@@ -7270,8 +7345,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     const shelf = step("Place on shelf");
     if (j.type === "pack") {
       const choices = j.parts.map((p) => (p.extra ? "Add " : "Pull ") + p.name);
-      const available = j.parts.findIndex((p) => p.state === "ready");
-      const steps = j.parts.map((p, i) => step(i < (j.prep?.index || 0) ? "Packed" : available < 0 ? "Waiting for food" : choices[available], choices));
+      const available2 = j.parts.findIndex((p) => p.state === "ready");
+      const steps = j.parts.map((p, i) => step(i < (j.prep?.index || 0) ? "Packed" : available2 < 0 ? "Waiting for food" : choices[available2], choices));
       return {
         name: "Pack #" + j.orderId,
         steps: [...steps, step("Hand over order")]
@@ -7406,7 +7481,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 
   // game/jobs/orders.js
   function meals(q) {
-    return q.jobs.filter((j) => j.type === "pack" && !j.closed).sort((a, b) => Number(!!b.live) - Number(!!a.live) || a.orderId - b.orderId);
+    return q.tickets ?? q.jobs.filter((j) => j.type === "pack" && !j.closed).sort((a, b) => Number(!!b.live) - Number(!!a.live) || a.orderId - b.orderId);
   }
   function menu(variant) {
     const burger = Math.floor(variant / 18), fries = Math.floor(variant / 6) % 3, drink = [0, 3, 2, 4, 1, 5][variant % 6];
@@ -7994,8 +8069,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (!E.act(s, id)) return false;
     q.started = true;
     if (!j || dumping) return true;
-    const complete = j.type === "table" ? s.tables[target] === 0 : j.type === "spill" ? !s.spill : j.type === "toilet" ? !s.toilet : j.type === "shelf" ? !s.inside : j.type === "bin" && s.binLined && s.bin < 80;
-    if (complete) {
+    const complete2 = j.type === "table" ? s.tables[target] === 0 : j.type === "spill" ? !s.spill : j.type === "toilet" ? !s.toilet : j.type === "shelf" ? !s.inside : j.type === "bin" && s.binLined && s.bin < 80;
+    if (complete2) {
       const a = j.quest ??= {
         jobId: j.id,
         type: j.type,
@@ -8275,6 +8350,343 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     failed: 0
   };
 
+  // game/client/drawing.js
+  var T = 32;
+  var rect = (x, y, w, h, col) => {
+    c.fillStyle = col;
+    c.fillRect(x, y, w, h);
+  };
+  function ellipse(x, y, rx, ry, fill, stroke = null) {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    c.fillStyle = fill;
+    c.fill();
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = 1;
+      c.stroke();
+    }
+  }
+  function line2(x, y, x2, y2, color, width = 1) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x2, y2);
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.lineCap = "round";
+    c.stroke();
+    c.lineCap = "butt";
+  }
+  function shape(points, color, outline = "#302a26") {
+    c.beginPath();
+    points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    c.closePath();
+    c.fillStyle = color;
+    c.fill();
+    if (outline) {
+      c.strokeStyle = outline;
+      c.lineWidth = 1;
+      c.stroke();
+    }
+  }
+  function bindDrawing() {
+    c.setTransform(2, 0, 0, 2, 0, 0);
+  }
+
+  // game/jobs/dispatch.js
+  var posts = {
+    grill: "Grill",
+    assembly: "Pack",
+    fryer: "Fries",
+    drinks: "Drinks",
+    floor: "Floor",
+    flex: "Flex"
+  };
+  var incidents = [
+    "A guest shouted at me about the wait.",
+    "A guest mocked me over a missing sauce.",
+    "A guest threw a tray down in front of me."
+  ];
+  var names = ["Kai", "Mei", "Dev", "Ira"];
+  var publicAreas = ["office", "utility", "stock", "cart", "wash", "waste", "trayReturn"];
+  var postFor = (job) => counters[job.type] || "floor";
+  var allows = (post, job) => !post || post === "flex" || post === postFor(job);
+  function stationAllowed(post, id) {
+    return !post || post === "flex" || publicAreas.includes(id) || (Object.values(counters).includes(id) ? id === post : post === "floor");
+  }
+  function onDuty(member) {
+    return !!(member?.seen && !member.vacant && !member.memo);
+  }
+  function syncTeam(s, players) {
+    const ops = s.ops;
+    if (!ops) return;
+    for (let seat = 0; seat < 4; seat++) {
+      const member = players[seat];
+      const human = onDuty(member);
+      let unit = ops.units[seat];
+      if (!unit || unit.human !== human) {
+        if (ops.incident?.seat === seat) ops.incident = null;
+        unit = ops.units[seat] = {
+          seat,
+          key: ++s.unitSerial,
+          post: "flex",
+          human,
+          name: names[seat],
+          x: [3, 7, 10, 13][seat],
+          y: 5,
+          energy: 100,
+          job: null,
+          work: 0,
+          count: 0
+        };
+      }
+      if (human) {
+        const { p } = member;
+        Object.assign(unit, {
+          name: member.nick || p.nick || p.name,
+          x: p.x,
+          y: p.y,
+          energy: p.energy,
+          job: member.active ?? null
+        });
+      }
+    }
+  }
+  function startTeam(s, q, seat, players) {
+    if (!s.ops) {
+      s.unitSerial ??= 0;
+      s.ops = { owner: seat, units: [], at: Math.floor(s.t), next: s.t + 15, turn: 0, handled: 0, missed: 0 };
+      E.setBuddy(s, false);
+    }
+    q.started = true;
+    syncTeam(s, players);
+  }
+  function itemAllowed(post, item) {
+    return !post || post === "flex" || post === ({ sauce: "grill", fries: "fryer", liner: "floor" }[item] || "drinks");
+  }
+  function changePost(s, q, players, unit, post) {
+    const member = players[unit.seat];
+    if (unit.human) {
+      if (post !== "flex" && post !== "floor" && (member.tray?.source || member.p.inv.bag || member.p.inv.trayDirty || member.p.inv.trayEmpty)) {
+        return { ok: false, feedback: "Wait for the tray or rubbish run to finish." };
+      }
+      for (const job of q.jobs) {
+        if (allows(post, job)) continue;
+        if (job.queuedBy === unit.seat) {
+          delete job.queuedBy;
+          delete job.queuePos;
+        }
+        if (job.owner === unit.seat) {
+          delete job.owner;
+          if (job.prep?.start != null) {
+            if (job.type === "burger") job.prep.index = 0;
+            job.prep.start = null;
+            job.prep.failed = false;
+            job.prep.note = "";
+          }
+        }
+        if (member.active === job.id) member.active = null;
+      }
+    }
+    if (unit.post !== post) {
+      unit.post = post;
+      unit.job = member?.active ?? null;
+      unit.work = 0;
+      unit.supply = null;
+    }
+    return { ok: true, feedback: unit.name + " · " + posts[post] };
+  }
+  function mood(s, gain) {
+    s.satisfaction = Math.min(100, Math.max(0, s.satisfaction + gain));
+  }
+  function energy(unit, players, change) {
+    unit.energy = Math.max(0, Math.min(100, unit.energy + change));
+    if (unit.human) players[unit.seat].p.energy = unit.energy;
+  }
+  function dispatchAction(s, q, players, seat, cmd) {
+    const ops = s.ops;
+    const fail = { ok: false, feedback: "The floor has changed. Check the current crew." };
+    if (!ops || s.done || !onDuty(players[seat])) return fail;
+    syncTeam(s, players);
+    const issue = ops.incident;
+    if (cmd.op === "complain" || cmd.op === "dismiss") {
+      if (!issue || issue.seat !== seat || issue.id !== cmd.issue || issue.sent || issue.until <= s.t) return fail;
+      if (cmd.op === "dismiss") ops.incident = null;
+      else Object.assign(issue, { sent: true, until: s.t + 30 });
+      return { ok: true, feedback: cmd.op === "dismiss" ? "Back to work." : "Sent to the shift lead." };
+    }
+    if (ops.owner !== seat || s.office?.owner !== seat) return fail;
+    if (cmd.op === "assign") {
+      const unit = ops.units.find((u) => u.key === cmd.unit);
+      if (!unit || unit.seat === seat || !Object.hasOwn(posts, cmd.post)) return fail;
+      return changePost(s, q, players, unit, cmd.post);
+    }
+    if (cmd.op !== "resolveCase" || !issue?.sent || issue.id !== cmd.issue || issue.until <= s.t || !["cover", "listen"].includes(cmd.choice)) return fail;
+    const lead = ops.units[seat], worker2 = ops.units[issue.seat];
+    const cover = cmd.choice === "cover";
+    if (cover && lead.energy < 6) return { ok: false, feedback: "You need 6 energy to take over." };
+    if (cover) energy(lead, players, -6);
+    energy(worker2, players, cover ? 8 : 5);
+    if (cover) {
+      mood(s, 4);
+      const guest = s.people?.[issue.guest];
+      if (guest) Object.assign(guest, { emoji: "😌", until: s.t + 5 });
+    }
+    ops.handled++;
+    const tally = stats({ ...s, p: players[seat].p });
+    tally.supported = (tally.supported || 0) + 1;
+    if (worker2.human) worker2.reply = { until: s.t + 8, cover };
+    ops.incident = null;
+    return { ok: true, feedback: cover ? "You stepped in. Guest calmed." : "You backed up " + worker2.name + "." };
+  }
+  function service(s, players, at) {
+    const ops = s.ops;
+    const issue = ops.incident;
+    if (issue && at >= issue.until) {
+      if (issue.sent) {
+        energy(ops.units[issue.seat], players, -7);
+        mood(s, -5);
+        ops.missed++;
+        const tally = stats({ ...s, p: players[ops.owner].p });
+        tally.unanswered = (tally.unanswered || 0) + 1;
+      }
+      ops.incident = null;
+    }
+    if (ops.incident || at < ops.next) return;
+    const crew2 = ops.units.filter((u) => u.seat !== ops.owner).sort((a, b) => +b.human - +a.human);
+    const worker2 = crew2[ops.turn % crew2.length];
+    energy(worker2, players, -5);
+    s.issueSerial = (s.issueSerial || 0) + 1;
+    const guest = (s.waiter || s.customers[ops.turn % Math.max(1, s.customers.length)])?.who;
+    if (s.people?.[guest]) Object.assign(s.people[guest], { emoji: "😠", until: at + 8 });
+    ops.incident = {
+      id: s.issueSerial,
+      guest,
+      seat: worker2.seat,
+      kind: (ops.turn + Math.floor(at / 60)) % incidents.length,
+      sent: !worker2.human,
+      until: at + (worker2.human ? 20 : 30)
+    };
+    ops.turn++;
+    ops.next = at + 59 + ops.turn * 7 % 17;
+  }
+  function available(s, q, j, unit, players) {
+    if (!j || j.closed || j.owner != null || j.queuedBy != null || j.id === q.active?.jobId || !allows(unit.post, j) || players.some((p) => p?.tray?.source === j.target)) return false;
+    if (j.type === "pack") return j.parts.every((p) => p.state !== "waiting");
+    if (j.type === "bin") return s.binLined && s.bin >= 80 && (s.stock.liner > 0 || s.supplies.reserve.liner > 0);
+    if (j.type === "table") return s.tables[j.target] && !s.customers.some((c2) => c2.table === j.target) && (s.tables[j.target] !== 2 || s.binLined && s.bin <= 92);
+    return true;
+  }
+  function ingredient(j) {
+    if (j.type === "bin") return "liner";
+    if (j.prep?.drawn) return null;
+    if (j.type === "cold") return j.variant % 2 ? "lemon" : "cola";
+    if (j.type === "burger" && j.sauce) return "sauce";
+    if (j.type === "fries") return "fries";
+    return null;
+  }
+  function complete(s, q, j, unit) {
+    if (j.type === "pack") {
+      j.parts.forEach((part) => part.state = "packed");
+      q.served = (q.served || 0) + 1;
+      mood(s, 2);
+    } else if (counters[j.type]) {
+      const slot = meals(q).find((m) => m.orderId === j.orderId)?.parts.find((part) => part.job === j.id);
+      if (slot?.state !== "waiting") return;
+      const item = ingredient(j);
+      if (item) {
+        const count = stockState(s, item).count;
+        if (!count) return;
+        (s.pantry ??= {})[item] = count - 1;
+      }
+      slot.state = "ready";
+    } else if (j.type === "table") {
+      if (s.tables[j.target] === 2) {
+        s.bin += 8;
+        s.returnedTrays++;
+      }
+      s.tables[j.target] = 0;
+      if (s.wiped) delete s.wiped[j.target];
+    } else if (j.type === "bin") {
+      s.bin = 0;
+      s.stock.liner--;
+    } else if (j.type === "spill") s.spill = 0;
+    else if (j.type === "shelf") s.inside = 0;
+    else if (j.type === "toilet") s.toilet = 0;
+    else return;
+    j.closed = true;
+    j.closedAt = s.t;
+    j.outcome = "relief";
+    if (j.quest) j.quest.done = true;
+    unit.count++;
+    unit.energy -= 4;
+    q.finished = (q.finished || 0) + 1;
+    s.score += j.type === "pack" ? 80 : 35;
+    sync(q, s);
+  }
+  function relief(s, q, u, players) {
+    if (u.energy < 20 || u.rest) {
+      u.rest = true;
+      u.energy = Math.min(100, u.energy + 5);
+      if (u.energy >= 70) u.rest = false;
+      u.job = null;
+      u.work = 0;
+      return;
+    }
+    const canTake = (job2) => available(s, q, job2, u, players) && !s.ops.units.some((other) => other !== u && other.job === job2.id);
+    let job = q.jobs.find((j) => j.id === u.job);
+    if (!canTake(job)) {
+      const candidates = q.jobs.filter(canTake);
+      const weight = (j) => j.type === "pack" ? -1e3 : j.overdue ? -500 : j.type === "spill" ? -200 : counters[j.type] ? j.orderId - (q.nextOrder || 0) : j.type === "bin" ? -10 : 10;
+      job = candidates.sort((a, b) => weight(a) - weight(b) || a.id - b.id)[0];
+      u.job = job?.id ?? null;
+      u.work = 0;
+      u.supply = null;
+      if (!job) return;
+    }
+    const item = ingredient(job);
+    const supply = item && !stockState(s, item).count ? item : null;
+    if (supply !== u.supply) {
+      u.work = 0;
+      u.supply = supply;
+    }
+    const target = supply ? "stock" : job.target;
+    const step = route({ ...s, p: u }, E, target)[0];
+    if (step) {
+      [u.x, u.y] = step;
+      return;
+    }
+    if (!E.adjacent({ ...s, p: u }, target)) return;
+    u.duration = supply ? 10 : { burger: 17, fries: 14, cold: 10, hot: 10, pack: 8 }[job.type] || 12;
+    if (u.post !== "flex" && !supply) u.duration = Math.ceil(u.duration * 0.75);
+    if (++u.work < u.duration) return;
+    if (supply) {
+      if (supply === "liner") {
+        const qty = Math.min(goods.liner.cap, s.supplies.reserve.liner);
+        s.supplies.reserve.liner -= qty;
+        s.stock.liner += qty;
+      } else (s.pantry ??= {})[supply] = goods[supply].cap;
+      (s.deliveries ??= {})[supply] = (s.deliveries[supply] || 0) + 1;
+    } else {
+      complete(s, q, job, u);
+      u.job = null;
+    }
+    u.work = 0;
+    u.supply = null;
+  }
+  function runTeam(s, q, players) {
+    if (!s.ops || s.done) return;
+    syncTeam(s, players);
+    while (s.ops.at < Math.floor(s.t)) {
+      const at = ++s.ops.at;
+      service(s, players, at);
+      for (const unit of s.ops.units) if (!unit.human) relief(s, q, unit, players);
+    }
+  }
+  function soloTeam(s, q) {
+    return [{ seen: 1, p: s.p, tray: s.tray, active: q.active?.jobId }];
+  }
+
   // game/jobs/management.js
   var products = ["fries", "cola", "lemon"];
   var caseSize = 2;
@@ -8334,6 +8746,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (s.office?.owner !== seat) return;
     if (s.office.prior) s.office = s.office.prior;
     s.office.owner = null;
+    delete s.ops;
+    E.setBuddy(s, true);
   }
   function evaluate(desk, plan) {
     const event = events[desk.event];
@@ -8351,7 +8765,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     const score = covered * 15 + Math.max(0, 55 - penalty);
     return { capacity, covered, stock, score, breaks: [...plan.breaks], cases: [...plan.cases] };
   }
-  function manage({ s, q, player, crew, seat, preview: preview2 }, cmd) {
+  function manage({ s, q, player, crew: crew2, seat, preview: preview2, players }, cmd) {
     const fail = (feedback) => ({ ok: false, feedback });
     if (s.done || !eligible(player, preview2)) return fail("The office is unavailable.");
     let desk = s.office;
@@ -8362,6 +8776,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
         desk = s.office = brief(s, q, s.officeSerial);
       }
       desk.owner = seat;
+      startTeam(s, q, seat, players || soloTeam(s, q));
       return { ok: true, feedback: "You have the office keys." };
     }
     if (desk?.owner !== seat || desk.shift !== s.shiftNumber) return fail("Take the keys first.");
@@ -8386,7 +8801,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     }
     report2.nextAt = (q.finished || 0) + jobsPerPlan;
     report2.energy = report2.covered * 3;
-    for (const member of crew) member.energy = Math.min(100, member.energy + report2.energy);
+    for (const bot of s.ops?.units || []) {
+      if (!bot.human) bot.energy = Math.min(100, bot.energy + report2.energy);
+    }
+    for (const member of crew2) member.energy = Math.min(100, member.energy + report2.energy);
     for (const [i, item] of products.entries()) {
       const count = stockState(s, item).count;
       const line3 = report2.stock[i];
@@ -8441,49 +8859,6 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     return data;
   }
 
-  // game/client/drawing.js
-  var T = 32;
-  var rect = (x, y, w, h, col) => {
-    c.fillStyle = col;
-    c.fillRect(x, y, w, h);
-  };
-  function ellipse(x, y, rx, ry, fill, stroke = null) {
-    c.beginPath();
-    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    c.fillStyle = fill;
-    c.fill();
-    if (stroke) {
-      c.strokeStyle = stroke;
-      c.lineWidth = 1;
-      c.stroke();
-    }
-  }
-  function line2(x, y, x2, y2, color, width = 1) {
-    c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(x2, y2);
-    c.strokeStyle = color;
-    c.lineWidth = width;
-    c.lineCap = "round";
-    c.stroke();
-    c.lineCap = "butt";
-  }
-  function shape(points, color, outline = "#302a26") {
-    c.beginPath();
-    points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
-    c.closePath();
-    c.fillStyle = color;
-    c.fill();
-    if (outline) {
-      c.strokeStyle = outline;
-      c.lineWidth = 1;
-      c.stroke();
-    }
-  }
-  function bindDrawing() {
-    c.setTransform(2, 0, 0, 2, 0, 0);
-  }
-
   // game/client/sprites.js
   function sprite(x, y, skin, shirt, hat, dir = "down", height = 26, style = "tucked") {
     const r = (a, b, w, h, k) => rect(x + a, y + b, w, h, k), dy = height - 26;
@@ -8518,12 +8893,12 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       r(14, 13, 1, 7, "#0003");
     }
   }
-  function equipmentArt(k, x, y, scale = 1, selected = false, dirt = 0) {
+  function equipmentArt(k, x, y, scale = 1, selected2 = false, dirt = 0) {
     c.save();
     c.translate(x, y);
     c.scale(scale, scale);
     const r = rect;
-    if (selected) {
+    if (selected2) {
       c.shadowColor = "#ffc22b";
       c.shadowBlur = 9;
     }
@@ -8575,211 +8950,6 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     rect(xx - w / 2, yy - 10, w, 13, bg);
     c.fillStyle = fg;
     c.fillText(text, xx, yy);
-  }
-
-  // game/client/objectives.js
-  function describeObjective(o, f, route2, nearby, touch) {
-    if (o.kind === "kitchen") return {
-      headline: Q.recipe(Q.activeJob(runtime.quests)).name,
-      hint: nearby ? "Open the station to work on the order." : "Follow the dots to " + f.label + ".",
-      button: nearby ? o.label : "Walk to " + f.label,
-      ready: true
-    };
-    if (!multiplayer) {
-      if (o.kind === "wait") return {
-        headline: o.label,
-        hint: "Tap Wait to advance time by 12 seconds, or handle another job.",
-        button: "Wait (+12s)",
-        ready: true
-      };
-    }
-    if (o.kind === "wait") return {
-      headline: o.label,
-      hint: "The station will update automatically. You can check on your teammate.",
-      button: null,
-      ready: false
-    };
-    if (!nearby) {
-      const delta = route2.length ? route2[0] : null;
-      return {
-        headline: o.label + " · " + f.label,
-        hint: route2.length ? "Go to " + f.label + " (" + route2.length + " tiles) · Follow the dots. " + (touch ? "Swipe or tap destination." : "Use WASD or arrow keys.") : "Find a clear path to the gold marker.",
-        button: null,
-        ready: false,
-        next: delta
-      };
-    }
-    const name = o.label;
-    return {
-      headline: name + (f && o.kind === "act" && !name.toLowerCase().includes(f.label.toLowerCase()) ? " · " + f.label : ""),
-      hint: o.kind === "collect" ? "Pick up a tool to equip it. Switch hands with 1 or 2." : o.kind === "equip" ? "Tap the highlighted hand slot, then tap the station to use it." : o.kind === "resolve" ? "Tap to confirm this step is already done." : o.kind === "rest" ? "Tap to recover energy." : "Tap the button below or the highlighted station to act.",
-      button: o.kind === "equip" ? null : name,
-      ready: o.kind !== "equip"
-    };
-  }
-  function questChecklist(a) {
-    if (!a || !Q.counters[a.type]) return [];
-    const j = Q.activeJob(runtime.quests);
-    return Q.recipe(j).steps.map((step, i) => ({
-      text: step.label,
-      done: i < j.prep.index
-    }));
-  }
-  function remainingPercent(j, t) {
-    return Math.max(0, Math.min(100, (j.due - t) / (j.due - j.created) * 100));
-  }
-  function timeLabel(j) {
-    const v = Math.ceil(j.due - runtime.s.t);
-    const seconds = Math.abs(v);
-    return (v <= 0 ? "LATE +" : "") + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-  }
-  function urgency(j) {
-    const rem = j.due - runtime.s.t;
-    return rem <= 0 ? "late" : rem <= 20 ? "urgent" : rem <= 45 ? "soon" : "normal";
-  }
-  function jobName(j) {
-    const f = E.fixtures.find((f2) => f2.id === j.target);
-    return {
-      table: "Clean " + f.label,
-      spill: "Mop floor spill",
-      bin: "Empty lobby bin",
-      toilet: "Clean restroom",
-      shelf: "Wipe service shelf"
-    }[j.type];
-  }
-  function sendKitchen(job, choice) {
-    if (!multiplayer) return cookLocal(job, choice);
-    return enqueue({
-      op: "cook",
-      job,
-      choice
-    }, Q.activeJob(runtime.quests)?.prep?.index);
-  }
-  function sendPick(job, field, choice) {
-    if (!multiplayer) return pickLocal(job, field, choice);
-    return enqueue({
-      op: "pick",
-      job,
-      field,
-      choice
-    });
-  }
-
-  // game/client/marker.js
-  function lightFloor() {
-    const x = runtime.s.p.x * T + 16, y = runtime.s.p.y * T + 21;
-    const warm = c.createRadialGradient(x, y, 5, x, y, 38);
-    warm.addColorStop(0, "#fff8bdfc");
-    warm.addColorStop(0.55, "#ffca519c");
-    warm.addColorStop(1, "#ffdc8500");
-    rect(x - 38, y - 38, 76, 76, warm);
-  }
-  function playerRing() {
-    const x = runtime.s.p.x * T + 16, y = Math.min(runtime.s.p.y * T + 26, E.HEIGHT * T - 9);
-    const radius = Math.min(17, x - 2, E.WIDTH * T - x - 2);
-    c.save();
-    ellipse(x, y + 1, radius + 1, 7, "#68351e33");
-    ellipse(x, y, radius, 6, "#72392047");
-    c.strokeStyle = "#933f29";
-    c.lineWidth = 3.2;
-    c.stroke();
-    c.strokeStyle = "#ffe7a5";
-    c.lineWidth = 1.7;
-    c.stroke();
-    c.restore();
-  }
-  function carriedItem(p) {
-    const held = [...new Set(p.hands.filter(Boolean))];
-    const equipped = held.includes(p.equipped);
-    const names2 = {
-      blue: "Blue cloth",
-      red: "Red cloth",
-      green: "Green cloth",
-      liner: "Liner",
-      mop: "Mop",
-      bag: "Bag",
-      trayEmpty: "Tray",
-      trayDirty: "Dirty tray"
-    };
-    if (equipped) return "✓ " + names2[p.equipped];
-    return held.length > 1 ? "2 items" : names2[held[0]] || "";
-  }
-  function placePlayerTag(x, y, scale, w, h) {
-    const tag = $("youTag"), size = Math.max(12, Math.min(16, Math.round(10 * scale)));
-    const item = carriedItem(runtime.s.p), caption = $("carriedItem");
-    if (caption.textContent !== item) caption.textContent = item;
-    const nick = displayNick();
-    const tw = Math.min(w - 8, Math.ceil((nick ? labelWidth(nick, size) : 2.4 * size) + 13 + (runtime.s.p.xp >= 3 || runtime.s.office && runtime.s.office.owner === runtime.me ? 16 : 0) + (item ? labelWidth(item, size * 0.94) + 20 : 0))), th = size + 14;
-    const offset = (runtime.s.p.hands.some(Boolean) ? 25 : 18) * scale + 8;
-    const above = [Math.max(3, Math.min(w - tw - 3, x - tw / 2)), y - 17 * scale - th - 8, "above"];
-    const top = Math.max(3, Math.min(h - th - 4, y - th / 2));
-    const left = [x - offset - tw, top, "left"], right = [x + offset, top, "right"];
-    const below = [above[0], y + 23 * scale + 8, "below"];
-    const options = [above, ...x < w / 2 ? [right, left] : [left, right], below];
-    const fits = ([a2, b2]) => a2 >= 3 && b2 >= 3 && a2 + tw <= w - 3 && b2 + th <= h - 4;
-    const clear = ([a2, b2]) => !runtime.goalBox || a2 + tw < x + runtime.goalBox.l * scale || a2 > x + runtime.goalBox.r * scale || b2 + th < y + runtime.goalBox.t * scale || b2 > y + runtime.goalBox.b * scale;
-    const avoidMate = ([l, t]) => {
-      if (!multiplayer || !runtime.partner?.online) return true;
-      const px = x + (runtime.partner.p.x - runtime.s.p.x) * 32 * scale, py = y + (runtime.partner.p.y - runtime.s.p.y) * 32 * scale;
-      return l + tw < px - 16 * scale || l > px + 16 * scale || t + th < py - 16 * scale || t > py + 16 * scale;
-    };
-    const [a, b, side] = options.find((o) => fits(o) && clear(o) && avoidMate(o)) || options.find((o) => fits(o) && clear(o)) || options.find(fits) || above;
-    tag.dataset.side = side;
-    tag.style.setProperty("--tip-x", Math.max(7, Math.min(tw - 11, x - a - 2)) + "px");
-    tag.style.setProperty("--tip-y", Math.max(7, Math.min(th - 11, y - b - 2)) + "px");
-    Object.assign(tag.style, {
-      left: Math.round(Math.max(2, Math.min(w - tw - 2, a))) + "px",
-      top: Math.round(Math.max(2, Math.min(h - th - 4, b))) + "px",
-      width: tw + "px",
-      height: th + "px",
-      fontSize: size + "px"
-    });
-    tag.style.setProperty("--energy", Math.max(0, Math.min(100, runtime.s.p.energy)) + "%");
-    $("viewToggle").classList.toggle("away", x > w - Math.min(w * 0.43, 158) - 16 * scale && y > h - 60 - 35 * scale);
-  }
-  function drawMapMarker(f, o) {
-    runtime.goalBox = null;
-    if (!f) return;
-    const x = f.x * T + (f.w || 1) * T / 2, y = f.y * T + 16, ready = E.adjacent(runtime.s, f.id);
-    const task = o.kind === "wait" ? "Wait" : o.kind === "collect" ? "Pick up " + E.itemNames[o.item].toLowerCase() : f.id === "bin" && runtime.s.p.inv.trayDirty ? "Empty tray" : f.id === "spill" ? "Mop spill" : ready ? "Tap here" : f.label;
-    const job = Q.open(runtime.quests, runtime.s).find((j) => j.target === f.id && j.id === runtime.quests.active?.jobId);
-    const action = o.goal && o.kind !== "collect" ? o.label : job ? task + "  ·  " + (job.due <= runtime.s.t ? "Late" : timeLabel(job)) : task;
-    c.save();
-    c.font = "bold 10px sans-serif";
-    c.textAlign = "center";
-    const w = Math.ceil(c.measureText(action).width) + 14, cx = Math.max(w / 2 + 2, Math.min(E.WIDTH * T - w / 2 - 2, x));
-    const px = runtime.s.p.x * T + 16, py = runtime.s.p.y * T + 16;
-    const below = y < 40 || y - py === T && Math.abs(x - px) <= w / 2 + 18 && y + 40 < E.HEIGHT * T;
-    const height = job ? 19 : 15, by = below ? y + 21 : y - 22 - height;
-    runtime.goalBox = {
-      l: cx - w / 2 - px - 3,
-      r: cx + w / 2 - px + 3,
-      t: by - py - 3,
-      b: by - py + height + 4
-    };
-    c.fillStyle = "#ffda81";
-    c.strokeStyle = "#915126";
-    c.lineWidth = 1;
-    c.beginPath();
-    if (c.roundRect) c.roundRect(cx - w / 2, by, w, height, 5);
-    else c.rect(cx - w / 2, by, w, height);
-    c.fill();
-    c.stroke();
-    const tip = below ? by : by + height;
-    c.beginPath();
-    c.moveTo(x - 4, tip);
-    c.lineTo(x, tip + (below ? -4 : 4));
-    c.lineTo(x + 4, tip);
-    c.stroke();
-    c.fill();
-    c.fillStyle = "#522819";
-    c.fillText(action, cx, by + 11);
-    if (job) {
-      const bar = w - 12;
-      rect(cx - bar / 2, by + 14, bar, 2, "#fff2cf");
-      rect(cx - bar / 2, by + 14, bar * remainingPercent(job, runtime.s.t) / 100, 2, "#993f24");
-    }
-    c.restore();
   }
 
   // game/client/fixtures.js
@@ -9027,6 +9197,12 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     }
     drawRegulars();
     sprite(10 * T, 2 * T, "#ba835f", "#30383d", "#24282e", "down", 28);
+    for (const u of runtime.s.relief || runtime.s.ops?.units || []) {
+      if (u.human) continue;
+      const x = u.x * T, y = u.y * T;
+      sprite(x, y, ["#a56442", "#f3bb87", "#985232", "#e49b66"][u.seat], "#286459", "#36211f", "down", 25);
+      mapLabel(u.name, x + 16, y - 3, "#18574c", "#fff5cf", 9);
+    }
     if (multiplayer) drawPartner();
     drawNearbyMeters();
     drawJobAlerts(target);
@@ -9573,17 +9749,17 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     runtime.restocking = null;
     if (storeDialog.open) storeDialog.close();
   }
-  function successSupply(r, crew = false) {
+  function successSupply(r, crew2 = false) {
     r.done = true;
     $("coverBoxes").hidden = true;
     storeDialog.setAttribute("data-done", "");
-    $("supplyZone").textContent = crew ? "CREW REFILLED" : "READY TO GO";
-    $("supplyCue").textContent = (crew ? "Your teammate topped up " : "Refilled ") + Q.goods[r.item].name.toLowerCase() + " · " + Q.stockState(runtime.s, r.item).count + " ready";
+    $("supplyZone").textContent = crew2 ? "CREW REFILLED" : "READY TO GO";
+    $("supplyCue").textContent = (crew2 ? "Your teammate topped up " : "Refilled ") + Q.goods[r.item].name.toLowerCase() + " · " + Q.stockState(runtime.s, r.item).count + " ready";
     $("supplyHelp").disabled = false;
     $("supplyHelp").textContent = "Back";
     if (r.tidy || r.pass) {
       $("supplyZone").textContent = r.tidy ? "CART CLEAR" : "RESTOCKED";
-      $("supplyCue").textContent = r.pass ? multiplayer ? "Crew request sent. Cartons left on the cart." : "Return these cartons before your next refill." : crew ? "Your teammate cleared the cart." : r.tidy.owner === runtime.me ? "Everything is back on the shelf." : "Crew assist · +1 XP";
+      $("supplyCue").textContent = r.pass ? multiplayer ? "Crew request sent. Cartons left on the cart." : "Return these cartons before your next refill." : crew2 ? "Your teammate cleared the cart." : r.tidy.owner === runtime.me ? "Everything is back on the shelf." : "Crew assist · +1 XP";
     }
     setTimeout(() => {
       if (runtime.restocking === r) backFromSupply();
@@ -9632,7 +9808,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   function checkSupply() {
     const r = runtime.restocking;
     if (!r) return;
-    if (runtime.s.done || r.station && r.station !== runtime.inStation || !r.station && !E.adjacent(runtime.s, "stock")) {
+    if (!r.tidy && !itemAllowed(runtime.s.lane, r.item) || runtime.s.done || r.station && r.station !== runtime.inStation || !r.station && !E.adjacent(runtime.s, "stock")) {
       endSupply();
       return;
     }
@@ -9645,7 +9821,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     }
   }
   function openSupply(item, station = 0) {
-    if (runtime.s.done || runtime.restocking || !Object.hasOwn(Q.goods, item) || !Q.stockState(runtime.s, item).low) return;
+    if (!itemAllowed(runtime.s.lane, item) || runtime.s.done || runtime.restocking || !Object.hasOwn(Q.goods, item) || !Q.stockState(runtime.s, item).low) return;
     if (!station && !E.adjacent(runtime.s, "stock")) return;
     if (item === "liner" && E.freeHands(runtime.s) < 2) return;
     stopKeys();
@@ -9672,7 +9848,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
   function rackStock() {
     if (!E.adjacent(runtime.s, "stock")) return "";
-    return Object.keys(Q.goods).filter((item) => Q.stockState(runtime.s, item).low).map((item) => {
+    return Object.keys(Q.goods).filter((item) => itemAllowed(runtime.s.lane, item) && Q.stockState(runtime.s, item).low).map((item) => {
       const n = Q.stockState(runtime.s, item).count;
       if (item === "liner" && E.freeHands(runtime.s) < 2) return '<button class="rackRefill" disabled>Free both hands to restock liners</button>';
       return '<button class="rackRefill ' + (n ? "" : "empty") + '" data-resupply="' + item + '">' + Q.goods[item].name + " · " + (n ? "1 left" : "Empty") + " · Refill</button>";
@@ -9751,7 +9927,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       if (p.x === runtime.s.p.x && p.y === runtime.s.p.y) c.translate(x < 480 ? 17 : -17, 0);
       sprite(x, y, p.skin, p.shirt, p.hair, p.dir, Math.round(23 + (p.height - 150) / 5), p.style);
       if (p.equipped !== "none") equipmentArt(p.equipped, x + 27, y + 18, 0.95, true, 0);
-      if (mate !== runtime.partner) {
+      if (mate !== runtime.partner || runtime.s.ops) {
         c.fillStyle = "#153f38";
         c.fillRect(x - 6, y - 10, 44, 10);
         c.font = "bold 8px system-ui";
@@ -9868,6 +10044,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (runtime.paper) {
       const rows = [["Jobs finished", m.jobs], ["Your points", "+" + m.points], ["Orders handed over", m.orders], ["Restocks", m.restocks], ["Cart assists", m.assists], ["Cartons still out", m.cartons], ["Team orders", m.teamOrders], ["Guest satisfaction", m.mood + "%"]];
       if (m.lobby) rows.push(["Guests greeted", m.lobby.waves], ["Tips between guests", m.lobby.shared], ["Trays guests cleared", m.lobby.returned], ["Left without a seat", m.lobby.away]);
+      if (m.supported || m.unanswered) rows.push(["Crew supported", m.supported || 0], ["Calls missed", m.unanswered || 0]);
       if (m.plans) rows.push(["Plans filed", m.plans], ["Last plan", m.lastPlan + "/100"], ["Blocks covered", m.covered + "/3"], ["Short units", m.short], ["Excess cases", m.extra]);
       $("memoRows").replaceChildren(...rows.map(([name, value]) => {
         const div = document.createElement("div"), b = document.createElement("b");
@@ -10018,8 +10195,11 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
   function renderOrders() {
     if (runtime.s.done && board.open) board.close();
+    const partial = !!runtime.quests.tickets;
     const meals2 = Q.meals(runtime.quests), ready = meals2.filter((m) => m.parts.every((t) => t.state !== "waiting")).length;
     $("ordersBtn").textContent = ready ? "Orders · " + ready + " ready" : "Orders · " + meals2.length;
+    $("ordersBtn").hidden = runtime.s.lane === "floor";
+    if (board.open && $("ordersBtn").hidden) board.close();
     $("ordersBtn").disabled = runtime.s.done;
     $("ordersBtn").classList.toggle("ready", !!ready);
     if (!board.open && board.dataset.last) return;
@@ -10037,6 +10217,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
         const label = t.state === "packed" ? "Packed" : t.state === "ready" ? "On shelf" : j ? status(j) : "Waiting";
         return '<button class="dish ' + t.state + (j && runtime.orderFocus === j.target ? " focus" : "") + '" ' + (j ? 'data-ticket="' + j.id + '" ' : "") + (!j || Q.reserved(j, runtime.me) ? "disabled" : "") + ">" + orderIcon(t.type) + "<span>" + t.name + "</span><small>" + label + "</small></button>";
       }).join("");
+      if (partial) return '<section class="meal"><div class="mealTop"><strong>#' + m.orderId + "</strong></div>" + rows + "</section>";
       const extras = m.parts.filter((t) => t.extra).map((t) => (t.state === "packed" ? "✓ " : "") + t.name).join(" + ");
       return '<section class="meal' + (filled === 3 ? " full" : "") + '"><div class="mealTop"><strong>' + (m.live ? "LIVE · " : "") + "#" + m.orderId + "</strong><span>" + (filled === 3 ? "Ready to pack" : filled + " / 3 made") + "</span></div>" + rows + '<div class="addOns">' + extras + '</div><button class="packBtn' + (runtime.orderFocus === "assembly" ? " focus" : "") + '" data-ticket="' + m.id + '" ' + (Q.reserved(m, runtime.me) ? "disabled" : "") + ">" + (Q.reserved(m, runtime.me) ? "Crew packing" : m.parts.every((t) => t.state === "packed") ? "Hand over" : m.prep ? "Resume packing" : "Pack") + " #" + m.orderId + "</button></section>";
     }).join("");
@@ -10105,9 +10286,9 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     label.toggleAttribute("data-next", !!line3.length && !runtime.s.done);
     if (line3.length && !runtime.s.done && !near() && !runtime.guideId) label.textContent = "Also · " + shortJob(line3[0]) + (line3.length > 1 ? " +" + (line3.length - 1) : "");
   }
-  function jobStatus(j, position, selected) {
+  function jobStatus(j, position, selected2) {
     if (Q.reserved(j, runtime.me)) return j.queuedBy != null ? "Queued by teammate" : "Teammate working";
-    if (selected) return "In progress";
+    if (selected2) return "In progress";
     if (position > 0) return stacking ? "Queued · " + position : "Pinned · Tap to focus";
     if (stacking) return !runtime.quests.active || runtime.quests.active.done ? "Start here" : "+ Add to queue";
     return "";
@@ -10148,11 +10329,17 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     $("mobileJobs").textContent = "! " + jobs.length + " jobs" + (late ? " · " + late + " late" : "");
     $("mobileJobs").style.color = late ? "#a23328" : "";
     $("jobSummary").textContent = "! " + jobs.length + " FLOOR JOBS" + (late ? " · " + late + " OVERDUE" : "") + (jobs.length ? " · " + timeLabel(jobs[0]) + " earliest" : "");
+    const kitchenOnly = runtime.s.lane && runtime.s.lane !== "floor";
+    if (kitchenOnly) {
+      $("mobileJobs").textContent = all.length + " jobs";
+      $("jobSummary").textContent = all.length + " KITCHEN JOBS";
+    }
+    $("jobList").hidden = !!kitchenOnly;
     $("jobSummary").dataset.urgency = late ? "late" : jobs.some((j) => urgency(j) === "urgent") ? "urgent" : "normal";
     const html = jobs.map((j) => {
-      const selected = runtime.quests.active?.jobId === j.id && !runtime.quests.active.done, position = line3.indexOf(j) + 1;
-      const status = jobStatus(j, position, selected) || (j.quest ? "Resume job" : j.type === "spill" ? "Safety hazard · tap for route" : "Tap for route");
-      return '<button class="jobRow" ' + (Q.reserved(j, runtime.me) ? "disabled " : "") + (position ? "data-waiting " : "") + 'data-job="' + j.id + '" data-urgency="' + urgency(j) + '" aria-pressed="' + !!(selected || position) + '"><span class="jobName">' + (selected ? "▶ " : j.type === "spill" ? "! " : "") + jobName(j) + '</span><span class="jobTime">' + timeLabel(j) + '</span><span class="jobMeta">' + status + '</span><span class="jobTrack"><i style="width:' + remainingPercent(j, runtime.s.t) + '%"></i></span></button>';
+      const selected2 = runtime.quests.active?.jobId === j.id && !runtime.quests.active.done, position = line3.indexOf(j) + 1;
+      const status = jobStatus(j, position, selected2) || (j.quest ? "Resume job" : j.type === "spill" ? "Safety hazard · tap for route" : "Tap for route");
+      return '<button class="jobRow" ' + (Q.reserved(j, runtime.me) ? "disabled " : "") + (position ? "data-waiting " : "") + 'data-job="' + j.id + '" data-urgency="' + urgency(j) + '" aria-pressed="' + !!(selected2 || position) + '"><span class="jobName">' + (selected2 ? "▶ " : j.type === "spill" ? "! " : "") + jobName(j) + '</span><span class="jobTime">' + timeLabel(j) + '</span><span class="jobMeta">' + status + '</span><span class="jobTrack"><i style="width:' + remainingPercent(j, runtime.s.t) + '%"></i></span></button>';
     }).join("") || '<p class="caption">No outstanding jobs.</p>';
     const el = $("jobList");
     if (!runtime.pointerBusy && el.innerHTML !== html) {
@@ -10202,101 +10389,9 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     });
   }
 
-  // game/client/solo-actions.js
-  function perform(fn) {
-    if (runtime.s.done) return false;
-    const ok = fn();
-    if (ok) runtime.quests.started = true;
-    runtime.feedback = {
-      kind: ok ? "success" : "blocked",
-      text: runtime.s.message
-    };
-    render();
-    return ok;
-  }
-  async function pickLocal(job, field, choice) {
-    const ok = Q.pick(runtime.quests, runtime.s, job, field, choice);
-    render();
-    return ok;
-  }
-  async function cookLocal(job, choice) {
-    const ok = Q.cook(runtime.quests, runtime.s, job, choice, Date.now());
-    render();
-    return ok;
-  }
-  function chooseLocal(id) {
-    runtime.guideId = null;
-    if (runtime.s.done) {
-      $("jobBoard").open = false;
-      return;
-    }
-    if (Q.select(runtime.quests, runtime.s, id)) {
-      runtime.walkToken++;
-      runtime.feedback = {
-        kind: "info",
-        text: "Quest selected. Follow the gold marker and dotted route."
-      };
-      $("jobBoard").open = false;
-    } else runtime.feedback = {
-      kind: "blocked",
-      text: "Job unavailable."
-    };
-    render();
-    if (runtime.quests.active?.jobId === id) headToStation();
-  }
-  function useLocal() {
-    if (runtime.s.done) {
-      openCard();
-      return;
-    }
-    const a = runtime.quests.active, o = Q.objective(runtime.quests, runtime.s);
-    if (!a || a.done) {
-      showJobs();
-      return;
-    }
-    if (o.kind === "wait") {
-      perform(() => E.rest(runtime.s));
-      return;
-    }
-    if (o.station && !E.adjacent(runtime.s, o.station)) return;
-    if (o.kind === "resolve") {
-      Q.resolve(runtime.quests, runtime.s);
-      runtime.feedback = {
-        kind: "success",
-        text: runtime.quests.active.done ? "QUEST COMPLETE! +" + (Q.activeJob(runtime.quests)?.points || 0) + " pts" : "Step acknowledged."
-      };
-      render();
-    } else if (o.kind === "equip") perform(() => E.equip(runtime.s, o.item));
-    else if (o.kind === "collect") perform(() => E.collect(runtime.s, o.item, o.station));
-    else if (o.kind === "place") perform(() => E.place(runtime.s, o.item, o.station));
-    else if (o.kind === "refill") perform(() => E.refill(runtime.s, o.item));
-    else if (o.kind === "washTool") perform(() => E.washTool(runtime.s, o.item));
-    else if (o.kind === "rest") perform(() => E.rest(runtime.s));
-    else if (o.kind === "act") perform(() => Q.work(runtime.quests, runtime.s, o.station));
-  }
-  function equipLocal(k, hand) {
-    if (!k) return;
-    if (k === runtime.s.p.equipped && (hand === void 0 || runtime.s.p.gearHands[hand] === runtime.s.p.selectedGear)) return;
-    perform(() => E.equip(runtime.s, k, hand));
-  }
-  function updateLocal() {
-    if (!runtime.s.done) Q.expireOrder(Q.activeJob(runtime.quests), runtime.s.p, Date.now());
-    Q.update(runtime.quests, runtime.s);
-    Q.sync(runtime.quests, runtime.s);
-    if (Q.takeNext(runtime.quests, runtime.s)) {
-      ++runtime.walkToken;
-      leaveBoard();
-      runtime.feedback = {
-        kind: "success",
-        text: "Up next · " + shortJob(Q.activeJob(runtime.quests))
-      };
-    }
-    runtime.s.savedTargets = Q.line(runtime.quests).map((j) => j.target);
-  }
-
   // game/client/interaction.js
   function near() {
-    const p = runtime.s.p, nearby = E.fixtures.filter((f) => E.adjacent(runtime.s, f.id) && f.id !== "pickup");
+    const p = runtime.s.p, nearby = E.fixtures.filter((f) => E.adjacent(runtime.s, f.id) && f.id !== "pickup" && stationAllowed(runtime.s.lane, f.id));
     const score = (f) => {
       if (f.id === "bin" && p.inv.trayDirty || f.id === "trayReturn" && p.inv.trayEmpty || f.id === "waste" && p.inv.bag) return 6;
       if (f.kind === "table" && runtime.s.tables[f.id] && p.equipped === "blue" || f.id === "spill" && p.inv.mop || f.id === "wash" && p.dirty || f.id === "bin" && !runtime.s.binLined && p.inv.liner) return 5;
@@ -10336,6 +10431,11 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       render();
       return;
     }
+    if (!stationAllowed(runtime.s.lane, f.id)) {
+      runtime.feedback = { kind: "blocked", text: "Station unavailable. Check your jobs." };
+      render();
+      return;
+    }
     ++runtime.walkToken;
     leaveBoard();
     if (["table", "toilet", "shelf", "spill"].includes(f.kind) || f.id === "bin" && !runtime.s.p.inv.trayDirty) runtime.guideId = f.id;
@@ -10366,196 +10466,6 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       station: f.id
     });
     else perform(() => Q.work(runtime.quests, runtime.s, f.id));
-  }
-
-  // game/client/bubbles.js
-  function socialOverlay(x, y, scale, w, h) {
-    const now = Date.now() + (multiplayer ? runtime.serverDelta : 0), mate = multiplayer && runtime.partner?.online ? runtime.partner : null;
-    const nick = displayNick(), name = nick || anonymous;
-    $("yourName").textContent = name;
-    $("nameLabel").textContent = nick ? "Edit name · " + nick : "Set your name";
-    const tag = $("youTag").style;
-    const occupied = [], pad = 3;
-    const block = (x2, y2, w2, h2) => occupied.push([x2, y2, w2, h2]);
-    const signs = E.fixtures.map((f) => {
-      const width = Math.max(26, (f.w || 1) * 32 - 6) * scale;
-      return [x + (f.x + (f.w || 1) / 2 - runtime.s.p.x - 0.5) * 32 * scale - width / 2, y + ((f.y - runtime.s.p.y) * 32 + 4) * scale, width, 13 * scale];
-    });
-    function best(options, width, height) {
-      const score = ([l, t]) => signs.reduce((sum2, [i, j, u, v]) => sum2 + Math.max(0, Math.min(i + u, l + width) - Math.max(i, l)) * Math.max(0, Math.min(j + v, t + height) - Math.max(j, t)), 0);
-      return options.filter((o) => free(o, width, height)).sort((a, b) => score(a) - score(b))[0];
-    }
-    const free = ([l, t], a, b) => l >= pad && t >= pad && l + a <= w - pad && t + b <= h - pad && occupied.every(([i, j, u, v]) => l + a + 2 < i || l > i + u + 2 || t + b + 2 < j || t > j + v + 2);
-    const own = [parseFloat(tag.left), parseFloat(tag.top), parseFloat(tag.width), parseFloat(tag.height)];
-    block(...own);
-    if (runtime.goalBox) block(x + runtime.goalBox.l * scale, y + runtime.goalBox.t * scale, (runtime.goalBox.r - runtime.goalBox.l) * scale, (runtime.goalBox.b - runtime.goalBox.t) * scale);
-    const radius = scale * 17;
-    block(x - radius, y - radius, radius * 2, radius * 2);
-    const controlWidth = w < 600 ? 102 : 164;
-    block($("viewToggle").classList.contains("away") ? 0 : w - controlWidth, h - 51, controlWidth, 51);
-    const mateEl = $("mateTag"), notice = $("mateSignal");
-    let mateRect = null;
-    mateEl.hidden = true;
-    $("mateBubble").hidden = true;
-    notice.hidden = true;
-    if (mate) {
-      const p = mate.p, stacked = p.x === runtime.s.p.x && p.y === runtime.s.p.y;
-      const mx = x + ((p.x - runtime.s.p.x) * 32 + (stacked ? p.x < 15 ? 17 : -17 : 0)) * scale, my = y + (p.y - runtime.s.p.y) * 32 * scale;
-      if (mx >= 0 && mx <= w && my >= 0 && my <= h) {
-        const text = [Q.rank(p).badge, p.nick || p.name].filter(Boolean).join(" "), tw = Math.min(w - 8, 155, labelWidth(text, 13) + 16), th = 24;
-        const left = Math.min(w - tw - 4, Math.max(4, mx - tw / 2));
-        const choices = [[left, my - radius - th - 7], [left, my + radius + 8], [mx + radius + 8, my - 12], [mx - radius - tw - 8, my - 12], [left, own[1] - th - 7], [left, own[1] + own[3] + 7]];
-        const pos = best(choices, tw, th);
-        if (pos) {
-          mateEl.hidden = false;
-          mateEl.textContent = text;
-          Object.assign(mateEl.style, {
-            left: pos[0] + "px",
-            top: pos[1] + "px",
-            width: tw + "px",
-            height: th + "px"
-          });
-          mateRect = [...pos, tw, th];
-          block(...mateRect);
-        }
-        block(mx - radius, my - radius, 2 * radius, 2 * radius);
-      }
-    }
-    clearTimeout(runtime.speechWake);
-    let next2 = Infinity;
-    function bubble(id, anchor, speech, thought2) {
-      const el = $(id), say = speech?.until > now;
-      el.hidden = true;
-      if (say) next2 = Math.min(next2, speech.until - now);
-      if (!anchor) return false;
-      const [l, t, a, b] = anchor, mid = l + a / 2;
-      const small = scale < 0.95, bw = small ? 32 : 42, bh = small ? 28 : 36;
-      const above = Math.max(4, Math.min(w - bw - 4, mid - bw / 2)), side = Math.max(4, Math.min(h - bh - 4, t + b / 2 - bh / 2));
-      const options = [[above, t - bh - 13, "up"], [l + a + 13, side, "right"], [l - bw - 13, side, "left"], [above, t + b + 13, "down"]];
-      const place2 = best(options, bw, bh);
-      Object.assign(el.style, {
-        width: bw + "px",
-        height: bh + "px",
-        fontSize: (small ? 18 : 23) + "px"
-      });
-      if (!place2) return false;
-      const [emoji, meaning] = say ? Q.signals[speech.code] : thought2;
-      el.dataset.kind = say ? "say" : "think";
-      el.dataset.dir = place2[2];
-      el.hidden = false;
-      if (el.firstElementChild.textContent !== emoji) el.firstElementChild.textContent = emoji;
-      el.setAttribute("aria-label", (say ? "Says " : "Thinking about ") + meaning);
-      el.style.left = place2[0] + "px";
-      el.style.top = place2[1] + "px";
-      block(place2[0], place2[1], bw, bh);
-      return true;
-    }
-    const ownSpeech = multiplayer ? runtime.s.p.speech : runtime.localSpeech;
-    const mine = () => bubble("myBubble", own, ownSpeech, Q.thought(runtime.s.p, runtime.quests.active, Q.objective(runtime.quests, runtime.s)));
-    const mateFirst = !(ownSpeech?.until > now) && mate?.p.speech?.until > now;
-    if (!mateFirst) mine();
-    if (mate) {
-      const msg = mate.p.speech, shown = bubble("mateBubble", mateRect, msg, mate.thought || ["🤔", "Jobs"]);
-      if (msg?.until > now) {
-        const who = mate.p.nick || mate.p.name, [emoji, meaning] = Q.signals[msg.code];
-        if (msg.until !== runtime.lastHeard) {
-          runtime.lastHeard = msg.until;
-          $("announce").textContent = who + " · " + meaning;
-        }
-        if (counter.open || !shown || $("jobBoard").open) {
-          notice.textContent = who + "  " + emoji;
-          notice.hidden = false;
-          const host = counter.open ? $("scene") : $("viewport");
-          if (notice.parentNode !== host) host.append(notice);
-        }
-      }
-    }
-    if (mateFirst) mine();
-    if (Number.isFinite(next2)) runtime.speechWake = setTimeout(updateCamera, next2 + 30);
-  }
-
-  // game/client/viewport.js
-  var layoutMode = null;
-  var crewAnchor = document.createComment("crew panel");
-  function applyLayout() {
-    if (layoutMode) return;
-    layoutMode = "mobile";
-    document.documentElement.dataset.layout = "mobile";
-    $("gameMenu").prepend($("crewPanel"));
-    $("gameMenu").append($("controlHint"), $("desktopVerbs"), $("stats"), document.querySelector("footer"));
-    $("jobBoard").open = false;
-    document.documentElement.dataset.menu = "closed";
-    document.documentElement.dataset.inspect = "closed";
-  }
-  function controlMode(touch) {
-    document.documentElement.dataset.input = touch ? "touch" : "desktop";
-    $("modeBadge").textContent = touch ? "Touch" : "Keyboard / mouse";
-    $("controlHint").textContent = touch ? "Swipe the map to walk · Tap a nearby station to work." : "Click to walk · click a nearby station to work · WASD / arrows / E.";
-  }
-  var coarse = matchMedia("(any-pointer: coarse)");
-  var map = $("map");
-  var inputSurface = $("viewport");
-  function fittedMapRect(width, height, left = 0, top = 0) {
-    const scale = Math.min(width / (E.WIDTH * 32), height / (E.HEIGHT * 32)), w = E.WIDTH * 32 * scale, h = E.HEIGHT * 32 * scale;
-    return {
-      width: w,
-      height: h,
-      left: left + (width - w) / 2,
-      top: top + (height - h) / 2,
-      scale
-    };
-  }
-  function updateCamera() {
-    const img = $("mapImage"), vp = $("viewport");
-    $("edgeMarker").hidden = true;
-    const w = vp.clientWidth, h = vp.clientHeight;
-    if (w > 0 && h > 0) {
-      const r = fittedMapRect(w, h), scale = r.scale * (runtime.mapFocus ? 1.75 : 1), mw = E.WIDTH * 32 * scale, mh = E.HEIGHT * 32 * scale, px = (runtime.s.p.x + 0.5) * 32 * scale, py = (runtime.s.p.y + 0.5) * 32 * scale;
-      const left = mw <= w ? (w - mw) / 2 : Math.max(w - mw, Math.min(0, w / 2 - px)), top = mh <= h ? (h - mh) / 2 : Math.max(h - mh, Math.min(0, h / 2 - py));
-      placePlayerTag(left + px, top + py, scale, w, h);
-      $("peopleBtn").classList.toggle("away", $("viewToggle").classList.contains("away"));
-      socialOverlay(left + px, top + py, scale, w, h);
-      Object.assign(img.style, {
-        width: mw + "px",
-        height: mh + "px",
-        left: left + "px",
-        top: top + "px"
-      });
-      for (const [k, v] of Object.entries({
-        width: mw,
-        height: mh,
-        left,
-        top
-      })) vp.style.setProperty("--map-" + k, v + "px");
-    }
-    try {
-      const frame = map.toDataURL("image/png");
-      if (frame.length < 100) throw Error("Empty frame");
-      if (img.getAttribute("src") !== frame) img.src = frame;
-    } catch (e) {
-      document.documentElement.dataset.mapFallback = "canvas";
-    }
-  }
-  function mapContentRect() {
-    const surface = layoutMode === "mobile" && document.documentElement.dataset.mapFallback !== "canvas" ? $("mapImage") : map, b = surface.getBoundingClientRect();
-    return {
-      width: b.width,
-      height: b.height,
-      left: b.left,
-      top: b.top
-    };
-  }
-  function bindViewport() {
-    $("crewPanel").before(crewAnchor);
-    applyLayout();
-    controlMode(coarse.matches || navigator.maxTouchPoints > 0);
-    coarse.addEventListener?.("change", (e) => controlMode(e.matches));
-    $("mapImage").addEventListener("error", () => {
-      document.documentElement.dataset.mapFallback = "canvas";
-    });
-    $("mapImage").addEventListener("load", () => {
-      document.documentElement.dataset.mapFallback = "image";
-    });
   }
 
   // game/client/pointer.js
@@ -10674,6 +10584,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       }
       const f = E.fixtures.find((f2) => E.distanceTo(f2, x, y) === 0);
       if (f) {
+        if (!stationAllowed(runtime.s.lane, f.id)) return;
         if (Object.values(Q.counters).includes(f.id)) {
           if (runtime.quests.active?.target === f.id && !runtime.quests.active.done) {
             headToStation();
@@ -11309,9 +11220,9 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     }
     for (const b of panel.querySelectorAll("button")) {
       const t = steps.find((t2) => t2.field === b.dataset.field);
-      const selected = values[t.field] === b.textContent;
-      b.setAttribute("aria-pressed", String(selected));
-      b.classList.toggle("mismatch", selected && t.label !== b.textContent);
+      const selected2 = values[t.field] === b.textContent;
+      b.setAttribute("aria-pressed", String(selected2));
+      b.classList.toggle("mismatch", selected2 && t.label !== b.textContent);
       b.classList.toggle("suggest", t === step && t.label === b.textContent);
     }
     const wrong = steps.find((t) => t.field && values[t.field] && t.label !== values[t.field]);
@@ -11326,10 +11237,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     const blocked = stock?.count === 0 && Q.needsStock(j, step) && !running;
     const key2 = [j.id, p.index, p.start, p.note, stock?.count, p.picks?.size, p.picks?.drink, p.picks?.ice, j.closed, runtime.counterError, j.parts?.map((t) => t.state).join()].join("/");
     $("orderTime").textContent = j.closed ? "+" + j.points + " pts" : timeLabel(j);
-    const energy = Math.round(runtime.s.p.energy);
-    $("energyChip").style.setProperty("--value", energy + "%");
-    $("stationEnergy").textContent = "⚡ " + energy + "%";
-    $("energyChip").setAttribute("aria-label", "Energy " + energy + " percent");
+    const energy2 = Math.round(runtime.s.p.energy);
+    $("energyChip").style.setProperty("--value", energy2 + "%");
+    $("stationEnergy").textContent = "⚡ " + energy2 + "%";
+    $("energyChip").setAttribute("aria-label", "Energy " + energy2 + " percent");
     $("energyChip").classList.toggle("hurt", !!p.failed && !!Q.hazards[j.type]);
     if (runtime.kitchenKey === key2) return;
     runtime.kitchenKey = key2;
@@ -11504,11 +11415,11 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     }
     const nearRack = ["stock", "cart"].filter((id) => E.adjacent(runtime.s, id));
     if (!runtime.pointerBusy) $("stock").innerHTML = nearRack.map((id) => {
-      const available = {
+      const available2 = {
         ...runtime.s.staged[id]
       };
-      if (id === "stock") for (const [k, n] of Object.entries(runtime.s.stock)) available[k] = (available[k] || 0) + n;
-      const pickup = Object.entries(available).filter(([k, n]) => n > 0).map(([k, n]) => inventorySlot(k, n, true, o?.kind === "collect" && o.item === k && o.station === id).replace("data-collect=", 'data-rack="' + id + '" data-collect='));
+      if (id === "stock") for (const [k, n] of Object.entries(runtime.s.stock)) available2[k] = (available2[k] || 0) + n;
+      const pickup = Object.entries(available2).filter(([k, n]) => n > 0).map(([k, n]) => inventorySlot(k, n, true, o?.kind === "collect" && o.item === k && o.station === id).replace("data-collect=", 'data-rack="' + id + '" data-collect='));
       const drop = [...new Set(runtime.s.p.hands.filter((k) => k && !["bag", "trayDirty", "trayEmpty"].includes(k)))].map((k) => '<button data-place="' + k + '" data-rack="' + id + '">Put down ' + E.itemNames[k] + "</button>");
       return "<h2>" + E.fixtures.find((f) => f.id === id).label + ' · tap to equip</h2><div class="itemGrid">' + pickup.join("") + '</div><div class="row">' + drop.join("") + "</div>" + (id === "stock" ? rackStock() : "") + runtime.s.gear.filter((g) => g.loc === id).map((g) => meter(g.id + " " + E.itemNames[g.type] + " dirt", g.dirt, 100, true)).join("");
     }).join("") + inspectSupplies() + (E.adjacent(runtime.s, "utility") ? runtime.s.gear.filter((g) => g.loc === "player").map((g) => '<button data-clean="' + g.type + '">Wash ' + E.itemNames[g.type] + "</button>").join("") : "");
@@ -11545,12 +11456,12 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     $("inlineChecklist").replaceChildren(...[...$("questChecklist").children].map((li) => li.cloneNode(true)));
     const count = list.filter((x) => x.done).length;
     $("objectiveProgress").textContent = list.length ? count + " / " + list.length + " steps" : "";
-    const job = Q.activeJob(runtime.quests), running = !!job && !a.done, remaining = running ? remainingPercent(job, runtime.s.t) : 0;
+    const job = Q.activeJob(runtime.quests), running = !!job && !a.done, remaining2 = running ? remainingPercent(job, runtime.s.t) : 0;
     const track = $("deadlineTrack");
     track.hidden = !running;
     track.dataset.urgency = running ? urgency(job) : "normal";
-    track.setAttribute("aria-valuenow", String(Math.round(remaining)));
-    $("deadlineFill").style.width = remaining + "%";
+    track.setAttribute("aria-valuenow", String(Math.round(remaining2)));
+    $("deadlineFill").style.width = remaining2 + "%";
     $("objectiveDeadline").textContent = running ? timeLabel(job) : "";
     $("objectiveDeadline").dataset.urgency = job ? urgency(job) : "normal";
     if (runtime.s.done) {
@@ -11705,6 +11616,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     renderQuest();
     showNext();
     draw();
+    drawOperations();
     $("mobileStats").innerHTML = "<b>" + runtime.s.score + ' pts</b><span class="statusValues">⚡ ' + Math.round(runtime.s.p.energy) + "% · ☺ " + Math.round(runtime.s.satisfaction) + '%</span><span class="satisfactionTrack" title="Guest satisfaction"><i style="width:' + runtime.s.satisfaction + '%"></i></span>';
     $("profileinfo").textContent = runtime.s.p.name + " · " + runtime.s.p.height + " cm · " + runtime.s.p.style + " shirt · estimated reach cost varies by task";
     $("profile").value = String(runtime.s.p.profile);
@@ -11731,240 +11643,499 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     updateCamera();
     $("tasks").innerHTML = Object.entries(runtime.s.tables).map(([k, v]) => "<div>Table " + k.slice(1) + ": " + ["clean", "needs wiping", "tray & crumbs"][v] + "</div>").join("") + "<div>Toilet: " + (runtime.s.toilet ? "needs cleaning" : "clean") + "</div><div>Bin: " + (runtime.s.binLined ? runtime.s.bin + "% full" : "needs new liner") + "</div><div>Hands: " + (runtime.s.p.dirty ? "wash required" : "clean") + "</div>";
     $("report").innerHTML = "Walking: " + (runtime.s.steps * 0.6).toFixed(1) + " metres / " + (runtime.s.steps * 0.6).toFixed(1) + " seconds<br>Events recorded: " + runtime.s.events.length + "<br>Day: " + clockLabel(runtime.s.day - runtime.s.t) + " remaining · Shift " + runtime.s.shiftNumber + ": " + clockLabel(runtime.s.shift - runtime.s.t) + " remaining<br>NPC customers present: " + runtime.s.customers.length;
-    const nearby = E.fixtures.filter((f) => E.adjacent(runtime.s, f.id));
+    $("tasks").hidden = !!runtime.s.lane && runtime.s.lane !== "floor";
+    const nearby = E.fixtures.filter((f) => E.adjacent(runtime.s, f.id) && stationAllowed(runtime.s.lane, f.id));
     $("interact").textContent = near() ? "Interact · " + near().label : "Interact";
     $("interact").disabled = !near() || runtime.s.done;
     $("nearActions").innerHTML = nearby.map((f) => '<button data-station="' + f.id + '">' + actionLabel(f) + "</button>").join("");
   }
 
-  // game/client/movement.js
-  var blockedTimer;
-  function stepAllowed(dx, dy) {
+  // game/client/solo-actions.js
+  function perform(fn) {
     if (runtime.s.done) return false;
-    const notice = $("walkNotice");
-    clearTimeout(blockedTimer);
-    notice.hidden = true;
-    if (!E.valid(runtime.s, runtime.s.p.x + dx, runtime.s.p.y + dy) || runtime.s.p.energy < 0.35) {
-      notice.textContent = runtime.s.p.energy < 0.35 ? "Out of energy · Rest first" : "Path blocked · Try another direction";
-      notice.hidden = false;
-      blockedTimer = setTimeout(() => notice.hidden = true, 1300);
-      return false;
-    }
-    return true;
+    const ok = fn();
+    if (ok) runtime.quests.started = true;
+    runtime.feedback = {
+      kind: ok ? "success" : "blocked",
+      text: runtime.s.message
+    };
+    render();
+    return ok;
   }
-  function move2(dx, dy) {
-    leaveBoard();
-    if (!multiplayer) {
-      if (!stepAllowed(dx, dy)) return false;
-      const ok = E.move(runtime.s, dx, dy, runtime.quests.started);
-      if (runtime.feedback.kind === "blocked") runtime.feedback = {
+  async function pickLocal(job, field, choice) {
+    const ok = Q.pick(runtime.quests, runtime.s, job, field, choice);
+    render();
+    return ok;
+  }
+  async function cookLocal(job, choice) {
+    const ok = Q.cook(runtime.quests, runtime.s, job, choice, Date.now());
+    render();
+    return ok;
+  }
+  function chooseLocal(id) {
+    runtime.guideId = null;
+    if (runtime.s.done) {
+      $("jobBoard").open = false;
+      return;
+    }
+    if (Q.select(runtime.quests, runtime.s, id)) {
+      runtime.walkToken++;
+      runtime.feedback = {
         kind: "info",
-        text: runtime.quests.started ? "Follow the dots to the objective." : ""
+        text: "Quest selected. Follow the gold marker and dotted route."
+      };
+      $("jobBoard").open = false;
+    } else runtime.feedback = {
+      kind: "blocked",
+      text: "Job unavailable."
+    };
+    render();
+    if (runtime.quests.active?.jobId === id) headToStation();
+  }
+  function useLocal() {
+    if (runtime.s.done) {
+      openCard();
+      return;
+    }
+    const a = runtime.quests.active, o = Q.objective(runtime.quests, runtime.s);
+    if (!a || a.done) {
+      showJobs();
+      return;
+    }
+    if (o.kind === "wait") {
+      perform(() => E.rest(runtime.s));
+      return;
+    }
+    if (o.station && !E.adjacent(runtime.s, o.station)) return;
+    if (o.kind === "resolve") {
+      Q.resolve(runtime.quests, runtime.s);
+      runtime.feedback = {
+        kind: "success",
+        text: runtime.quests.active.done ? "QUEST COMPLETE! +" + (Q.activeJob(runtime.quests)?.points || 0) + " pts" : "Step acknowledged."
       };
       render();
-      return ok;
-    }
-    if (!runtime.pending && !stepAllowed(dx, dy)) return false;
-    enqueue({
-      op: "step",
-      x: dx,
-      y: dy
-    });
-    return true;
+    } else if (o.kind === "equip") perform(() => E.equip(runtime.s, o.item));
+    else if (o.kind === "collect") perform(() => E.collect(runtime.s, o.item, o.station));
+    else if (o.kind === "place") perform(() => E.place(runtime.s, o.item, o.station));
+    else if (o.kind === "refill") perform(() => E.refill(runtime.s, o.item));
+    else if (o.kind === "washTool") perform(() => E.washTool(runtime.s, o.item));
+    else if (o.kind === "rest") perform(() => E.rest(runtime.s));
+    else if (o.kind === "act") perform(() => Q.work(runtime.quests, runtime.s, o.station));
   }
-  function actionLabel(f) {
-    if (f.id === "stock" && runtime.s.mess) return "Return cartons";
-    if (f.kind === "rack") return "Tools · " + f.label;
-    if (f.id === "utility") return "Wash tool";
-    if (f.kind === "table" && runtime.s.tray.source === f.id) return "Tray in use";
-    if (f.kind === "table" && runtime.s.tables[f.id] === 2 && runtime.s.p.equipped === "blue" && !runtime.s.wiped?.[f.id]) return "Wipe " + f.label;
-    if (f.kind === "table") return runtime.s.tables[f.id] === 2 ? "Pick up tray · " + f.label : runtime.s.tables[f.id] === 1 ? "Wipe " + f.label : f.label + " (clean)";
-    return {
-      wash: "Wash hands",
-      toilet: "Clean toilet",
-      spill: "Mop spill",
-      bin: runtime.s.p.inv.trayDirty ? "Empty dirty tray" : runtime.s.binLined ? "Remove rubbish" : "Fit liner",
-      trayReturn: runtime.s.p.inv.trayEmpty ? "Return empty tray" : runtime.s.p.inv.trayDirty ? "Park dirty tray" : runtime.s.tray.parked ? "Retrieve dirty tray" : "Tray return",
-      waste: "Dispose bag",
-      inside: "Wipe shelf"
-    }[f.id] || f.label;
+  function equipLocal(k, hand) {
+    if (!k) return;
+    if (k === runtime.s.p.equipped && (hand === void 0 || runtime.s.p.gearHands[hand] === runtime.s.p.selectedGear)) return;
+    perform(() => E.equip(runtime.s, k, hand));
   }
-
-  // game/client/crew-session.js
-  async function request(body2, auth) {
-    const headers = {
-      "content-type": "application/json",
-      "x-crew": "1"
-    };
-    if (auth) headers["x-crew-session"] = auth;
-    const res = await fetch("/crew", {
-      method: "POST",
-      body: JSON.stringify(body2),
-      headers,
-      credentials: "omit",
-      redirect: "error",
-      cache: "no-store",
-      signal: AbortSignal.timeout(9e3)
-    });
-    if (!res.headers.get("content-type")?.includes("application/json")) throw Error("Service temporarily unavailable.");
-    const data = await res.json();
-    if (!res.ok) throw Object.assign(Error(data.error || "Please retry."), {
-      status: res.status
-    });
-    return data;
-  }
-  function applyState(data, op) {
-    if (data.serverNow) runtime.serverDelta = data.serverNow - Date.now();
-    const wasDone = runtime.quests.active?.done, prior = runtime.partner?.online;
-    const previous = runtime.quests.active?.jobId;
-    runtime.s = data.s;
-    runtime.quests = data.q;
-    runtime.mates = data.others || [];
-    runtime.partner = runtime.mates.find((m) => m.online && m.p.speech) || runtime.mates.find((m) => m.online) || runtime.mates[0] || null;
-    runtime.me = data.me;
-    runtime.paper = data.memo || null;
-    if (card.open && !runtime.paper && data.ok && ["resume", "next"].includes(op)) card.close();
-    const session = runtime.session;
-    if (session.doorId !== data.doorId || data.door) {
-      session.doorId = data.doorId;
-      session.door = isId(data.door) ? data.door : null;
-      saveSession();
-    }
-    $("dining").hidden = !!runtime.me;
-    $("dinerLink").hidden = !session.door;
-    $("doors").textContent = data.doorId ? "Close customer link" : "Open for orders";
-    $("linkHelp").hidden = !data.doorId || !!session.door;
-    $("dinerUrl").value = session.door ? location.origin + "/order#" + session.room + "." + session.door : "";
-    if (runtime.s.thanks?.to === runtime.me && runtime.s.thanks.at !== runtime.session.thanked) {
-      runtime.session.thanked = runtime.s.thanks.at;
-      toast("📦 " + runtime.s.thanks.by + " cleared your cart!");
-    }
-    runtime.personal = data.points;
-    runtime.seq = data.seq;
-    if (!data.invited && runtime.session.invite) {
-      delete runtime.session.invite;
-      saveSession();
-    }
-    if (data.invite) {
-      runtime.session.invite = data.invite;
-      saveSession();
-    }
-    if (runtime.partner?.online && !prior && op === "poll") toast((runtime.partner.p.nick || runtime.partner.p.name) + " joined your shift");
-    if (data.feedback) runtime.feedback = {
-      kind: data.ok ? "success" : "blocked",
-      text: data.feedback
-    };
-    if (op === "claim" && data.ok) closePanels();
-    if (data.ok && ["pickup", "work", "drop", "refill", "clean", "use"].includes(op)) closePanels();
-    if (previous && previous !== runtime.quests.active?.jobId && op !== "claim" && data.ok && runtime.quests.active && !runtime.quests.active.done && op !== "queue" && op !== "tables") {
+  function updateLocal() {
+    if (!runtime.s.done) Q.expireOrder(Q.activeJob(runtime.quests), runtime.s.p, Date.now());
+    Q.update(runtime.quests, runtime.s);
+    runTeam(runtime.s, runtime.quests, soloTeam(runtime.s, runtime.quests));
+    Q.sync(runtime.quests, runtime.s);
+    if (Q.takeNext(runtime.quests, runtime.s)) {
       ++runtime.walkToken;
-      closePanels();
-      toast("Up next · " + shortJob(Q.activeJob(runtime.quests)));
-    } else if (!wasDone && runtime.quests.active?.done && data.ok) toast(data.feedback || "Job complete");
-    if (data.ok === false) toast(data.feedback);
-    if (data.ok && op === "step" && runtime.feedback.kind === "blocked") runtime.feedback = {
-      kind: "info",
-      text: ""
-    };
-    if (runtime.s.done) closePanels();
-    roster();
-    render();
-  }
-  async function start(body2) {
-    if (runtime.session) return;
-    $("notice").textContent = "Connecting…";
-    $("host").disabled = $("joinBtn").disabled = true;
-    try {
-      const nick = cleanNick($("lobbyName").value);
-      if (!Q.nameOK(nick)) {
-        $("notice").textContent = invalidName;
-        $("lobbyName").focus();
-        return;
-      }
-      const d = await request({
-        ...body2,
-        nick
-      });
-      $("lobbyName").value = "";
-      runtime.session = {
-        room: d.room,
-        token: d.token,
-        until: Date.now() + 36e5,
-        invite: d.invite
+      leaveBoard();
+      runtime.feedback = {
+        kind: "success",
+        text: "Up next · " + shortJob(Q.activeJob(runtime.quests))
       };
-      saveSession();
-      $("notice").textContent = "";
-      $("linkField").value = "";
-      applyState(d, body2.op);
-      if (body2.op === "join") {
-        lobby.close();
-        leaveBoard();
-      } else showLobby();
-    } catch (e) {
-      $("host").hidden = false;
-      $("notice").textContent = e.status ? e.message : "Could not connect. Please try again.";
-    } finally {
-      $("host").disabled = $("joinBtn").disabled = false;
     }
+    runtime.s.savedTargets = Q.line(runtime.quests).map((j) => j.target);
   }
 
-  // game/client/crew-network.js
-  function enqueue(cmd, expectedStep) {
-    const current = runtime.session;
-    if (!current || runtime.pending >= 8 || cmd.op === "poll" && runtime.pending) return Promise.resolve(false);
-    runtime.pending++;
-    const task = runtime.queue.then(async () => {
-      if (current !== runtime.session) return false;
-      if (cmd.op === "cook" && Q.activeJob(runtime.quests)?.prep?.index !== expectedStep) return false;
-      if (cmd.op === "step" && !stepAllowed(cmd.x, cmd.y)) return false;
-      if (cmd.op !== "poll") {
-        const gap = (cmd.op === "step" ? 115 : 275) - (Date.now() - runtime.lastSent);
-        if (gap > 0) await new Promise((resolve2) => setTimeout(resolve2, gap));
-        cmd.seq = runtime.seq + 1;
-        runtime.lastSent = Date.now();
+  // game/client/objectives.js
+  function describeObjective(o, f, route2, nearby, touch) {
+    if (o.kind === "kitchen") return {
+      headline: Q.recipe(Q.activeJob(runtime.quests)).name,
+      hint: nearby ? "Open the station to work on the order." : "Follow the dots to " + f.label + ".",
+      button: nearby ? o.label : "Walk to " + f.label,
+      ready: true
+    };
+    if (!multiplayer) {
+      if (o.kind === "wait") return {
+        headline: o.label,
+        hint: "Tap Wait to advance time by 12 seconds, or handle another job.",
+        button: "Wait (+12s)",
+        ready: true
+      };
+    }
+    if (o.kind === "wait") return {
+      headline: o.label,
+      hint: "The station will update automatically. You can check on your teammate.",
+      button: null,
+      ready: false
+    };
+    if (!nearby) {
+      const delta = route2.length ? route2[0] : null;
+      return {
+        headline: o.label + " · " + f.label,
+        hint: route2.length ? "Go to " + f.label + " (" + route2.length + " tiles) · Follow the dots. " + (touch ? "Swipe or tap destination." : "Use WASD or arrow keys.") : "Find a clear path to the gold marker.",
+        button: null,
+        ready: false,
+        next: delta
+      };
+    }
+    const name = o.label;
+    return {
+      headline: name + (f && o.kind === "act" && !name.toLowerCase().includes(f.label.toLowerCase()) ? " · " + f.label : ""),
+      hint: o.kind === "collect" ? "Pick up a tool to equip it. Switch hands with 1 or 2." : o.kind === "equip" ? "Tap the highlighted hand slot, then tap the station to use it." : o.kind === "resolve" ? "Tap to confirm this step is already done." : o.kind === "rest" ? "Tap to recover energy." : "Tap the button below or the highlighted station to act.",
+      button: o.kind === "equip" ? null : name,
+      ready: o.kind !== "equip"
+    };
+  }
+  function questChecklist(a) {
+    if (!a || !Q.counters[a.type]) return [];
+    const j = Q.activeJob(runtime.quests);
+    return Q.recipe(j).steps.map((step, i) => ({
+      text: step.label,
+      done: i < j.prep.index
+    }));
+  }
+  function remainingPercent(j, t) {
+    return Math.max(0, Math.min(100, (j.due - t) / (j.due - j.created) * 100));
+  }
+  function timeLabel(j) {
+    const v = Math.ceil(j.due - runtime.s.t);
+    const seconds = Math.abs(v);
+    return (v <= 0 ? "LATE +" : "") + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  }
+  function urgency(j) {
+    const rem = j.due - runtime.s.t;
+    return rem <= 0 ? "late" : rem <= 20 ? "urgent" : rem <= 45 ? "soon" : "normal";
+  }
+  function jobName(j) {
+    const f = E.fixtures.find((f2) => f2.id === j.target);
+    return {
+      table: "Clean " + f.label,
+      spill: "Mop floor spill",
+      bin: "Empty lobby bin",
+      toilet: "Clean restroom",
+      shelf: "Wipe service shelf"
+    }[j.type];
+  }
+  function sendKitchen(job, choice) {
+    if (!multiplayer) return cookLocal(job, choice);
+    return enqueue({
+      op: "cook",
+      job,
+      choice
+    }, Q.activeJob(runtime.quests)?.prep?.index);
+  }
+  function sendPick(job, field, choice) {
+    if (!multiplayer) return pickLocal(job, field, choice);
+    return enqueue({
+      op: "pick",
+      job,
+      field,
+      choice
+    });
+  }
+
+  // game/client/marker.js
+  function lightFloor() {
+    const x = runtime.s.p.x * T + 16, y = runtime.s.p.y * T + 21;
+    const warm = c.createRadialGradient(x, y, 5, x, y, 38);
+    warm.addColorStop(0, "#fff8bdfc");
+    warm.addColorStop(0.55, "#ffca519c");
+    warm.addColorStop(1, "#ffdc8500");
+    rect(x - 38, y - 38, 76, 76, warm);
+  }
+  function playerRing() {
+    const x = runtime.s.p.x * T + 16, y = Math.min(runtime.s.p.y * T + 26, E.HEIGHT * T - 9);
+    const radius = Math.min(17, x - 2, E.WIDTH * T - x - 2);
+    c.save();
+    ellipse(x, y + 1, radius + 1, 7, "#68351e33");
+    ellipse(x, y, radius, 6, "#72392047");
+    c.strokeStyle = "#933f29";
+    c.lineWidth = 3.2;
+    c.stroke();
+    c.strokeStyle = "#ffe7a5";
+    c.lineWidth = 1.7;
+    c.stroke();
+    c.restore();
+  }
+  function carriedItem(p) {
+    const held = [...new Set(p.hands.filter(Boolean))];
+    const equipped = held.includes(p.equipped);
+    const names3 = {
+      blue: "Blue cloth",
+      red: "Red cloth",
+      green: "Green cloth",
+      liner: "Liner",
+      mop: "Mop",
+      bag: "Bag",
+      trayEmpty: "Tray",
+      trayDirty: "Dirty tray"
+    };
+    if (equipped) return "✓ " + names3[p.equipped];
+    return held.length > 1 ? "2 items" : names3[held[0]] || "";
+  }
+  function placePlayerTag(x, y, scale, w, h) {
+    const tag = $("youTag"), size = Math.max(12, Math.min(16, Math.round(10 * scale)));
+    const item = carriedItem(runtime.s.p), caption = $("carriedItem");
+    if (caption.textContent !== item) caption.textContent = item;
+    const nick = displayNick();
+    const tw = Math.min(w - 8, Math.ceil((nick ? labelWidth(nick, size) : 2.4 * size) + 13 + (runtime.s.p.xp >= 3 || runtime.s.office && runtime.s.office.owner === runtime.me ? 16 : 0) + (item ? labelWidth(item, size * 0.94) + 20 : 0))), th = size + 14;
+    const offset = (runtime.s.p.hands.some(Boolean) ? 25 : 18) * scale + 8;
+    const above = [Math.max(3, Math.min(w - tw - 3, x - tw / 2)), y - 17 * scale - th - 8, "above"];
+    const top = Math.max(3, Math.min(h - th - 4, y - th / 2));
+    const left = [x - offset - tw, top, "left"], right = [x + offset, top, "right"];
+    const below = [above[0], y + 23 * scale + 8, "below"];
+    const options = [above, ...x < w / 2 ? [right, left] : [left, right], below];
+    const fits = ([a2, b2]) => a2 >= 3 && b2 >= 3 && a2 + tw <= w - 3 && b2 + th <= h - 4;
+    const clear = ([a2, b2]) => !runtime.goalBox || a2 + tw < x + runtime.goalBox.l * scale || a2 > x + runtime.goalBox.r * scale || b2 + th < y + runtime.goalBox.t * scale || b2 > y + runtime.goalBox.b * scale;
+    const avoidMate = ([l, t]) => {
+      if (!multiplayer || !runtime.partner?.online) return true;
+      const px = x + (runtime.partner.p.x - runtime.s.p.x) * 32 * scale, py = y + (runtime.partner.p.y - runtime.s.p.y) * 32 * scale;
+      return l + tw < px - 16 * scale || l > px + 16 * scale || t + th < py - 16 * scale || t > py + 16 * scale;
+    };
+    const [a, b, side] = options.find((o) => fits(o) && clear(o) && avoidMate(o)) || options.find((o) => fits(o) && clear(o)) || options.find(fits) || above;
+    tag.dataset.side = side;
+    tag.style.setProperty("--tip-x", Math.max(7, Math.min(tw - 11, x - a - 2)) + "px");
+    tag.style.setProperty("--tip-y", Math.max(7, Math.min(th - 11, y - b - 2)) + "px");
+    Object.assign(tag.style, {
+      left: Math.round(Math.max(2, Math.min(w - tw - 2, a))) + "px",
+      top: Math.round(Math.max(2, Math.min(h - th - 4, b))) + "px",
+      width: tw + "px",
+      height: th + "px",
+      fontSize: size + "px"
+    });
+    tag.style.setProperty("--energy", Math.max(0, Math.min(100, runtime.s.p.energy)) + "%");
+    $("viewToggle").classList.toggle("away", x > w - Math.min(w * 0.43, 158) - 16 * scale && y > h - 60 - 35 * scale);
+  }
+  function drawMapMarker(f, o) {
+    runtime.goalBox = null;
+    if (!f) return;
+    const x = f.x * T + (f.w || 1) * T / 2, y = f.y * T + 16, ready = E.adjacent(runtime.s, f.id);
+    const task = o.kind === "wait" ? "Wait" : o.kind === "collect" ? "Pick up " + E.itemNames[o.item].toLowerCase() : f.id === "bin" && runtime.s.p.inv.trayDirty ? "Empty tray" : f.id === "spill" ? "Mop spill" : ready ? "Tap here" : f.label;
+    const job = Q.open(runtime.quests, runtime.s).find((j) => j.target === f.id && j.id === runtime.quests.active?.jobId);
+    const action = o.goal && o.kind !== "collect" ? o.label : job ? task + "  ·  " + (job.due <= runtime.s.t ? "Late" : timeLabel(job)) : task;
+    c.save();
+    c.font = "bold 10px sans-serif";
+    c.textAlign = "center";
+    const w = Math.ceil(c.measureText(action).width) + 14, cx = Math.max(w / 2 + 2, Math.min(E.WIDTH * T - w / 2 - 2, x));
+    const px = runtime.s.p.x * T + 16, py = runtime.s.p.y * T + 16;
+    const below = y < 40 || y - py === T && Math.abs(x - px) <= w / 2 + 18 && y + 40 < E.HEIGHT * T;
+    const height = job ? 19 : 15, by = below ? y + 21 : y - 22 - height;
+    runtime.goalBox = {
+      l: cx - w / 2 - px - 3,
+      r: cx + w / 2 - px + 3,
+      t: by - py - 3,
+      b: by - py + height + 4
+    };
+    c.fillStyle = "#ffda81";
+    c.strokeStyle = "#915126";
+    c.lineWidth = 1;
+    c.beginPath();
+    if (c.roundRect) c.roundRect(cx - w / 2, by, w, height, 5);
+    else c.rect(cx - w / 2, by, w, height);
+    c.fill();
+    c.stroke();
+    const tip = below ? by : by + height;
+    c.beginPath();
+    c.moveTo(x - 4, tip);
+    c.lineTo(x, tip + (below ? -4 : 4));
+    c.lineTo(x + 4, tip);
+    c.stroke();
+    c.fill();
+    c.fillStyle = "#522819";
+    c.fillText(action, cx, by + 11);
+    if (job) {
+      const bar = w - 12;
+      rect(cx - bar / 2, by + 14, bar, 2, "#fff2cf");
+      rect(cx - bar / 2, by + 14, bar * remainingPercent(job, runtime.s.t) / 100, 2, "#993f24");
+    }
+    c.restore();
+  }
+
+  // game/client/bubbles.js
+  function socialOverlay(x, y, scale, w, h) {
+    const now = Date.now() + (multiplayer ? runtime.serverDelta : 0), mate = multiplayer && runtime.partner?.online ? runtime.partner : null;
+    const nick = displayNick(), name = nick || anonymous;
+    $("yourName").textContent = name;
+    $("nameLabel").textContent = nick ? "Edit name · " + nick : "Set your name";
+    const tag = $("youTag").style;
+    const occupied = [], pad = 3;
+    const block = (x2, y2, w2, h2) => occupied.push([x2, y2, w2, h2]);
+    const signs = E.fixtures.map((f) => {
+      const width = Math.max(26, (f.w || 1) * 32 - 6) * scale;
+      return [x + (f.x + (f.w || 1) / 2 - runtime.s.p.x - 0.5) * 32 * scale - width / 2, y + ((f.y - runtime.s.p.y) * 32 + 4) * scale, width, 13 * scale];
+    });
+    function best(options, width, height) {
+      const score = ([l, t]) => signs.reduce((sum2, [i, j, u, v]) => sum2 + Math.max(0, Math.min(i + u, l + width) - Math.max(i, l)) * Math.max(0, Math.min(j + v, t + height) - Math.max(j, t)), 0);
+      return options.filter((o) => free(o, width, height)).sort((a, b) => score(a) - score(b))[0];
+    }
+    const free = ([l, t], a, b) => l >= pad && t >= pad && l + a <= w - pad && t + b <= h - pad && occupied.every(([i, j, u, v]) => l + a + 2 < i || l > i + u + 2 || t + b + 2 < j || t > j + v + 2);
+    const own = [parseFloat(tag.left), parseFloat(tag.top), parseFloat(tag.width), parseFloat(tag.height)];
+    block(...own);
+    if (runtime.goalBox) block(x + runtime.goalBox.l * scale, y + runtime.goalBox.t * scale, (runtime.goalBox.r - runtime.goalBox.l) * scale, (runtime.goalBox.b - runtime.goalBox.t) * scale);
+    const radius = scale * 17;
+    block(x - radius, y - radius, radius * 2, radius * 2);
+    const controlWidth = w < 600 ? 102 : 164;
+    block($("viewToggle").classList.contains("away") ? 0 : w - controlWidth, h - 51, controlWidth, 51);
+    const mateEl = $("mateTag"), notice = $("mateSignal");
+    let mateRect = null;
+    mateEl.hidden = true;
+    $("mateBubble").hidden = true;
+    notice.hidden = true;
+    if (mate) {
+      const p = mate.p, stacked = p.x === runtime.s.p.x && p.y === runtime.s.p.y;
+      const mx = x + ((p.x - runtime.s.p.x) * 32 + (stacked ? p.x < 15 ? 17 : -17 : 0)) * scale, my = y + (p.y - runtime.s.p.y) * 32 * scale;
+      if (mx >= 0 && mx <= w && my >= 0 && my <= h) {
+        const text = [Q.rank(p).badge, p.nick || p.name].filter(Boolean).join(" "), tw = Math.min(w - 8, 155, labelWidth(text, 13) + 16), th = 24;
+        const left = Math.min(w - tw - 4, Math.max(4, mx - tw / 2));
+        const choices = [[left, my - radius - th - 7], [left, my + radius + 8], [mx + radius + 8, my - 12], [mx - radius - tw - 8, my - 12], [left, own[1] - th - 7], [left, own[1] + own[3] + 7]];
+        const pos = best(choices, tw, th);
+        if (pos) {
+          mateEl.hidden = false;
+          mateEl.textContent = text;
+          Object.assign(mateEl.style, {
+            left: pos[0] + "px",
+            top: pos[1] + "px",
+            width: tw + "px",
+            height: th + "px"
+          });
+          mateRect = [...pos, tw, th];
+          block(...mateRect);
+        }
+        block(mx - radius, my - radius, 2 * radius, 2 * radius);
       }
-      try {
-        const body2 = {
-          ...cmd,
-          room: current.room
-        };
-        let data;
-        try {
-          data = await request(body2, current.token);
-        } catch (err) {
-          if (err.status !== 429 || !["pick", "restock"].includes(cmd.op)) throw err;
-          await new Promise((resolve2) => setTimeout(resolve2, 300));
-          if (current !== runtime.session || (cmd.op === "pick" ? cmd.job !== runtime.inStation : runtime.restocking?.item !== cmd.item)) return false;
-          runtime.lastSent = Date.now();
-          data = await request(body2, current.token);
+    }
+    clearTimeout(runtime.speechWake);
+    let next2 = Infinity;
+    function bubble(id, anchor, speech, thought2) {
+      const el = $(id), say = speech?.until > now;
+      el.hidden = true;
+      if (say) next2 = Math.min(next2, speech.until - now);
+      if (!anchor) return false;
+      const [l, t, a, b] = anchor, mid = l + a / 2;
+      const small = scale < 0.95, bw = small ? 32 : 42, bh = small ? 28 : 36;
+      const above = Math.max(4, Math.min(w - bw - 4, mid - bw / 2)), side = Math.max(4, Math.min(h - bh - 4, t + b / 2 - bh / 2));
+      const options = [[above, t - bh - 13, "up"], [l + a + 13, side, "right"], [l - bw - 13, side, "left"], [above, t + b + 13, "down"]];
+      const place2 = best(options, bw, bh);
+      Object.assign(el.style, {
+        width: bw + "px",
+        height: bh + "px",
+        fontSize: (small ? 18 : 23) + "px"
+      });
+      if (!place2) return false;
+      const [emoji, meaning] = say ? Q.signals[speech.code] : thought2;
+      el.dataset.kind = say ? "say" : "think";
+      el.dataset.dir = place2[2];
+      el.hidden = false;
+      if (el.firstElementChild.textContent !== emoji) el.firstElementChild.textContent = emoji;
+      el.setAttribute("aria-label", (say ? "Says " : "Thinking about ") + meaning);
+      el.style.left = place2[0] + "px";
+      el.style.top = place2[1] + "px";
+      block(place2[0], place2[1], bw, bh);
+      return true;
+    }
+    const ownSpeech = multiplayer ? runtime.s.p.speech : runtime.localSpeech;
+    const mine = () => bubble("myBubble", own, ownSpeech, Q.thought(runtime.s.p, runtime.quests.active, Q.objective(runtime.quests, runtime.s)));
+    const mateFirst = !(ownSpeech?.until > now) && mate?.p.speech?.until > now;
+    if (!mateFirst) mine();
+    if (mate) {
+      const msg = mate.p.speech, shown = bubble("mateBubble", mateRect, msg, mate.thought || ["🤔", "Jobs"]);
+      if (msg?.until > now) {
+        const who = mate.p.nick || mate.p.name, [emoji, meaning] = Q.signals[msg.code];
+        if (msg.until !== runtime.lastHeard) {
+          runtime.lastHeard = msg.until;
+          $("announce").textContent = who + " · " + meaning;
         }
-        if (current !== runtime.session) return false;
-        if (data.left) {
-          disconnected("You left the room.");
-          return true;
+        if (counter.open || !shown || $("jobBoard").open) {
+          notice.textContent = who + "  " + emoji;
+          notice.hidden = false;
+          const host = counter.open ? $("scene") : $("viewport");
+          if (notice.parentNode !== host) host.append(notice);
         }
-        if (runtime.failed) {
-          runtime.failed = 0;
-          $("notice").textContent = "";
-          toast("Reconnected");
-        }
-        applyState(data, cmd.op);
-        return data.ok !== false;
-      } catch (e) {
-        if (e.status === 403) {
-          disconnected(e.message);
-          return false;
-        }
-        const t = e.status ? e.message : "Connection interrupted. Reconnecting…";
-        if (!runtime.failed || e.status) toast(t);
-        runtime.failed++;
-        $("team").textContent = "…";
-        if (lobby.open) $("notice").textContent = t;
-        return false;
       }
-    }).finally(() => runtime.pending--);
-    runtime.queue = task.catch(() => false);
-    return task;
+    }
+    if (mateFirst) mine();
+    if (Number.isFinite(next2)) runtime.speechWake = setTimeout(updateCamera, next2 + 30);
+  }
+
+  // game/client/viewport.js
+  var layoutMode = null;
+  var crewAnchor = document.createComment("crew panel");
+  function applyLayout() {
+    if (layoutMode) return;
+    layoutMode = "mobile";
+    document.documentElement.dataset.layout = "mobile";
+    $("gameMenu").prepend($("crewPanel"));
+    $("gameMenu").append($("controlHint"), $("desktopVerbs"), $("stats"), document.querySelector("footer"));
+    $("jobBoard").open = false;
+    document.documentElement.dataset.menu = "closed";
+    document.documentElement.dataset.inspect = "closed";
+  }
+  function controlMode(touch) {
+    document.documentElement.dataset.input = touch ? "touch" : "desktop";
+    $("modeBadge").textContent = touch ? "Touch" : "Keyboard / mouse";
+    $("controlHint").textContent = touch ? "Swipe the map to walk · Tap a nearby station to work." : "Click to walk · click a nearby station to work · WASD / arrows / E.";
+  }
+  var coarse = matchMedia("(any-pointer: coarse)");
+  var map = $("map");
+  var inputSurface = $("viewport");
+  function fittedMapRect(width, height, left = 0, top = 0) {
+    const scale = Math.min(width / (E.WIDTH * 32), height / (E.HEIGHT * 32)), w = E.WIDTH * 32 * scale, h = E.HEIGHT * 32 * scale;
+    return {
+      width: w,
+      height: h,
+      left: left + (width - w) / 2,
+      top: top + (height - h) / 2,
+      scale
+    };
+  }
+  function updateCamera() {
+    const img = $("mapImage"), vp = $("viewport");
+    $("edgeMarker").hidden = true;
+    const w = vp.clientWidth, h = vp.clientHeight;
+    if (w > 0 && h > 0) {
+      const r = fittedMapRect(w, h), scale = r.scale * (runtime.mapFocus ? 1.75 : 1), mw = E.WIDTH * 32 * scale, mh = E.HEIGHT * 32 * scale, px = (runtime.s.p.x + 0.5) * 32 * scale, py = (runtime.s.p.y + 0.5) * 32 * scale;
+      const left = mw <= w ? (w - mw) / 2 : Math.max(w - mw, Math.min(0, w / 2 - px)), top = mh <= h ? (h - mh) / 2 : Math.max(h - mh, Math.min(0, h / 2 - py));
+      placePlayerTag(left + px, top + py, scale, w, h);
+      $("peopleBtn").classList.toggle("away", $("viewToggle").classList.contains("away"));
+      socialOverlay(left + px, top + py, scale, w, h);
+      Object.assign(img.style, {
+        width: mw + "px",
+        height: mh + "px",
+        left: left + "px",
+        top: top + "px"
+      });
+      for (const [k, v] of Object.entries({
+        width: mw,
+        height: mh,
+        left,
+        top
+      })) vp.style.setProperty("--map-" + k, v + "px");
+    }
+    try {
+      const frame = map.toDataURL("image/png");
+      if (frame.length < 100) throw Error("Empty frame");
+      if (img.getAttribute("src") !== frame) img.src = frame;
+    } catch (e) {
+      document.documentElement.dataset.mapFallback = "canvas";
+    }
+  }
+  function mapContentRect() {
+    const surface = layoutMode === "mobile" && document.documentElement.dataset.mapFallback !== "canvas" ? $("mapImage") : map, b = surface.getBoundingClientRect();
+    return {
+      width: b.width,
+      height: b.height,
+      left: b.left,
+      top: b.top
+    };
+  }
+  function bindViewport() {
+    $("crewPanel").before(crewAnchor);
+    applyLayout();
+    controlMode(coarse.matches || navigator.maxTouchPoints > 0);
+    coarse.addEventListener?.("change", (e) => controlMode(e.matches));
+    $("mapImage").addEventListener("error", () => {
+      document.documentElement.dataset.mapFallback = "canvas";
+    });
+    $("mapImage").addEventListener("load", () => {
+      document.documentElement.dataset.mapFallback = "image";
+    });
   }
 
   // game/client/social.js
@@ -12152,6 +12323,242 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     document.addEventListener("pointerdown", stopKeys, true);
   }
 
+  // game/client/movement.js
+  var blockedTimer;
+  function stepAllowed(dx, dy) {
+    if (runtime.s.done) return false;
+    const notice = $("walkNotice");
+    clearTimeout(blockedTimer);
+    notice.hidden = true;
+    if (!E.valid(runtime.s, runtime.s.p.x + dx, runtime.s.p.y + dy) || runtime.s.p.energy < 0.35) {
+      notice.textContent = runtime.s.p.energy < 0.35 ? "Out of energy · Rest first" : "Path blocked · Try another direction";
+      notice.hidden = false;
+      blockedTimer = setTimeout(() => notice.hidden = true, 1300);
+      return false;
+    }
+    return true;
+  }
+  function move2(dx, dy) {
+    leaveBoard();
+    if (!multiplayer) {
+      if (!stepAllowed(dx, dy)) return false;
+      const ok = E.move(runtime.s, dx, dy, runtime.quests.started);
+      if (runtime.feedback.kind === "blocked") runtime.feedback = {
+        kind: "info",
+        text: runtime.quests.started ? "Follow the dots to the objective." : ""
+      };
+      render();
+      return ok;
+    }
+    if (!runtime.pending && !stepAllowed(dx, dy)) return false;
+    enqueue({
+      op: "step",
+      x: dx,
+      y: dy
+    });
+    return true;
+  }
+  function actionLabel(f) {
+    if (f.id === "stock" && runtime.s.mess) return "Return cartons";
+    if (f.kind === "rack") return "Tools · " + f.label;
+    if (f.id === "utility") return "Wash tool";
+    if (f.kind === "table" && runtime.s.tray.source === f.id) return "Tray in use";
+    if (f.kind === "table" && runtime.s.tables[f.id] === 2 && runtime.s.p.equipped === "blue" && !runtime.s.wiped?.[f.id]) return "Wipe " + f.label;
+    if (f.kind === "table") return runtime.s.tables[f.id] === 2 ? "Pick up tray · " + f.label : runtime.s.tables[f.id] === 1 ? "Wipe " + f.label : f.label + " (clean)";
+    return {
+      wash: "Wash hands",
+      toilet: "Clean toilet",
+      spill: "Mop spill",
+      bin: runtime.s.p.inv.trayDirty ? "Empty dirty tray" : runtime.s.binLined ? "Remove rubbish" : "Fit liner",
+      trayReturn: runtime.s.p.inv.trayEmpty ? "Return empty tray" : runtime.s.p.inv.trayDirty ? "Park dirty tray" : runtime.s.tray.parked ? "Retrieve dirty tray" : "Tray return",
+      waste: "Dispose bag",
+      inside: "Wipe shelf"
+    }[f.id] || f.label;
+  }
+
+  // game/client/crew-session.js
+  async function request(body2, auth) {
+    const headers = {
+      "content-type": "application/json",
+      "x-crew": "1"
+    };
+    if (auth) headers["x-crew-session"] = auth;
+    const res = await fetch("/crew", {
+      method: "POST",
+      body: JSON.stringify(body2),
+      headers,
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(9e3)
+    });
+    if (!res.headers.get("content-type")?.includes("application/json")) throw Error("Service temporarily unavailable.");
+    const data = await res.json();
+    if (!res.ok) throw Object.assign(Error(data.error || "Please retry."), {
+      status: res.status
+    });
+    return data;
+  }
+  function applyState(data, op) {
+    if (data.serverNow) runtime.serverDelta = data.serverNow - Date.now();
+    const wasDone = runtime.quests.active?.done, prior = runtime.partner?.online;
+    const previous = runtime.quests.active?.jobId;
+    if (runtime.s.lane !== data.s.lane) {
+      ++runtime.walkToken;
+      runtime.guideId = null;
+      runtime.feedback = { kind: "info", text: "Check the board for open jobs." };
+      closePanels();
+    }
+    runtime.s = data.s;
+    runtime.quests = data.q;
+    runtime.mates = data.others || [];
+    runtime.partner = runtime.mates.find((m) => m.online && m.p.speech) || runtime.mates.find((m) => m.online) || runtime.mates[0] || null;
+    runtime.me = data.me;
+    runtime.paper = data.memo || null;
+    if (card.open && !runtime.paper && data.ok && ["resume", "next"].includes(op)) card.close();
+    const session = runtime.session;
+    if (session.doorId !== data.doorId || data.door) {
+      session.doorId = data.doorId;
+      session.door = isId(data.door) ? data.door : null;
+      saveSession();
+    }
+    $("dining").hidden = !!runtime.me;
+    $("dinerLink").hidden = !session.door;
+    $("doors").textContent = data.doorId ? "Close customer link" : "Open for orders";
+    $("linkHelp").hidden = !data.doorId || !!session.door;
+    $("dinerUrl").value = session.door ? location.origin + "/order#" + session.room + "." + session.door : "";
+    if (runtime.s.thanks?.to === runtime.me && runtime.s.thanks.at !== runtime.session.thanked) {
+      runtime.session.thanked = runtime.s.thanks.at;
+      toast("📦 " + runtime.s.thanks.by + " cleared your cart!");
+    }
+    runtime.personal = data.points;
+    runtime.seq = data.seq;
+    if (!data.invited && runtime.session.invite) {
+      delete runtime.session.invite;
+      saveSession();
+    }
+    if (data.invite) {
+      runtime.session.invite = data.invite;
+      saveSession();
+    }
+    if (runtime.partner?.online && !prior && op === "poll") toast((runtime.partner.p.nick || runtime.partner.p.name) + " joined your shift");
+    if (data.feedback) runtime.feedback = {
+      kind: data.ok ? "success" : "blocked",
+      text: data.feedback
+    };
+    if (op === "claim" && data.ok) closePanels();
+    if (data.ok && ["pickup", "work", "drop", "refill", "clean", "use"].includes(op)) closePanels();
+    if (previous && previous !== runtime.quests.active?.jobId && op !== "claim" && data.ok && runtime.quests.active && !runtime.quests.active.done && op !== "queue" && op !== "tables") {
+      ++runtime.walkToken;
+      closePanels();
+      toast("Up next · " + shortJob(Q.activeJob(runtime.quests)));
+    } else if (!wasDone && runtime.quests.active?.done && data.ok) toast(data.feedback || "Job complete");
+    if (data.ok === false) toast(data.feedback);
+    if (data.ok && op === "step" && runtime.feedback.kind === "blocked") runtime.feedback = {
+      kind: "info",
+      text: ""
+    };
+    if (runtime.s.done) closePanels();
+    roster();
+    render();
+  }
+  async function start(body2) {
+    if (runtime.session) return;
+    $("notice").textContent = "Connecting…";
+    $("host").disabled = $("joinBtn").disabled = true;
+    try {
+      const nick = cleanNick($("lobbyName").value);
+      if (!Q.nameOK(nick)) {
+        $("notice").textContent = invalidName;
+        $("lobbyName").focus();
+        return;
+      }
+      const d = await request({
+        ...body2,
+        nick
+      });
+      $("lobbyName").value = "";
+      runtime.session = {
+        room: d.room,
+        token: d.token,
+        until: Date.now() + 36e5,
+        invite: d.invite
+      };
+      saveSession();
+      $("notice").textContent = "";
+      $("linkField").value = "";
+      applyState(d, body2.op);
+      if (body2.op === "join") {
+        lobby.close();
+        leaveBoard();
+      } else showLobby();
+    } catch (e) {
+      $("host").hidden = false;
+      $("notice").textContent = e.status ? e.message : "Could not connect. Please try again.";
+    } finally {
+      $("host").disabled = $("joinBtn").disabled = false;
+    }
+  }
+
+  // game/client/crew-network.js
+  function enqueue(cmd, expectedStep) {
+    const current = runtime.session;
+    if (!current || runtime.pending >= 8 || cmd.op === "poll" && runtime.pending) return Promise.resolve(false);
+    runtime.pending++;
+    const task = runtime.queue.then(async () => {
+      if (current !== runtime.session) return false;
+      if (cmd.op === "cook" && Q.activeJob(runtime.quests)?.prep?.index !== expectedStep) return false;
+      if (cmd.op === "step" && !stepAllowed(cmd.x, cmd.y)) return false;
+      if (cmd.op !== "poll") {
+        const gap = (cmd.op === "step" ? 115 : 275) - (Date.now() - runtime.lastSent);
+        if (gap > 0) await new Promise((resolve2) => setTimeout(resolve2, gap));
+        cmd.seq = runtime.seq + 1;
+        runtime.lastSent = Date.now();
+      }
+      try {
+        const body2 = {
+          ...cmd,
+          room: current.room
+        };
+        let data;
+        try {
+          data = await request(body2, current.token);
+        } catch (err) {
+          if (err.status !== 429 || !["pick", "restock"].includes(cmd.op)) throw err;
+          await new Promise((resolve2) => setTimeout(resolve2, 300));
+          if (current !== runtime.session || (cmd.op === "pick" ? cmd.job !== runtime.inStation : runtime.restocking?.item !== cmd.item)) return false;
+          runtime.lastSent = Date.now();
+          data = await request(body2, current.token);
+        }
+        if (current !== runtime.session) return false;
+        if (data.left) {
+          disconnected("You left the room.");
+          return true;
+        }
+        if (runtime.failed) {
+          runtime.failed = 0;
+          $("notice").textContent = "";
+          toast("Reconnected");
+        }
+        applyState(data, cmd.op);
+        return data.ok !== false;
+      } catch (e) {
+        if (e.status === 403) {
+          disconnected(e.message);
+          return false;
+        }
+        const t = e.status ? e.message : "Connection interrupted. Reconnecting…";
+        if (!runtime.failed || e.status) toast(t);
+        runtime.failed++;
+        $("team").textContent = "…";
+        if (lobby.open) $("notice").textContent = t;
+        return false;
+      }
+    }).finally(() => runtime.pending--);
+    runtime.queue = task.catch(() => false);
+    return task;
+  }
+
   // game/client/office-art.js
   var drawing = (width, height, body2) => `<svg aria-hidden="true" viewBox="0 0 ${width} ${height}" fill="none" stroke="#382724" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${body2}</svg>`;
   var invitation = drawing(230, 165, `
@@ -12211,11 +12618,182 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     <g fill="#fff9e5" stroke-width="5"><circle cx="28" cy="46" r="8"/><circle cx="145" cy="46" r="8"/></g>`);
   }
 
+  // game/client/operations.js
+  var selected;
+  var send;
+  var currentCase;
+  var crew = () => runtime.s.ops.units.filter((u) => u.seat !== runtime.me);
+  var remaining = (issue) => Math.max(0, Math.ceil(issue.until - runtime.s.t));
+  var time = () => $("shiftRemaining").textContent;
+  function buildOperations(body2, action) {
+    send = action;
+    body2.insertAdjacentHTML("beforeend", `
+    <div class="opsStats"><b id="liveMeals"></b><b id="liveCoverage"></b><b id="liveMood"></b></div>
+    <div class="opsBoard">
+      <div class="opsView">
+        <canvas width="900" height="600" id="opsMap" aria-label="Live restaurant. Select crew or a station on the map."></canvas>
+      </div>
+      <div id="opsRoster">${crew().map((u, i) => `<button data-seat="${u.seat}">
+        ${worker(i)}<span><b></b><small></small><progress max="100" aria-label="Energy"></progress></span>
+      </button>`).join("")}</div>
+      <div id="opsPosts">${Object.entries(posts).map(([key2, title]) => `<button data-post="${key2}">${title} <b></b></button>`).join("")}</div>
+    </div>
+    <div id="opsCall" role="status"></div>`);
+    for (const el of $("opsRoster").children) el.onclick = () => selectCrew(Number(el.dataset.seat));
+    for (const el of $("opsPosts").children) el.onclick = () => assign(el.dataset.post);
+    $("opsMap").onclick = (ev) => {
+      const rect2 = ev.currentTarget.getBoundingClientRect();
+      const x = (ev.clientX - rect2.left) / rect2.width * E.WIDTH;
+      const y = (ev.clientY - rect2.top) / rect2.height * E.HEIGHT;
+      const person = crew().find((u) => Math.hypot(x - u.x - 0.5, y - u.y - 0.5) < 0.7);
+      if (person) return selectCrew(person.seat);
+      const f = E.fixtures.find((f2) => E.distanceTo(f2, Math.floor(x), Math.floor(y)) === 0);
+      if (f && Object.hasOwn(posts, f.id)) assign(f.id);
+      else if (y >= 5 || f?.id === "inside") assign("floor");
+    };
+    currentCase = null;
+    refreshOperations();
+    drawOperations();
+  }
+  function selectCrew(seat) {
+    selected = runtime.s.ops.units[seat].key;
+    refreshOperations();
+    drawOperations();
+  }
+  function assign(post) {
+    if (selected) send({ op: "assign", unit: selected, post });
+  }
+  function drawOperations() {
+    const canvas = $("opsMap");
+    if (!canvas || !runtime.s.ops || !$("managerDesk").open) return;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage($("map"), 0, 0, canvas.width, canvas.height);
+    const unit = crew().find((u) => u.key === selected);
+    if (!unit) return;
+    const x = (unit.x + 0.5) * 50, y = (unit.y + 0.5) * 50;
+    const job = runtime.quests.jobs.find((j) => j.id === unit.job && !j.closed);
+    const target = unit.supply ? "stock" : job?.target || unit.post;
+    const f = E.fixtures.find((f2) => f2.id === target);
+    ctx.save();
+    ctx.lineWidth = 6;
+    if (f) {
+      const toX = (f.x + (f.w || 1) / 2) * 50, toY = (f.y + 0.5) * 50;
+      ctx.strokeStyle = "#174b43";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+      ctx.setLineDash([10, 10]);
+      ctx.strokeStyle = "#ffdf56";
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeRect(50 * f.x, 50 * f.y, (f.w || 1) * 50, 50);
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, 33, 0, Math.PI * 2);
+    ctx.lineWidth = 11;
+    ctx.strokeStyle = "#193d36";
+    ctx.stroke();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#ffdc43";
+    ctx.stroke();
+    ctx.restore();
+  }
+  function updateCall() {
+    const { incident, handled, missed } = runtime.s.ops;
+    const call = $("opsCall");
+    const id = incident?.sent ? incident.id : 0;
+    if (!id) {
+      call.dataset.active = "false";
+      call.textContent = "Crew line clear  ·  " + handled + " helped  ·  " + missed + " missed";
+    } else {
+      if (id !== currentCase) {
+        call.dataset.active = "true";
+        call.innerHTML = "<span><b></b><small></small></span><button>Listen<br>+5 crew</button><button>Step in<br>−6 self</button>";
+        call.querySelector("small").textContent = incidents[incident.kind];
+        for (const [i, el] of [...call.querySelectorAll("button")].entries()) {
+          el.onclick = () => send({ op: "resolveCase", issue: id, choice: i ? "cover" : "listen" });
+        }
+        call.lastChild.title = "Spend 6 energy to restore 8 crew energy and 4 satisfaction.";
+      }
+      call.querySelector("b").textContent = runtime.s.ops.units[incident.seat].name + " needs help · " + remaining(incident) + "s";
+      call.lastChild.disabled = runtime.s.p.energy < 6;
+    }
+    currentCase = id;
+  }
+  function refreshOperations() {
+    const team = crew();
+    if (!team.some((u) => u.key === selected)) selected = team[0].key;
+    const jobs = Q.open(runtime.quests, runtime.s);
+    const meals2 = Q.meals(runtime.quests);
+    const ready = meals2.filter((j) => j.parts.every((p) => p.state !== "waiting")).length;
+    $("liveMeals").textContent = (runtime.quests.served || 0) + " served";
+    $("liveCoverage").textContent = meals2.length + (runtime.quests.waiting?.length || 0) + " orders";
+    $("liveMood").textContent = "☺ " + Math.round(runtime.s.satisfaction) + "%";
+    for (const el of $("opsRoster").children) {
+      const u = runtime.s.ops.units[+el.dataset.seat];
+      const job = jobs.find((j) => j.id === u.job);
+      const duty = u.rest ? "Resting" : u.supply ? "Restocking" : job ? (job.orderId ? "#" + job.orderId + " " : "") + posts[postFor(job)] : u.human ? "On shift" : "Ready";
+      el.setAttribute("aria-pressed", u.key === selected);
+      el.querySelector("b").textContent = u.name + " · " + (u.human ? "Player" : "NPC");
+      el.querySelector("small").textContent = posts[u.post] + " / " + duty;
+      el.querySelector("progress").value = u.energy;
+    }
+    const person = team.find((u) => u.key === selected);
+    for (const el of $("opsPosts").children) {
+      const post = el.dataset.post;
+      el.setAttribute("aria-pressed", post === person.post);
+      const count = post === "assembly" ? ready : jobs.filter((j) => postFor(j) === post).length;
+      el.querySelector("b").textContent = post === "flex" ? "∞" : count;
+      el.dataset.wait = count > 0 && !team.some((u) => u.post === post || u.post === "flex");
+    }
+    const left = jobsLeft(runtime.s, runtime.quests);
+    $("opsPaper").textContent = !runtime.s.office.report ? "Paperwork" : left ? "Report · " + left + " to go" : "New paperwork";
+    updateCall();
+  }
+  function updateDeskClock(page2) {
+    const live = runtime.s.ops && page2 !== "offer";
+    const link = $("mgrLive");
+    link.hidden = !live;
+    $("mgrTag").hidden = !!live;
+    if (!live) return;
+    const issue = runtime.s.ops.incident;
+    link.dataset.alarm = !!issue?.sent;
+    link.textContent = (issue?.sent ? "☎ " + remaining(issue) + "s · " : "") + (page2 === "ops" ? "Live" : "Floor") + " " + time();
+  }
+  function workerNotice(enter2) {
+    const box = $("crewCall");
+    const issue = runtime.s.incident;
+    const manager = runtime.s.ops?.incident?.sent && runtime.s.office?.owner === runtime.me;
+    const reply = runtime.s.support;
+    const open2 = document.querySelector("dialog[open]");
+    if (runtime.s.done || runtime.paper || !issue && !manager && !reply || open2?.id === "managerDesk" || open2?.id === "lobby" || open2?.id === "punchCard") {
+      box.hidden = true;
+      return;
+    }
+    const parent = open2 || document.body;
+    if (box.parentNode !== parent) parent.append(box);
+    box.hidden = false;
+    const [label, yes, no] = box.children;
+    no.hidden = !issue || issue.sent;
+    yes.hidden = !manager && (!issue || issue.sent);
+    if (manager) {
+      label.textContent = "Crew needs help · " + remaining(runtime.s.ops.incident) + "s";
+      yes.textContent = "Answer";
+      yes.onclick = enter2;
+    } else if (issue) {
+      label.textContent = issue.sent ? "Shift lead called · " + remaining(issue) + "s" : incidents[issue.kind] + " · " + remaining(issue) + "s";
+      yes.textContent = "Complain";
+      yes.onclick = () => enqueue({ op: "complain", issue: issue.id });
+      no.onclick = () => enqueue({ op: "dismiss", issue: issue.id });
+    } else label.textContent = reply.cover ? "Your shift lead stepped in. +8 energy" : "Your shift lead listened. +5 energy";
+  }
+
   // game/client/manager.js
   var previewLink = MANAGER_PLAYTEST && new URLSearchParams(location.search).get("playtest") === "manager";
   var preview = () => multiplayer ? runtime.s.previewHost : previewLink;
   var ownsDesk = () => runtime.s.office?.owner === runtime.me;
-  var names = ["Mei", "Dev", "Ira"];
+  var names2 = ["Mei", "Dev", "Ira"];
   var goods2 = ["Fries", "Cola", "Lemon"];
   var dialog = $("managerDesk");
   var body = $("mgrBody");
@@ -12254,6 +12832,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     controls.replaceChildren();
     body.scrollTop = 0;
     if (!dialog.open) dialog.showModal();
+    updateDeskClock(page);
+    $("crewCall").hidden = true;
   }
   function offer() {
     show("offer", "The keys are yours.", "");
@@ -12263,10 +12843,21 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     line3.textContent = preview() ? "A trial promotion for " + (runtime.s.p.nick || runtime.s.p.name) : "Sergeant · " + runtime.s.p.xp + " XP earned";
     body.querySelector("h2").before(line3);
     offerTaken = runtime.s.office?.owner != null;
-    body.insertAdjacentHTML("beforeend", offerTaken ? "<p>A teammate has the keys. You can take over when they return them.</p>" : "<p>Want to be shift manager? Plan breaks, load the delivery truck and keep your crew ready for the rush.</p>");
+    body.insertAdjacentHTML("beforeend", offerTaken ? "<p>A teammate has the keys. You can take over when they return them.</p>" : "<p>Want to be shift manager? Direct the crew, handle complaints and finish your paperwork while the shift runs.</p>");
     note.textContent = "You can change roles later in the game menu.";
     button("Stay on staff", () => dialog.close());
-    if (!offerTaken) button("Be manager", () => send({ op: "manage" }), "mgrPrimary");
+    if (!offerTaken) button("Be manager", () => send2({ op: "manage" }), "mgrPrimary");
+  }
+  function operations() {
+    show("ops", "Shift command");
+    $("mgrStep").textContent = "Shift command";
+    button("Return keys", () => send2({ op: "staff" }));
+    button("Paperwork", () => {
+      if (runtime.s.office.report && !jobsLeft(runtime.s, runtime.quests)) send2({ op: "manage" });
+      else begin();
+    }, "mgrPrimary").id = "opsPaper";
+    buildOperations(body, send2);
+    note.textContent = "Pick a worker, then a station. Assigned NPCs work faster. Flex opens all stations.";
   }
   function begin() {
     const desk = runtime.s.office;
@@ -12274,17 +12865,19 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (!draft || draft.id !== desk.id || draft.room !== runtime.session || draft.profile !== runtime.s.p.profile) {
       draft = { id: desk.id, room: runtime.session, profile: runtime.s.p.profile, breaks: [-1, -1, -1], cases: [0, 0, 0] };
     }
-    rota();
+    if (draft.delivery) logistics();
+    else rota();
   }
   function rota() {
+    draft.delivery = false;
     const { event, rates } = runtime.s.office;
     const rush = events[event];
     show("rota", rush.name + " rota", (runtime.s.office.practiceUntil ? "Practice uses sample stock. " : "") + "Tap one break per relief worker. Keep each block at or above its meal target.");
     const slots = periods.map((p, i) => `<b>${p}<small>Goal ${rush.demand[i]}</small></b>`).join("");
-    const rows = names.map((name, i) => `<div class="mgrPerson">${worker(i)}<b>${name}<small>${rates[i]} meals</small></b></div>` + periods.map((p, j) => `<button data-break="${i}-${j}" aria-label="${name} break ${p}"></button>`).join("")).join("");
+    const rows = names2.map((name, i) => `<div class="mgrPerson">${worker(i)}<b>${name}<small>${rates[i]} meals</small></b></div>` + periods.map((p, j) => `<button data-break="${i}-${j}" aria-label="${name} break ${p}"></button>`).join("")).join("");
     body.insertAdjacentHTML("beforeend", `<div class="mgrRota"><b>Relief crew</b>${slots}${rows}
     <b>Covered</b>${periods.map((_, i) => `<output id="block${i}"></output>`).join("")}</div>`);
-    button("Return keys", () => send({ op: "staff" }));
+    button("Return keys", () => send2({ op: "staff" }));
     const next2 = button("Plan delivery", logistics, "mgrPrimary");
     function update2() {
       const totals = coverage(rates, draft.breaks);
@@ -12315,6 +12908,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     update2();
   }
   function logistics() {
+    draft.delivery = true;
     const { items, event } = runtime.s.office;
     show("truck", "Load the truck", "Use the three sample days to estimate average sales. " + events[event].clue);
     const cards = items.map(({ history: history2, booked, onHand }, i) => `<section><div class="mgrItem">${product(i)}<b>${goods2[i]}</b></div>
@@ -12326,7 +12920,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     body.insertAdjacentHTML("beforeend", `<div class="mgrGoods">${cards}</div>
     <div class="mgrLoad"><div id="van"></div><b id="capacity"></b><span>${caseSize} units per case</span></div>`);
     button("Edit rota", rota);
-    const go = button("Dispatch", () => send({ op: "dispatch", plan: draft.id, breaks: draft.breaks, cases: draft.cases }), "mgrPrimary");
+    const go = button("Dispatch", () => send2({ op: "dispatch", plan: draft.id, breaks: draft.breaks, cases: draft.cases }), "mgrPrimary");
     function update2() {
       const used = draft.cases.reduce((a, b) => a + b, 0);
       $("van").innerHTML = truck(used);
@@ -12351,7 +12945,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
   function report() {
     const desk = runtime.s.office;
-    const { covered, score, stock, energy, capacity } = desk.report;
+    const { covered, score, stock, energy: energy2, capacity } = desk.report;
     const trial = !!desk.practiceUntil;
     const short = stock.findIndex((line3) => line3.balance < 0);
     const extra = stock.findIndex((line3) => line3.excess);
@@ -12359,31 +12953,44 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     const tip = gap >= 0 ? "Move a faster worker’s break out of the " + periods[gap].toLowerCase() + " block." : short >= 0 ? goods2[short] + " ran short in the forecast. Round up to whole cases after subtracting stock." : extra >= 0 ? "Send fewer " + goods2[extra].toLowerCase() + " cases next time. Count what’s on the shelf first." : "Every break covered. You met demand without buying an extra case.";
     show("report", score === 100 ? "Rush ready!" : trial ? "Practice complete" : "Delivery received", tip);
     body.insertAdjacentHTML("beforeend", `<div class="mgrScore"><strong>${score}<small>/100</small></strong>
-    <div><b>${covered}/3 blocks covered</b><br>${trial ? "Practice only" : "Up to +" + energy + " crew energy"}</div></div>
+    <div><b>${covered}/3 blocks covered</b><br>${trial ? "Practice only" : "Up to +" + energy2 + " crew energy"}</div></div>
     <div class="mgrReceipt"><b>Forecast</b><b>Need</b><b>Planned</b><b>${trial ? "Cases" : "Delivered"}</b>
       ${stock.map((line3, i) => `<b>${goods2[i]}</b><span>${line3.need}</span><span data-met="${line3.balance >= 0}">${line3.need + line3.balance}</span><span>${trial ? desk.report.cases[i] : "+" + line3.received}</span>`).join("")}</div>
     <p class="mgrFine">${trial ? "Practice leaves stock and crew energy unchanged." : "Delivery fills live shelves up to capacity."} Each covered block earns 15 points. Each missing unit costs 6 and each excess case costs 4 from the 55 stock points.</p>`);
-    button("Return keys", () => send({ op: "staff" }));
+    button("Return keys", () => send2({ op: "staff" }));
     const left = jobsLeft(runtime.s, runtime.quests);
-    if (preview() && left) button("Practice", () => send({ op: "practice" }));
+    if (preview() && left) button("Practice", () => send2({ op: "practice" }));
     remainingJobs = left;
-    if (!left) button("Next rush", () => send({ op: "manage" }), "mgrPrimary");
-    else button("Back to floor", () => dialog.close(), "mgrPrimary");
+    if (!left) button("Next rush", () => send2({ op: "manage" }), "mgrPrimary");
+    else button("Live floor", operations, "mgrPrimary");
     note.textContent = left ? "Next plan after " + left + " more crew job" + (left === 1 ? "." : "s.") : "A new brief is ready.";
   }
-  async function send(cmd) {
+  async function send2(cmd) {
     if (busy) return;
     busy = true;
     dialog.setAttribute("aria-busy", "true");
     note.textContent = "Filing…";
     try {
-      let ok;
-      if (multiplayer) ok = await enqueue(cmd);
-      else {
+      let ok, feedback;
+      const onFloor2 = cmd.op === "assign" || cmd.op === "resolveCase";
+      const takingKeys = cmd.op === "manage" && !ownsDesk();
+      if (multiplayer) {
+        ok = await enqueue(cmd);
+        feedback = runtime.feedback.text;
+      } else if (onFloor2) {
+        ({ ok, feedback } = dispatchAction(runtime.s, runtime.quests, soloTeam(runtime.s, runtime.quests), runtime.me, cmd));
+        render();
+      } else {
         ok = manage({ s: runtime.s, q: runtime.quests, player: runtime.s.p, seat: runtime.me, crew: [runtime.s.p], preview: preview() }, cmd).ok;
         render();
       }
       if (!dialog.open) return;
+      if (onFloor2 && runtime.s.ops) {
+        refreshOperations();
+        drawOperations();
+        note.textContent = feedback || "Check the floor and try again.";
+        return;
+      }
       if (!ok) {
         if (cmd.op === "manage" && !ownsDesk()) offer();
         note.textContent = "Couldn’t file that change. Reopen the office to check the latest shift.";
@@ -12392,7 +12999,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       if (cmd.op === "staff") {
         draft = null;
         dialog.close();
-      } else begin();
+      } else if (takingKeys) operations();
+      else begin();
     } finally {
       busy = false;
       dialog.removeAttribute("aria-busy");
@@ -12406,14 +13014,16 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     document.documentElement.dataset.menu = document.documentElement.dataset.inspect = "closed";
     $("mobileMenu").setAttribute("aria-expanded", "false");
     $("inspectToggle").setAttribute("aria-expanded", "false");
-    if (ownsDesk()) begin();
+    if (ownsDesk() && runtime.s.ops) operations();
+    else if (ownsDesk()) begin();
     else offer();
   }
   function syncOffice() {
-    const available = !runtime.s.done && !runtime.paper && (!multiplayer || !!runtime.session) && eligible(runtime.s.p, preview());
+    workerNotice(enter);
+    const available2 = !runtime.s.done && !runtime.paper && (!multiplayer || !!runtime.session) && eligible(runtime.s.p, preview());
     const entry = $("officeButton");
-    entry.hidden = !available;
-    if (!available) {
+    entry.hidden = !available2;
+    if (!available2) {
       if (dialog.open) dialog.close();
       draft = null;
       return;
@@ -12421,7 +13031,12 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     const desk = runtime.s.office;
     entry.textContent = ownsDesk() ? "★ Manager’s desk" : "Open promotion letter";
     if (dialog.open) {
+      updateDeskClock(page);
       if (busy) return;
+      if (page === "ops" && ownsDesk() && runtime.s.ops) {
+        refreshOperations();
+        return;
+      }
       if (page !== "offer" && !ownsDesk()) dialog.close();
       else if (ownsDesk() && (page === "offer" || page === "report" !== !!desk.report || draft?.id !== desk.id && !desk.report)) begin();
       else if (page === "offer" && offerTaken !== (desk?.owner != null)) offer();
@@ -12449,6 +13064,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
         if (!dialog.open) syncOffice();
       });
     }
+    $("mgrLive").onclick = () => {
+      if (page !== "ops") operations();
+      else $("opsCall").scrollIntoView({ block: "nearest" });
+    };
     $("officeButton").onclick = enter;
     $("officeClose").onclick = () => {
       if (!busy) dialog.close();
@@ -12718,7 +13337,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       runtime.pointerBusy = false;
     });
     setInterval(() => {
-      if ($("managerDesk").open || runtime.paper || !runtime.quests.started || runtime.s.done || document.hidden || runtime.pointerBusy || runtime.gesture || document.documentElement.dataset.menu === "open") return;
+      if (runtime.paper || !runtime.quests.started || runtime.s.done || document.hidden) return;
+      if (!runtime.s.ops && (runtime.pointerBusy || runtime.gesture || document.documentElement.dataset.menu === "open")) return;
       E.advance(runtime.s, 1, 0);
       render();
     }, 1e3);

@@ -36,7 +36,7 @@ function drawPartner() {
     if (p.x === runtime.s.p.x && p.y === runtime.s.p.y) c.translate(x < 480 ? 17 : -17, 0);
     sprite(x, y, p.skin, p.shirt, p.hair, p.dir, Math.round(23 + (p.height - 150) / 5), p.style);
     if (p.equipped !== 'none') equipmentArt(p.equipped, x + 27, y + 18, .95, true, 0);
-    if (mate !== runtime.partner) {
+    if (mate !== runtime.partner || runtime.s.ops) {
       c.fillStyle = '#153f38';
       c.fillRect(x - 6, y - 10, 44, 10);
       c.font = 'bold 8px system-ui';

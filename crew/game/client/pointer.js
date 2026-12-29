@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { stationAllowed } from '../jobs/dispatch.js';
 import { leaveBoard } from './keyboard.js';
 import { $, multiplayer } from './dom.js';
 import { enqueue } from './crew-network.js';
@@ -138,6 +139,7 @@ export function bindPointer() {
     }
     const f = E.fixtures.find(f => E.distanceTo(f, x, y) === 0);
     if (f) {
+      if (!stationAllowed(runtime.s.lane, f.id)) return;
       if (Object.values(Q.counters).includes(f.id)) {
         if (runtime.quests.active?.target === f.id && !runtime.quests.active.done) {
           headToStation();

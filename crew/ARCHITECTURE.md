@@ -36,3 +36,12 @@ A completed job or cart assist earns one XP. The existing Sergeant threshold (18
 - One delivery is allowed per three completed crew jobs or new shift. The plan survives a change of manager. Preview practice uses sample stock and preserves the previous real report.
 
 Run `npm test` for both normal gameplay and the configured release mode. The management suite also checks that disabling the preview revokes the shortcut in rooms that already exist.
+
+## Live floor
+
+Taking the keys starts the shift. The clock runs during scheduling and forecasting. The manager may return to the map and resume either unfinished form in the same tab. The rota still models break coverage. Live station assignments are separate and take effect immediately.
+
+- `game/jobs/dispatch.js` tracks the four seats, supplies relief staff and advances their work on the simulation clock. A person takes precedence over an NPC. Every seat change gets a new identifier so a delayed assignment cannot redirect a replacement.
+- Flex covers any task. Assigned relief staff have shorter service times on a single post. They move to stations, consume portions, refill empty supplies and hand over actual restaurant orders. Their prep and cleaning steps use simulated durations. They earn team points and advance the delivery cycle without awarding personal XP.
+- `game/client/operations.js` draws the live canvas and crew controls. The shift lead can send a person to a post, but the person controls their own movement. A transfer releases conflicting jobs and pins. Workers finish carrying trays or rubbish before leaving the floor.
+- Fictional difficult guests cause occasional incidents. A player has 20 simulated seconds to speak up or let it go. NPCs speak up automatically. The lead has 30 seconds to listen or spend energy stepping in. Missed calls reduce energy and satisfaction. The manager’s time card counts handled and missed calls.

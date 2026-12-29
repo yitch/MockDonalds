@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { dispatchAction, mayWork } from '../jobs/dispatch.js';
 import { isPreviewHost, manage } from '../jobs/management.js';
 import { E, Q } from '../engine.js';
 import { attach, detach, save, release } from './players.js';
@@ -69,9 +70,13 @@ export function act(room, i, cmd, now) {
       ok: true
     };
   }
+  if (['assign', 'complain', 'dismiss', 'resolveCase'].includes(cmd.op)) {
+    return dispatchAction(s, q, players, i, cmd);
+  }
+  if (!mayWork(s, q, i, cmd)) return { ok: false, feedback: 'Station unavailable. Check your jobs.' };
   if (['manage', 'staff', 'dispatch', 'practice'].includes(cmd.op)) {
     return manage({
-      s, q, player: a.p, seat: i, preview: isPreviewHost(room, i),
+      s, q, players, player: a.p, seat: i, preview: isPreviewHost(room, i),
       crew: players.filter(member => !member.vacant && member.seen && !member.memo).map(member => member.p)
     }, cmd);
   }

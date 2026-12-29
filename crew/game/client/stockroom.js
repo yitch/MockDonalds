@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { itemAllowed } from '../jobs/dispatch.js';
 import { $, multiplayer } from './dom.js';
 import { caseArt, stage, storeDialog, storePlace, storeRack, syrupRack, traceSyrup } from './stock-art.js';
 import { leaveBoard, stopKeys } from './keyboard.js';
@@ -169,7 +170,7 @@ function sameCart(r) {
 function checkSupply() {
   const r = runtime.restocking;
   if (!r) return;
-  if (runtime.s.done || r.station && r.station !== runtime.inStation || !r.station && !E.adjacent(runtime.s, 'stock')) {
+  if (!r.tidy && !itemAllowed(runtime.s.lane, r.item) || runtime.s.done || r.station && r.station !== runtime.inStation || !r.station && !E.adjacent(runtime.s, 'stock')) {
     endSupply();
     return;
   }
@@ -182,7 +183,7 @@ function checkSupply() {
 }
 
 function openSupply(item, station = 0) {
-  if (runtime.s.done || runtime.restocking || !Object.hasOwn(Q.goods, item) || !Q.stockState(runtime.s, item).low) return;
+  if (!itemAllowed(runtime.s.lane, item) || runtime.s.done || runtime.restocking || !Object.hasOwn(Q.goods, item) || !Q.stockState(runtime.s, item).low) return;
   if (!station && !E.adjacent(runtime.s, 'stock')) return;
   if (item === 'liner' && E.freeHands(runtime.s) < 2) return;
   stopKeys();
@@ -209,7 +210,7 @@ function openSupply(item, station = 0) {
 
 function rackStock() {
   if (!E.adjacent(runtime.s, 'stock')) return '';
-  return Object.keys(Q.goods).filter(item => Q.stockState(runtime.s, item).low).map(item => {
+  return Object.keys(Q.goods).filter(item => itemAllowed(runtime.s.lane, item) && Q.stockState(runtime.s, item).low).map(item => {
     const n = Q.stockState(runtime.s, item).count;
     if (item === 'liner' && E.freeHands(runtime.s) < 2) return '<button class="rackRefill" disabled>Free both hands to restock liners</button>';
     return '<button class="rackRefill ' + (n ? '' : 'empty') + '" data-resupply="' + item + '">' + Q.goods[item].name + ' · ' + (n ? '1 left' : 'Empty') + ' · Refill</button>';
