@@ -29,16 +29,19 @@ export async function diner({
     const current = guests[key];
     const waiting = id => q.waiting?.findIndex(j => j.orderId === id) ?? -1;
     let meals = Q.meals(q);
-    const pending = id => waiting(id) >= 0 || meals.some(m => m.orderId === id);
+    const enRoute = id => q.runs?.find(run => run.orderId === id && run.arrival > now);
+    const pending = id => waiting(id) >= 0 || meals.some(m => m.orderId === id) || !!enRoute(id);
     function receipt(orderId) {
       const slot = waiting(orderId),
         meal = meals.find(m => m.orderId === orderId);
+      const run = enRoute(orderId);
+      const table = guests[key].table || 0;
       return reply({
-        orderId,
+        orderId, table, ...(run ? { remaining: Math.ceil((run.arrival - now) / 1000) } : {}),
         meal: guests[key].meal,
-        status: slot >= 0 ? 'Queued' : !meal ? 'Served' : meal.parts.some(t => t.state === 'waiting') ? 'Cooking' : 'Packing',
+        status: slot >= 0 ? 'Queued' : run ? 'Delivering' : !meal ? (table ? 'Delivered' : 'Served') : meal.parts.some(t => t.state === 'waiting') ? 'Cooking' : 'Packing',
         position: slot + 1,
-        ready: meal ? meal.parts.filter(t => !t.extra && t.state !== 'waiting').length : 0
+        ready: meal ? meal.parts.filter(t => !t.extra && t.state !== 'waiting').length : slot < 0 ? 3 : 0
       });
     }
     if (current && (b.op === 'status' || pending(current.orderId))) return receipt(current.orderId);
@@ -58,11 +61,12 @@ export async function diner({
       if (!(await quota(db, 'room-orders:' + b.room, 160, now, 60000))) return busy();
       counted = true;
     }
-    const orderId = Q.admit(q, s, b.variant);
+    const orderId = Q.admit(q, s, b.variant, b.table);
     const meal = Q.menu(b.variant).name;
     guests[key] = {
       orderId,
       at: now,
+      table: b.table || 0,
       meal
     };
     const res = await query('UPDATE rooms SET state=?,rev=rev+1 WHERE id=? AND rev=? AND expires>?', JSON.stringify(world), b.room, row.rev, now).run();

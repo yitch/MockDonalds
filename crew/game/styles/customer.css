@@ -1,0 +1,109 @@
+:root{font:16px/1.35 system-ui,sans-serif;color:#35231b;background:#f1cf96;--ink:#35231b;--red:#bb3525;--green:#145949;--gold:#ffd054}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:12px;background:repeating-conic-gradient(#f9dda8 0 25%,#ffebc6 0 50%) 50% / 56px 56px}
+main{width:min(100%,520px);background:#fff9e9;border:3px solid;border-radius:23px;box-shadow:0 6px var(--ink),0 16px 35px #622d1833;overflow:hidden}
+header,#status,.gameHead,.swipe,#tables,#ticket{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{background:var(--red);color:#fff5d6;padding:13px 19px;font-size:23px;letter-spacing:-1px}
+.role{font-size:13px;font-weight:900;background:#fff2bf;color:#6d2216;border:2px solid var(--ink);padding:5px 10px;border-radius:30px;letter-spacing:.04em;text-transform:uppercase}
+#awning{height:15px;border-block:2px solid var(--ink);background:repeating-linear-gradient(90deg,#fff1c9 0 26px,#ffca42 26px 52px)}
+#status{padding:7px 18px;color:var(--green);font-size:13px;border-bottom:2px dashed #d6c5a4}
+#stars{font-size:18px;letter-spacing:2px;color:#b3580b}
+section{padding:16px 19px;text-align:center}
+h1,h2{margin:14px 0 6px;line-height:1.1;font-size:clamp(23px,5vw,29px);letter-spacing:-.045em}
+p{font-size:14px;margin:5px 0 12px;color:#6e5142}
+button{font:800 16px/1.13 system-ui;cursor:pointer;touch-action:manipulation;background:#fffdf6;color:var(--ink);border:2px solid;border-radius:13px;box-shadow:0 3px var(--ink);min-width:0;min-height:44px;padding:9px 5px}
+button:enabled:hover,button[aria-pressed=true]{background:#ffdd80}
+button:enabled:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible{outline:3px solid #197ba1;outline-offset:2px}
+button:disabled{cursor:default}
+button svg{display:block;width:100%;height:clamp(66px,12dvh,110px);margin:auto}
+button small,#detail{display:block;font-size:13px;font-weight:650;opacity:.8;margin-top:4px}
+.steps,.choices,.games,.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.steps{gap:6px}
+.steps button{box-shadow:none;border-color:#e0cfad;background:#f5ead3;font-size:13px;display:flex;align-items:center;justify-content:center;gap:3px;padding:6px 3px;min-height:57px}
+.steps svg{width:35px;height:37px;margin:0;flex:none}
+.steps i{font-style:normal;background:#fff9ee;padding:4px 6px;border-radius:8px}
+.steps button[aria-current=true]{background:#ffe18c;border-color:#7c4819}
+.steps button small{font-size:11px;margin-top:1px}
+.crave{margin:10px 0 4px}
+.target{display:inline-block;border-radius:20px;padding:5px 15px;background:#dcefdc;color:#155343}
+.choices{margin-top:16px}
+.size0{grid-template-columns:1fr 1fr}
+.size0 svg{height:clamp(80px,15dvh,155px)}
+.size2 svg{height:clamp(55px,10dvh,89px)}
+.primary,button.primary:enabled:hover{background:var(--green);color:white;border-color:var(--ink);width:100%;min-height:48px;margin:14px auto 0}
+#tables{margin:14px 0 0}
+#tables button{flex:1;font-size:14px}
+#ticket{justify-content:center;text-align:left;gap:17px}
+#number{font:900 30px ui-monospace,monospace;color:var(--green)}
+#meter{display:block;accent-color:var(--green);width:100%;height:12px;margin:10px 0}
+#activity{margin-top:13px}
+.games button{padding:17px 6px}
+.games i{display:block;font:normal 42px/1.5 system-ui}
+.gameHead{font-size:20px;color:var(--green);margin-bottom:10px}
+.small{padding:6px 12px;font-size:14px;min-height:37px}
+.tiles button:not(.primary){font-size:36px;background:#ffda72;min-height:clamp(55px,11dvh,88px)}
+.tiles button:disabled{background:#e1efd8}
+.tiles .primary{grid-column:1/-1}
+.score{font-weight:800;margin-top:15px}
+.film{position:relative;isolation:isolate;border-radius:17px;border:2px solid var(--ink);overflow:hidden;height:clamp(192px,41dvh,360px);touch-action:none;display:grid;align-content:end}
+.stage{position:absolute;inset:0 0 18%;z-index:-1;background:radial-gradient(#ffffff66 1px,transparent 2px) 0 0/26px 26px}
+.film strong{color:white;text-shadow:0 2px 3px #211627;padding:25px 10px 14px;background:linear-gradient(transparent,#1e153aae);font-size:18px}
+.stage i{position:absolute;font:normal clamp(44px,8dvh,90px)/1 system-ui;left:50%;translate:-50% -50%;top:25%;animation:float 2s ease-in-out infinite alternate}
+.stage i+i{top:72%;animation:beam 2.6s ease-in-out infinite}
+[data-motion=skate] i{animation:skate 3s infinite ease-in-out;top:48%}
+[data-motion=skate] i+i{top:72%;animation-name:skate}
+[data-motion=dance] i+i{animation:dance .52s infinite alternate}
+[data-motion=orbit] i{top:50%}
+[data-motion=orbit] i+i{animation:orbit 4s linear infinite;font-size:46px}
+@keyframes float{to{transform:translateY(9%) rotate(10deg)}}
+@keyframes beam{50%{transform:translateY(-55%) scale(.3) rotate(340deg)}}
+@keyframes skate{0%,100%{transform:translateX(-100%) rotate(-14deg)}50%{transform:translateX(100%) rotate(8deg)}}
+@keyframes dance{from{transform:rotate(-24deg)}to{transform:rotate(24deg) translateY(-30%)}}
+@keyframes orbit{to{transform:rotate(360deg) translateX(160%) rotate(-360deg)}from{transform:rotate(0) translateX(160%) rotate(0)}}
+.swipe{margin-top:9px}
+.swipe button{flex:1}
+#arrival svg{height:125px;max-width:90%}
+#arrival h1{color:var(--green)}
+#meal{margin-top:13px;font-size:15px}
+#note:not(:empty){padding:8px 14px;color:#8c3022;text-align:center}
+#note:empty{display:none}
+footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
+@media(max-width:430px){
+ body{padding:6px}section{padding:12px 10px}header{padding:10px 12px;font-size:21px}
+ .steps button{display:grid;place-content:center;min-height:60px;font-size:12px}
+ .steps svg,.steps i{display:none}.steps small{font-size:11px}
+ .choices,.games,.tiles{gap:7px}button{font-size:14px}button small{font-size:12px}
+ .role{font-size:11px}.games button{padding:10px 1px}.games i{font-size:36px}
+}
+@media(max-height:570px){
+ body{padding:4px}main{border-radius:13px}footer,#awning{display:none}
+ header{font-size:18px;padding:5px 13px}.role{padding:3px 7px;font-size:11px}
+ #status{padding:3px 12px;font-size:12px}#stars{font-size:14px}
+ section{padding:7px 11px 12px}h1,h2{font-size:21px;margin:7px 0 4px}
+ .steps button{min-height:43px}p,.crave{font-size:13px;margin:4px 0}
+ .choices{margin-top:8px;gap:7px}.choices button{padding:4px}.choices button svg,#arrival svg{height:50px}
+ #tables{margin-top:9px}.primary,button.primary:enabled:hover{min-height:40px;margin-top:8px}
+ #activity{margin-top:5px}.gameHead{margin-bottom:6px}
+ .film{height:175px}.stage i{font-size:43px}.film strong{padding:12px 6px 7px;font-size:15px}
+}
+@media(max-height:570px) and (min-width:610px){
+ main{width:min(96vw,795px)}
+ #order,#wait{display:grid;grid-template-columns:30% 1fr;gap:8px 18px;align-items:center}
+ .steps{grid-template-columns:1fr}.steps button{min-height:57px}
+ #wait{grid-template-rows:1fr auto 1fr}
+ #ticket{display:block;text-align:center;align-self:end}
+ #meter{grid-row:2;grid-column:1}#activity{grid-row:1/4;grid-column:2;margin:0}
+ .size2 button svg{height:42px}.size0 button svg{height:58px}
+ #done{padding:10px}#arrival svg{height:70px}
+}
+@media(prefers-reduced-motion:reduce){.stage i{animation:none!important}}
+@media(max-height:510px) and (max-width:609px){
+  #order h1{font-size:19px}
+  .choices button svg{height:42px}
+  .choices button small{margin-top:1px;font-size:11px}
+  .target{padding-block:2px;font-size:14px}
+  #tables button{padding-inline:1px;font-size:12px}
+  .film{height:148px}
+  .gameHead{font-size:17px}
+}

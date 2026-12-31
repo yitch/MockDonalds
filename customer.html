@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-F/jVq7fSrZ7+uFphtSEzg4FD+/xRM/hWHu8MsUc25HU='">
+<title>Customer · MockDonald’s</title>
+<style>:root{font:16px/1.35 system-ui,sans-serif;color:#35231b;background:#f1cf96;--ink:#35231b;--red:#bb3525;--green:#145949;--gold:#ffd054}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:12px;background:repeating-conic-gradient(#f9dda8 0 25%,#ffebc6 0 50%) 50% / 56px 56px}
+main{width:min(100%,520px);background:#fff9e9;border:3px solid;border-radius:23px;box-shadow:0 6px var(--ink),0 16px 35px #622d1833;overflow:hidden}
+header,#status,.gameHead,.swipe,#tables,#ticket{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{background:var(--red);color:#fff5d6;padding:13px 19px;font-size:23px;letter-spacing:-1px}
+.role{font-size:13px;font-weight:900;background:#fff2bf;color:#6d2216;border:2px solid var(--ink);padding:5px 10px;border-radius:30px;letter-spacing:.04em;text-transform:uppercase}
+#awning{height:15px;border-block:2px solid var(--ink);background:repeating-linear-gradient(90deg,#fff1c9 0 26px,#ffca42 26px 52px)}
+#status{padding:7px 18px;color:var(--green);font-size:13px;border-bottom:2px dashed #d6c5a4}
+#stars{font-size:18px;letter-spacing:2px;color:#b3580b}
+section{padding:16px 19px;text-align:center}
+h1,h2{margin:14px 0 6px;line-height:1.1;font-size:clamp(23px,5vw,29px);letter-spacing:-.045em}
+p{font-size:14px;margin:5px 0 12px;color:#6e5142}
+button{font:800 16px/1.13 system-ui;cursor:pointer;touch-action:manipulation;background:#fffdf6;color:var(--ink);border:2px solid;border-radius:13px;box-shadow:0 3px var(--ink);min-width:0;min-height:44px;padding:9px 5px}
+button:enabled:hover,button[aria-pressed=true]{background:#ffdd80}
+button:enabled:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible{outline:3px solid #197ba1;outline-offset:2px}
+button:disabled{cursor:default}
+button svg{display:block;width:100%;height:clamp(66px,12dvh,110px);margin:auto}
+button small,#detail{display:block;font-size:13px;font-weight:650;opacity:.8;margin-top:4px}
+.steps,.choices,.games,.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.steps{gap:6px}
+.steps button{box-shadow:none;border-color:#e0cfad;background:#f5ead3;font-size:13px;display:flex;align-items:center;justify-content:center;gap:3px;padding:6px 3px;min-height:57px}
+.steps svg{width:35px;height:37px;margin:0;flex:none}
+.steps i{font-style:normal;background:#fff9ee;padding:4px 6px;border-radius:8px}
+.steps button[aria-current=true]{background:#ffe18c;border-color:#7c4819}
+.steps button small{font-size:11px;margin-top:1px}
+.crave{margin:10px 0 4px}
+.target{display:inline-block;border-radius:20px;padding:5px 15px;background:#dcefdc;color:#155343}
+.choices{margin-top:16px}
+.size0{grid-template-columns:1fr 1fr}
+.size0 svg{height:clamp(80px,15dvh,155px)}
+.size2 svg{height:clamp(55px,10dvh,89px)}
+.primary,button.primary:enabled:hover{background:var(--green);color:white;border-color:var(--ink);width:100%;min-height:48px;margin:14px auto 0}
+#tables{margin:14px 0 0}
+#tables button{flex:1;font-size:14px}
+#ticket{justify-content:center;text-align:left;gap:17px}
+#number{font:900 30px ui-monospace,monospace;color:var(--green)}
+#meter{display:block;accent-color:var(--green);width:100%;height:12px;margin:10px 0}
+#activity{margin-top:13px}
+.games button{padding:17px 6px}
+.games i{display:block;font:normal 42px/1.5 system-ui}
+.gameHead{font-size:20px;color:var(--green);margin-bottom:10px}
+.small{padding:6px 12px;font-size:14px;min-height:37px}
+.tiles button:not(.primary){font-size:36px;background:#ffda72;min-height:clamp(55px,11dvh,88px)}
+.tiles button:disabled{background:#e1efd8}
+.tiles .primary{grid-column:1/-1}
+.score{font-weight:800;margin-top:15px}
+.film{position:relative;isolation:isolate;border-radius:17px;border:2px solid var(--ink);overflow:hidden;height:clamp(192px,41dvh,360px);touch-action:none;display:grid;align-content:end}
+.stage{position:absolute;inset:0 0 18%;z-index:-1;background:radial-gradient(#ffffff66 1px,transparent 2px) 0 0/26px 26px}
+.film strong{color:white;text-shadow:0 2px 3px #211627;padding:25px 10px 14px;background:linear-gradient(transparent,#1e153aae);font-size:18px}
+.stage i{position:absolute;font:normal clamp(44px,8dvh,90px)/1 system-ui;left:50%;translate:-50% -50%;top:25%;animation:float 2s ease-in-out infinite alternate}
+.stage i+i{top:72%;animation:beam 2.6s ease-in-out infinite}
+[data-motion=skate] i{animation:skate 3s infinite ease-in-out;top:48%}
+[data-motion=skate] i+i{top:72%;animation-name:skate}
+[data-motion=dance] i+i{animation:dance .52s infinite alternate}
+[data-motion=orbit] i{top:50%}
+[data-motion=orbit] i+i{animation:orbit 4s linear infinite;font-size:46px}
+@keyframes float{to{transform:translateY(9%) rotate(10deg)}}
+@keyframes beam{50%{transform:translateY(-55%) scale(.3) rotate(340deg)}}
+@keyframes skate{0%,100%{transform:translateX(-100%) rotate(-14deg)}50%{transform:translateX(100%) rotate(8deg)}}
+@keyframes dance{from{transform:rotate(-24deg)}to{transform:rotate(24deg) translateY(-30%)}}
+@keyframes orbit{to{transform:rotate(360deg) translateX(160%) rotate(-360deg)}from{transform:rotate(0) translateX(160%) rotate(0)}}
+.swipe{margin-top:9px}
+.swipe button{flex:1}
+#arrival svg{height:125px;max-width:90%}
+#arrival h1{color:var(--green)}
+#meal{margin-top:13px;font-size:15px}
+#note:not(:empty){padding:8px 14px;color:#8c3022;text-align:center}
+#note:empty{display:none}
+footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
+@media(max-width:430px){
+ body{padding:6px}section{padding:12px 10px}header{padding:10px 12px;font-size:21px}
+ .steps button{display:grid;place-content:center;min-height:60px;font-size:12px}
+ .steps svg,.steps i{display:none}.steps small{font-size:11px}
+ .choices,.games,.tiles{gap:7px}button{font-size:14px}button small{font-size:12px}
+ .role{font-size:11px}.games button{padding:10px 1px}.games i{font-size:36px}
+}
+@media(max-height:570px){
+ body{padding:4px}main{border-radius:13px}footer,#awning{display:none}
+ header{font-size:18px;padding:5px 13px}.role{padding:3px 7px;font-size:11px}
+ #status{padding:3px 12px;font-size:12px}#stars{font-size:14px}
+ section{padding:7px 11px 12px}h1,h2{font-size:21px;margin:7px 0 4px}
+ .steps button{min-height:43px}p,.crave{font-size:13px;margin:4px 0}
+ .choices{margin-top:8px;gap:7px}.choices button{padding:4px}.choices button svg,#arrival svg{height:50px}
+ #tables{margin-top:9px}.primary,button.primary:enabled:hover{min-height:40px;margin-top:8px}
+ #activity{margin-top:5px}.gameHead{margin-bottom:6px}
+ .film{height:175px}.stage i{font-size:43px}.film strong{padding:12px 6px 7px;font-size:15px}
+}
+@media(max-height:570px) and (min-width:610px){
+ main{width:min(96vw,795px)}
+ #order,#wait{display:grid;grid-template-columns:30% 1fr;gap:8px 18px;align-items:center}
+ .steps{grid-template-columns:1fr}.steps button{min-height:57px}
+ #wait{grid-template-rows:1fr auto 1fr}
+ #ticket{display:block;text-align:center;align-self:end}
+ #meter{grid-row:2;grid-column:1}#activity{grid-row:1/4;grid-column:2;margin:0}
+ .size2 button svg{height:42px}.size0 button svg{height:58px}
+ #done{padding:10px}#arrival svg{height:70px}
+}
+@media(prefers-reduced-motion:reduce){.stage i{animation:none!important}}
+@media(max-height:510px) and (max-width:609px){
+  #order h1{font-size:19px}
+  .choices button svg{height:42px}
+  .choices button small{margin-top:1px;font-size:11px}
+  .target{padding-block:2px;font-size:14px}
+  #tables button{padding-inline:1px;font-size:12px}
+  .film{height:148px}
+  .gameHead{font-size:17px}
+}
+</style></head>
+<body><main>
+<header><strong>MockDonald’s</strong><span class="role">Customer</span></header>
+<div id="awning"></div>
+<div id="status"><b id="venue"></b><span id="stars"></span></div>
+<section id="order" hidden>
+<div class="steps" id="tray" aria-label="Your tray"></div>
+<div id="kiosk"></div>
+</section>
+<section id="wait" hidden>
+<div id="ticket" role="status">
+<strong id="number"></strong><div><b id="progress"></b><small id="detail"></small></div>
+</div>
+<progress id="meter" aria-label="Kitchen progress" max="5"></progress>
+<div id="activity"></div>
+</section>
+<section id="done" hidden>
+<div id="arrival" role="alert"></div>
+<div id="meal"></div>
+<button id="collect" class="primary"></button>
+</section>
+<p id="note" role="status">Connecting to the restaurant…</p>
+<footer>Game orders only · No payments</footer>
+</main><script>// MockDonald’s 0.0.35 · AGPL-3.0-only
+"use strict";
+(() => {
+  // game/client/storage.js
+  var isId = (id) => typeof id === "string" && /^[a-f0-9]{32}$/.test(id);
+  var dinerKey = "mock-diner-tab";
+  var lifetime = 36e5;
+  function store(key, data) {
+    try {
+      if (data) sessionStorage.setItem(key, JSON.stringify(data));
+      else sessionStorage.removeItem(key);
+    } catch {
+    }
+  }
+  function restore(key) {
+    try {
+      const data = JSON.parse(sessionStorage.getItem(key));
+      if (key !== dinerKey && isId(data?.room) && data.until === void 0) {
+        data.until = Date.now() + lifetime;
+        store(key, data);
+      }
+      if (isId(data?.room) && Number.isFinite(data.until) && data.until > Date.now()) return data;
+    } catch {
+    }
+    store(key, null);
+    return null;
+  }
+  function forgetCustomer() {
+    store(dinerKey, null);
+  }
+  function customerSession() {
+    const fragment = location.hash;
+    if (fragment) history.replaceState(null, "", location.pathname);
+    const saved = restore(dinerKey);
+    if (!fragment) return isId(saved?.door) && isId(saved?.customer) ? saved : null;
+    const match = /^#([a-f0-9]{32})\.([a-f0-9]{32})$/.exec(fragment);
+    if (!match) {
+      forgetCustomer();
+      return null;
+    }
+    const [, room, door] = match;
+    const key = "diner-" + room;
+    let customer = saved?.room === room ? saved.customer : null;
+    try {
+      customer ||= localStorage.getItem(key);
+      localStorage.removeItem(key);
+    } catch {
+    }
+    if (!isId(customer)) customer = crypto.randomUUID().replaceAll("-", "");
+    const session2 = { room, door, customer, until: Date.now() + lifetime };
+    store(dinerKey, session2);
+    return session2;
+  }
+
+  // game/client/diner-art.js
+  var icon = (body) => `<svg aria-hidden="true" viewBox="0 0 120 100"><ellipse cx="61" cy="89" rx="43" ry="6" fill="#54241322"/>
+  <g stroke="#45281e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+  function burger(garden) {
+    return icon(`<rect x="14" y="60" width="92" height="27" rx="12" fill="#e99638"/>
+    <rect x="10" y="50" width="100" height="21" rx="10" fill="${garden ? "#739345" : "#7c3e2a"}"/>
+    <path d="M18 60h10m7 3h11m28 0h16" stroke="#48281f" opacity=".6"/>
+    <path d="M8 47Q12 36 28 40H98Q119 42 108 55L79 54L60 65L39 54H18Z" fill="${garden ? "#eb4732" : "#ffcc22"}"/>
+    <path d="M12 44Q4 33 24 34H99Q121 42 105 49Q92 54 83 47Q73 40 62 48Q50 55 39 47Q32 42 23 49Q17 52 12 44Z" fill="#83bf49"/>
+    <path d="M14 37C17 -2 102 -2 106 37Q106 43 98 43H22Q13 43 14 37Z" fill="#ffb950"/>
+    <path d="M24 30Q30 17 53 15" fill="none" stroke="#ffe194" stroke-width="5"/>
+    ${garden ? "" : '<path d="M42 27l4 -2m17 -6h4m13 6l3 2M61 32l4 -1" stroke="#fff1c4"/>'}`);
+  }
+  function fries(size) {
+    return icon(`<g transform="translate(60 88) scale(${0.72 + size * 0.14}) translate(-60 -88)">
+    ${[24, 38, 52, 66, 80, 94].map((x, i) => `<rect x="${x - 6}" y="${8 + i * 7 % 17}" width="13" height="60" rx="2" transform="rotate(${i * 6 - 15} ${x} 62)" fill="#ffcc3e"/>`).join("")}
+    <path d="M17 38Q61 63 103 38L94 88H26Z" fill="#e54930"/>
+    <path d="M28 56l5 23" stroke="#ff8c64" stroke-width="6"/>
+    <circle cx="60" cy="66" r="12" fill="#ffd64b"/><path d="M55 66l4 4 7 -9" fill="none"/></g>`);
+  }
+  function drink(i) {
+    const hot = i === 2 || i === 5, iced = i < 2;
+    const color = ["#a23e2c", "#efae24", "#684031", "#a23e2c", "#efae24", "#93604a"][i];
+    return icon(`${hot ? '<path d="M49 18q-8 -6 0 -12m19 12q9 -5 0 -12" fill="none" stroke="#bc8667"/>' : '<path d="M63 34L71 10H87" stroke-width="9" fill="none"/><path d="M63 34L71 10H87" stroke="#ff7047" stroke-width="4" fill="none"/>'}
+    <path d="M30 28H90L82 88H38Z" fill="${color}"/><path d="M40 42l4 34" stroke="#ffffff77" stroke-width="5"/>
+    <rect x="26" y="24" width="68" height="10" rx="4" fill="${hot ? "#39271c" : "#fff5d8"}"/>
+    ${iced ? '<g fill="#bdeaff" stroke="#fff"><rect x="48" y="48" width="14" height="14" rx="3" transform="rotate(18 55 55)"/><rect x="62" y="63" width="12" height="12" rx="3" transform="rotate(-20 68 69)"/></g>' : '<circle cx="60" cy="58" r="13" fill="#fff2ca"/><path d="M55 58h10" stroke="#b53620"/>'}`);
+  }
+  var bell = icon(`<path d="M23 73Q33 68 33 42C33 6 87 6 87 42Q87 66 98 73Z" fill="#ffca37"/>
+  <circle cx="60" cy="13" r="6" fill="#f88c35"/><path d="M48 74a12 12 0 0 0 24 0Z" fill="#d66b24"/>
+  <path d="M19 72h82" stroke-width="7"/><path d="M19 27q-9 11 -4 23M101 27q10 10 5 23" stroke="#d04427" fill="none"/>`);
+  var table = icon(`<path d="M48 58L39 88H28L33 55M72 58L81 88H92L87 55" fill="#995534"/>
+  <rect x="12" y="45" width="96" height="17" rx="6" fill="#ffb34b"/><path d="M38 44l7 -34h30l7 34Z" fill="#188070"/>
+  <path d="M55 23l6 -5v18m-6 0h12" fill="none" stroke="white" stroke-width="5"/>`);
+  var options = [
+    [["Cheeseburger", "Sesame bun", burger(false)], ["Garden burger", "Plain bun", burger(true)]],
+    ["Small", "Medium", "Large"].map((name, i) => [name, "Fries", fries(i)]),
+    ["Cola", "Lemon soda", "Coffee", "Cola", "Lemon soda", "Cocoa"].map((name, i) => [name, ["Ice", "Ice", "Black", "No ice", "No ice", "Milk"][i], drink(i)])
+  ];
+
+  // game/client/pastimes.js
+  var clips = [
+    ["#634bbb", "#ffc793", "🛸", "🥒", "The last pickle leaves Earth", "beam"],
+    ["#2f7c8f", "#ffe297", "🐟", "🛹", "A salmon misses the last bus", "skate"],
+    ["#cd595a", "#ffd66e", "🪩", "🥦", "Broccoli after the fridge door shuts", "dance"],
+    ["#233b69", "#aabdf6", "🌏", "🍤", "One small prawn for mankind", "orbit"],
+    ["#875b9b", "#ffc5bf", "🎩", "🦆", "A magician forgets the rabbit", "beam"],
+    ["#166f63", "#f4dfa2", "🍳", "🛸", "Unidentified frying object", "orbit"],
+    ["#a83d23", "#ffa56e", "🐌", "🏎️", "Snail wins the express lane", "skate"],
+    ["#4b3479", "#bcaeff", "🪩", "🧻", "Two-ply on the dance floor", "dance"]
+  ];
+  var shuffle = (list) => {
+    for (let i = list.length - 1; i; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  };
+  function pastimes(panel) {
+    let timer2, clip = 0, best = 0, hearts = /* @__PURE__ */ new Set();
+    function clear() {
+      clearTimeout(timer2);
+      panel.onpointerdown = panel.onpointerup = panel.onkeydown = null;
+      panel.replaceChildren();
+      panel.className = "";
+    }
+    function game(title, html) {
+      clear();
+      panel.innerHTML = `<div class="gameHead"><strong>${title}</strong><button class="small">All activities</button></div>${html}`;
+      panel.querySelector("button").onclick = home;
+    }
+    function home() {
+      clear();
+      panel.innerHTML = `<h2>While you wait</h2><p>We’ll interrupt when your food arrives.</p>
+      <div class="games">
+        <button><i>📺</i>OddLoop<small>Swipe through weird clips</small></button>
+        <button><i>🍟</i>Fry rush<small>${best ? "Best score · " + best : "Tap the fries"}</small></button>
+        <button><i>🃏</i>Tray pairs<small>Match three pairs</small></button>
+      </div>`;
+      [...panel.querySelectorAll("button")].forEach((b, i) => b.onclick = [feed, rush, pairs][i]);
+    }
+    function feed() {
+      game("OddLoop", `<div class="film"><div class="stage"><i></i><i></i></div><strong></strong></div>
+      <div class="swipe"><button aria-label="Previous clip">Prev</button><button aria-label="Like clip"></button><button aria-label="Next clip">Next</button></div>`);
+      const film = panel.querySelector(".film");
+      const [top, actor] = film.querySelectorAll("i");
+      const [prev, heart, next] = panel.querySelectorAll(".swipe button");
+      function paint(step2) {
+        clip = (clip + step2 + clips.length) % clips.length;
+        const [from, to, a, b, title, motion] = clips[clip];
+        film.style.background = "linear-gradient(" + from + "," + to + ")";
+        film.dataset.motion = motion;
+        top.textContent = a;
+        actor.textContent = b;
+        film.querySelector("strong").textContent = title;
+        heart.setAttribute("aria-pressed", hearts.has(clip));
+        heart.textContent = hearts.has(clip) ? "♥ Liked" : "♡ Like";
+      }
+      prev.onclick = () => paint(-1);
+      next.onclick = () => paint(1);
+      heart.onclick = () => {
+        if (hearts.has(clip)) hearts.delete(clip);
+        else hearts.add(clip);
+        paint(0);
+      };
+      let y;
+      film.onpointerdown = (ev) => {
+        y = ev.clientY;
+        film.setPointerCapture(ev.pointerId);
+      };
+      film.onpointerup = (ev) => {
+        if (Math.abs(y - ev.clientY) > 25) paint(Math.sign(y - ev.clientY));
+      };
+      panel.onkeydown = (ev) => {
+        if (["ArrowUp", "ArrowDown"].includes(ev.key)) {
+          ev.preventDefault();
+          paint(ev.key === "ArrowUp" ? -1 : 1);
+        }
+      };
+      next.focus({ preventScroll: true });
+      paint(0);
+    }
+    function rush() {
+      game("Fry rush", '<p>Tap the fries. Leave the onions.</p><div class="tiles"><button></button><button></button><button></button></div><p class="score" role="status"></p>');
+      const keys = [...panel.querySelectorAll(".tiles button")];
+      const score = panel.querySelector(".score");
+      let round = 0, hits = 0;
+      function wave() {
+        if (++round > 10) {
+          best = Math.max(best, hits);
+          panel.querySelector(".tiles").innerHTML = '<button class="primary">Play again</button>';
+          panel.querySelector(".primary").onclick = rush;
+          score.textContent = hits + " / 10 · Best " + best;
+          return;
+        }
+        const target = Math.floor(Math.random() * 3);
+        score.textContent = "Round " + round + " / 10 · " + hits + " caught";
+        keys.forEach((key, i) => {
+          key.disabled = false;
+          key.textContent = i === target ? "🍟" : "🧅";
+          key.onclick = () => {
+            if (i === target) hits++;
+            keys.forEach((b) => b.disabled = true);
+            key.textContent = i === target ? "✓" : "✕";
+            clearTimeout(timer2);
+            timer2 = setTimeout(wave, 250);
+          };
+        });
+        timer2 = setTimeout(wave, 1550 - round * 65);
+      }
+      wave();
+    }
+    function pairs() {
+      game("Tray pairs", '<p class="score">Flip two cards to find a pair.</p><div class="tiles pairs"></div>');
+      const field = panel.querySelector(".tiles");
+      let first, busy2 = false, found = 0, moves = 0;
+      shuffle(["🍿", "🥒", "🍒", "🍿", "🥒", "🍒"]).forEach((v, i) => {
+        const key = document.createElement("button");
+        const hide = (b) => {
+          b.textContent = "?";
+          b.setAttribute("aria-label", "Card " + (Number(b.dataset.card) + 1));
+        };
+        key.dataset.card = i;
+        hide(key);
+        field.append(key);
+        key.onclick = () => {
+          if (busy2 || key === first) return;
+          key.textContent = v;
+          key.removeAttribute("aria-label");
+          if (!first) {
+            first = key;
+            return;
+          }
+          moves++;
+          const a = first;
+          first = null;
+          if (a.textContent === v) {
+            a.disabled = key.disabled = true;
+            found++;
+          } else {
+            busy2 = true;
+            timer2 = setTimeout(() => {
+              hide(a);
+              hide(key);
+              busy2 = false;
+            }, 650);
+          }
+          panel.querySelector(".score").textContent = found + " / 3 pairs · " + moves + (moves === 1 ? " move" : " moves");
+          if (found === 3) {
+            field.innerHTML = '<button class="primary">Play again</button>';
+            field.firstChild.onclick = pairs;
+          }
+        };
+      });
+    }
+    return { home, clear };
+  }
+
+  // game/client/diner.js
+  var $ = (id) => document.getElementById(id);
+  var walkIn = !location.hash && (new URLSearchParams(location.search).get("solo") === "1" || location.pathname.endsWith("/customer.html"));
+  var session = walkIn ? null : customerSession();
+  var activities = pastimes($("activity"));
+  var titles = ["Pick your burger", "Size up your fries", "Choose a drink", "How will you get it?"];
+  var categories = ["Burger", "Fries", "Drink"];
+  var localKey = "mock-walk-in";
+  var picks;
+  var craving;
+  var step;
+  var chosenTable;
+  var active;
+  var timer;
+  var busy = false;
+  var localOrder;
+  var variant = () => picks[0] * 18 + picks[1] * 6 + picks[2];
+  var describe = (i, n) => options[i][n].slice(0, 2).join(" · ");
+  var stars = () => picks.filter((n, i) => n === craving[i]).length;
+  $("venue").textContent = walkIn ? "Solo · Simulated kitchen" : "Live kitchen";
+  function view(id) {
+    for (const name of ["order", "wait", "done"]) $(name).hidden = name !== id;
+    $("note").textContent = "";
+  }
+  function newOrder() {
+    clearTimeout(timer);
+    view("order");
+    active = null;
+    picks = [];
+    craving = options.map((row) => Math.floor(Math.random() * row.length));
+    chosenTable = 0;
+    step = 0;
+    drawMenu();
+  }
+  function drawMenu() {
+    const points = stars();
+    $("stars").textContent = "★".repeat(points) + "☆".repeat(3 - points);
+    $("tray").innerHTML = categories.map((name, i) => {
+      const item = options[i][picks[i]];
+      return `<button ${i > picks.length ? "disabled" : ""} aria-current="${step === i}">
+      ${item ? item[2] : "<i>" + (i + 1) + "</i>"}<span>${item ? item[0] : name}<small>${item ? item[1] : ""}</small></span>
+    </button>`;
+    }).join("");
+    [...$("tray").children].forEach((b, i) => b.onclick = () => {
+      step = i;
+      drawMenu();
+    });
+    const panel = $("kiosk");
+    panel.innerHTML = "<h1>" + titles[step] + "</h1>";
+    if (step < 3) {
+      panel.insertAdjacentHTML("beforeend", `<p class="crave">★ Match for a star or pick your favourite</p>
+      <strong class="target">${describe(step, craving[step])}</strong>
+      <div class="choices size${step}">${options[step].map(([main, sub, art]) => `<button>${art}${main}<small>${sub}</small></button>`).join("")}</div>`);
+      [...panel.querySelectorAll("button")].forEach((b, i) => b.onclick = () => {
+        picks[step] = i;
+        step = picks.length;
+        drawMenu();
+      });
+      return;
+    }
+    panel.insertAdjacentHTML("beforeend", `<p>${points === 3 ? "Perfect match!" : "Your tray is ready."} Tap any item above to change it.</p>
+    <div class="choices size0"><button aria-pressed="${!chosenTable}">${bell}Pickup<small>Call my number</small></button>
+    <button aria-pressed="${!!chosenTable}">${table}Table service<small>Bring it to me</small></button></div>
+    <div id="tables" ${chosenTable ? "" : "hidden"}>${[1, 2, 3, 4].map((n) => `<button aria-pressed="${chosenTable === n}">Table ${n}</button>`).join("")}</div>
+    <button id="submitOrder" class="primary">Place order · ${chosenTable ? "Table " + chosenTable : "Pickup"}</button>`);
+    const [pick, bring] = panel.querySelectorAll(".choices button");
+    pick.onclick = () => {
+      chosenTable = 0;
+      drawMenu();
+    };
+    bring.onclick = () => {
+      chosenTable ||= 1;
+      drawMenu();
+    };
+    [...$("tables").children].forEach((b, i) => b.onclick = () => {
+      chosenTable = i + 1;
+      drawMenu();
+    });
+    $("submitOrder").onclick = () => {
+      if (walkIn) {
+        localOrder = { at: Date.now(), orderId: 100 + Math.floor(Math.random() * 899), table: chosenTable, picks };
+        store(localKey, localOrder);
+        simulate();
+      } else request(true);
+    };
+  }
+  function receipt(r) {
+    clearTimeout(timer);
+    const done = r.status === "Served" || r.status === "Delivered";
+    if (done) {
+      activities.clear();
+      view("done");
+      document.title = r.table ? "Delivered · Table " + r.table : "Order #" + r.orderId + " called!";
+      $("arrival").innerHTML = (r.table ? table : bell) + "<h1></h1><b></b>";
+      $("arrival").querySelector("h1").textContent = r.table ? "Delivered to Table " + r.table + "!" : "#" + r.orderId + ", you’re up!";
+      $("arrival").querySelector("b").textContent = r.table ? "Order #" + r.orderId + " is on your table." : "Your tray is at the pickup counter.";
+      $("meal").textContent = r.meal;
+      $("collect").textContent = r.table ? "Enjoy my meal" : "Collect my meal";
+      $("collect").onclick = () => {
+        if (walkIn) store(localKey, null);
+        $("arrival").querySelector("svg").remove();
+        $("collect").textContent = "Order again";
+        $("arrival").querySelector("h1").textContent = "Enjoy your meal!";
+        $("arrival").querySelector("b").textContent = "Order #" + r.orderId + " complete";
+        $("collect").onclick = () => {
+          document.title = "Customer · MockDonald’s";
+          newOrder();
+        };
+      };
+      return;
+    }
+    const first = active !== r.orderId;
+    active = r.orderId;
+    view("wait");
+    $("number").textContent = "#" + r.orderId;
+    $("progress").textContent = { Queued: "In line", Cooking: "In the kitchen", Packing: "Packing your tray", Delivering: "On the way!" }[r.status];
+    const service = r.table ? "Table " + r.table : "Counter pickup";
+    $("detail").textContent = service + " · " + (r.position ? "Queue position " + r.position : r.status === "Delivering" ? "Arriving in " + r.remaining + "s" : r.ready + " of 3 prepared");
+    $("meter").value = r.status === "Delivering" ? 4.7 : r.position ? 0.25 : 1 + r.ready;
+    if (first) activities.home();
+  }
+  async function request(order = false) {
+    if (busy || !session) return;
+    busy = true;
+    clearTimeout(timer);
+    $("order").inert = true;
+    if (order) $("note").textContent = "Sending your order…";
+    try {
+      const res = await fetch("/crew", {
+        method: "POST",
+        credentials: "omit",
+        redirect: "error",
+        cache: "no-store",
+        headers: { "content-type": "application/json", "x-crew": "1" },
+        body: JSON.stringify({
+          room: session.room,
+          door: session.door,
+          customer: session.customer,
+          ...order ? { op: "order", variant: variant(), ...chosenTable ? { table: chosenTable } : {} } : { op: "status" }
+        }),
+        signal: AbortSignal.timeout(8e3)
+      });
+      const r = await res.json();
+      if (res.status === 403) {
+        forgetCustomer();
+        activities.clear();
+        view(null);
+        $("note").textContent = "Counter closed. Ask for a new customer link.";
+        return;
+      }
+      if (!res.ok) {
+        $("note").textContent = r.error || "Counter busy. Try again shortly.";
+        if (!order) timer = setTimeout(request, 6500);
+        return;
+      }
+      if (r.status === "Welcome") {
+        if ($("order").hidden) newOrder();
+        else $("note").textContent = "Order not received. Please try again.";
+        return;
+      }
+      receipt(r);
+      if (!$("wait").hidden) {
+        const delay = r.status === "Delivering" ? Math.min(2800, r.remaining * 1e3) : 3800 + Math.random() * 1100;
+        timer = setTimeout(request, delay);
+      }
+    } catch {
+      $("note").textContent = "Reconnecting to the kitchen…";
+      timer = setTimeout(request, 5e3);
+    } finally {
+      busy = false;
+      $("order").inert = false;
+    }
+  }
+  function simulate() {
+    const sec = Math.floor((Date.now() - localOrder.at) / 1e3);
+    const destination = localOrder.table;
+    const arrival = 35 + (destination > 2 ? 11 : 8);
+    const status = sec < 27 ? "Cooking" : sec < 35 ? "Packing" : !destination ? "Served" : sec < arrival ? "Delivering" : "Delivered";
+    receipt({
+      ...localOrder,
+      status,
+      ready: Math.min(3, Math.floor(sec / 9)),
+      remaining: arrival - sec,
+      meal: localOrder.picks.map((n, i) => describe(i, n)).join(" / ")
+    });
+    if (!$("wait").hidden) timer = setTimeout(simulate, 1e3);
+  }
+  if (walkIn) {
+    try {
+      localOrder = JSON.parse(sessionStorage.getItem(localKey));
+    } catch {
+    }
+    if (Number.isSafeInteger(localOrder?.at) && Date.now() >= localOrder.at && Date.now() - localOrder.at < 36e5 && Number.isInteger(localOrder.orderId) && Number.isInteger(localOrder.table) && localOrder.table >= 0 && localOrder.table <= 4 && Array.isArray(localOrder.picks) && localOrder.picks.length === 3 && localOrder.picks.every((n, i) => Number.isInteger(n) && !!options[i][n])) simulate();
+    else newOrder();
+  } else if (session) request();
+  else $("note").textContent = "Use a customer invite from your host to join a live restaurant.";
+})();
+</script></body></html>

@@ -30,3 +30,7 @@ For general release, set the flag to `false`, bump `VERSION`, regenerate Pages, 
 The server checks the current office owner, the current occupant identifier and a fixed set of stations. A reassigned worker receives filtered jobs and tickets. The server also checks direct actions and queued jobs. The current client can infer its own allowed station. The quiet handoff is a gameplay choice and provides no secrecy guarantee against inspection of the client. Returning the keys clears restrictions.
 
 Guest incidents use preset fictional situations. They never quote or identify online customers. A worker may escalate only their current incident. The manager receives the case after escalation. There is no player-authored complaint text. A consumed, expired or replaced case cannot pay out again.
+
+## Customer play
+
+Customer links open a separate client. Waiting activities use built-in artwork, emoji and animation. They do not connect to a video service, share scores or collect payment details. The server accepts only a bounded meal choice and an optional integer table number from 1 to 4. It derives the destination, handoff and arrival for the receipt from stored tickets and server time. A customer link grants no crew or desk permissions. Table numbers are delivery labels shared by diners, not reservations or identities.

@@ -23,7 +23,7 @@ function recipe(j) {
     const available = j.parts.findIndex(p => p.state === 'ready');
     const steps = j.parts.map((p, i) => step(i < (j.prep?.index || 0) ? 'Packed' : available < 0 ? 'Waiting for food' : choices[available], choices));
     return {
-      name: 'Pack #' + j.orderId,
+      name: 'Pack #' + j.orderId + (j.table ? ' · Table ' + j.table : j.live ? ' · Pickup' : ''),
       steps: [...steps, step('Hand over order')]
     };
   }

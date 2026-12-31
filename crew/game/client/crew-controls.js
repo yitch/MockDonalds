@@ -30,7 +30,19 @@ export function bindCrewControls() {
   }).then(ok => {
     if (ok) $('notice').textContent = 'Previous link revoked. Share the new link.';
   });
-  if (previewLink) $('host').textContent = 'Create manager test room';
+  $('chooseStaff').onclick = () => {
+    $('rolePick').hidden = true;
+    $('staffSetup').hidden = false;
+    $('soloRole').focus();
+  };
+  $('backRoles').onclick = () => {
+    $('staffSetup').hidden = true;
+    $('rolePick').hidden = false;
+    $('notice').textContent = '';
+    $('host').hidden = false;
+    $('chooseStaff').focus();
+  };
+  if (previewLink) $('host').textContent = 'Host manager playtest';
   $('host').onclick = () => start({
     op: 'create', ...(previewLink ? { preview: true } : {})
   });

@@ -6,9 +6,6 @@ import { record } from './jobs.js';
 function meals(q) {
   return q.tickets ?? q.jobs.filter(j => j.type === 'pack' && !j.closed).sort((a, b) => Number(!!b.live) - Number(!!a.live) || a.orderId - b.orderId);
 }
-// Promote a customer's order only into an untouched ticket slot.
-
-// Promote a customer's order only into an untouched ticket slot.
 function menu(variant) {
   const burger = Math.floor(variant / 18),
     fries = Math.floor(variant / 6) % 3,
@@ -28,10 +25,12 @@ function menu(variant) {
   };
 }
 
-function admit(q, s, variant) {
+// Promote a customer's order only into an untouched ticket slot.
+function admit(q, s, variant, table = 0) {
   const orderId = q.nextOrder++;
   (q.waiting ??= []).push({
     orderId,
+    table,
     variant
   });
   const spare = meals(q).find(m => !m.live && m.parts.every(t => t.extra || t.state === 'waiting') && q.jobs.filter(j => j.orderId === m.orderId).every(j => !j.quest && !j.prep && j.owner == null && j.queuedBy == null && !j.closed));
@@ -63,6 +62,7 @@ function replenish(q, s) {
         quest: null
       };
       if (request) {
+        j.table = request.table || 0;
         if (type === 'fries') j.variant = choice.fries;
         if (type === 'hot' || type === 'cold') j.variant = drink;
       }

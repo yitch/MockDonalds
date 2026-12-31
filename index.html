@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-DAUtNnnP8NfZ7gAd7g9Bi2ldkC1hKuNq4M1cZlTtJQY='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-Q/7QDf05osI7ooIsG2jQqvlr5e2GIbe2nIGw4wjP8Eo='">
 <title>MockDonald's · First Shift</title>
 <style>* {
   box-sizing: border-box;
@@ -5364,13 +5364,74 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   #managerDesk[data-page=ops] #mgrNote {padding:2px 7px;font-size:12px}
   #managerDesk[data-page=ops] #mgrButtons {padding:4px 10px 7px}
 }
+
+/* A customer ticket, a staff name badge, and the green manager's desk. */
+#practiceRoles {
+  width:min(388px,94vw); max-height:94dvh; padding:20px; text-align:center;
+  color:#39291e; background:#fff9e9; border:3px solid; border-radius:18px
+}
+#practiceRoles::backdrop {background:#14231fed}
+#practiceRoles h1 {font:1000 32px/1 system-ui; color:#bf261b; margin:0 0 10px}
+#rolePick h2,#practiceRoles h2 {font-size:19px; margin:0 0 13px}
+#rolePick p {font-size:14px; margin:14px 0}
+#rolePick .roleChoice,#practiceRoles .roleChoice {
+  display:flex; align-items:center; gap:12px; width:100%; padding:13px 12px; text-align:left;
+  margin:0 0 13px; text-decoration:none; border:2px solid #39291e; border-radius:13px;
+  font:900 21px/1.15 system-ui; box-shadow:0 4px #39291e; cursor:pointer
+}
+.roleChoice.guest {background:#ffcb3d; color:#382714}
+#chooseStaff.roleChoice {background:#263536; color:#fff6d8}
+.roleChoice span:first-child {font-size:30px}
+.roleChoice small {display:block; font:650 13px/1.35 system-ui; margin-top:3px; color:inherit}
+.roleChoice:hover,.roleSolo:hover {filter:brightness(1.09);transform:translateY(-2px)}
+.roleChoice:focus-visible {outline:3px solid #367eac; outline-offset:3px}
+.ticket .roleSolo {display:block; margin:12px auto; padding:10px; font-weight:850; color:white;
+  background:#13564a; border:2px solid #39291e; border-radius:9px; box-shadow:0 3px #39291e; text-decoration:none}
+#multiTitle {border-top:2px dashed #d9cdb2; padding-top:10px; font-weight:750}
+#host {margin-top:9px}
+#backRoles {box-shadow:none; background:none; border:none; font-size:14px; min-height:34px; margin:0; color:#a12a20}
+#lobby summary,#shiftOptions>summary {cursor:pointer; font-weight:750; padding:10px 0}
+#lobby summary[hidden] {display:none}
+#pasteInvite[open] form {margin-top:7px}
+#pasteInvite #linkField[hidden]+button {width:100%; background:#ffc72c}
+#roleStrip {display:flex; flex:none; align-items:center; gap:10px; padding:3px 9px; color:#fff4d5;
+  background:#263536; font:750 14px/1.2 system-ui; min-height:27px}
+#roleStrip b {color:#ffcf52; font-weight:900}
+#floorPlayer {overflow:hidden; white-space:nowrap; text-overflow:ellipsis; flex:1}
+#roleStrip[data-manager=true] {background:#105345}
+#backDesk {padding:5px 12px; font:850 14px system-ui; min-height:32px; color:#39291e; background:#ffcd40; box-shadow:none; border:0}
+#menuRole {display:block; font:900 20px system-ui; color:#203a35; margin-bottom:10px}
+#gameMenu>button {width:100%; min-height:43px; margin:0 0 9px; font-weight:800}
+#gameMenu #xpNote {margin:0 0 10px}
+#shiftOptions {margin-top:6px; border-top:2px dashed #b9a080}
+#managerDesk:not([data-page=offer]) #officeClose {
+  width:auto; padding:5px 10px; color:#362819; background:#ffcf52; font-size:14px; font-weight:850
+}
+#mgrStep {color:#ffefbb}
+@media(max-width:460px) {
+  #managerDesk:not([data-page=offer]) #officeClose {font-size:12px; padding:4px 6px}
+  #managerDesk #mgrLive {font-size:12px; padding-inline:4px}
+  #managerDesk #mgrStep {line-height:1.15}
+  #roleStrip {gap:6px; font-size:13px}
+  #backDesk {font-size:12px; padding:4px 8px}
+}
+@media(max-height:520px) {
+  #roleStrip {padding-block:1px; min-height:22px; font-size:12px}
+  #rolePick .roleChoice,#practiceRoles .roleChoice {padding-block:7px}
+  #staffSetup #multiTitle {display:none}
+  .ticket .roleSolo,#staffSetup h2 {margin:4px auto}
+  #lobby .ticket {padding:9px 14px}
+  #staffSetup label {margin-top:7px; font-size:14px}
+  #staffSetup button,#staffSetup input,#staffSetup summary,#soloRole {padding:6px; min-height:34px}
+  #lobby .ticket h1 {margin:6px auto}
+}
 </style>
 </head>
 <body>
 <main>
 <header>
 <div>
-<small>DEVELOPMENT BUILD / 0.0.34</small>
+<small>DEVELOPMENT BUILD / 0.0.35</small>
 <h1>MockDonald's · First Shift</h1>
 </div>
 <span>Lobby crew · Singapore <span id="modeBadge">Controls</span>
@@ -5388,7 +5449,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 </div>
 <nav id="mobileBar" aria-label="Game controls">
 
-<div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.34</small>
+<div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.35</small>
 
 
 </div>
@@ -5451,6 +5512,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 <button id="mobileJobs">Jobs</button>
 <button id="mobileMenu" aria-expanded="false" aria-label="Game menu">☰</button>
 </nav>
+<div id="roleStrip">
+  <b id="floorRole"></b><span id="floorPlayer" dir="auto"></span>
+  <button hidden id="backDesk">Back to desk</button>
+</div>
 <div class="layout">
 <div>
 <details id="jobBoard">
@@ -5463,8 +5528,6 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 </svg>
 <span id="nameLabel">Set your name</span>
 </button>
-
-<a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a>
 
 <section id="stackPanel" aria-label="Job queue">
  <div id="stackControls">
@@ -5598,13 +5661,17 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 <div class="caption" id="desktopFootnote">Stand next to a station to work. Clock runs during play; actions add simulated time.</div>
 </div>
 <aside id="gameMenu">
+<strong id="menuRole">Service staff</strong>
 <button id="officeButton" hidden></button>
 <button id="clockButton">Time card</button>
 <small id="xpNote"></small>
 <button id="menuName">Name &amp; emoji</button>
 
-<a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Play online with a teammate</a>
-<p id="menuHelp">v0.0.34 · Day: 24 simulated minutes · employee shift: 8 simulated minutes. Both start when you accept a job and pause in this menu.</p>
+<details id="shiftOptions">
+<summary>Shift details &amp; settings</summary>
+
+<p id="menuHelp">v0.0.35 · Day 24 min · Shift 8 min. The clock pauses in this menu.</p>
+<a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Open online lobby</a>
 
 
 <section id="questPanel" class="panel" aria-label="Active quest">
@@ -5633,9 +5700,16 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 <button id="restart">Replay</button>
 </div>
 </details>
+</details>
 </aside>
 </div>
 
+<dialog id="practiceRoles" aria-labelledby="practiceTitle">
+<h1 id="practiceTitle">MockDonald’s</h1>
+<h2>Choose your role</h2>
+<a class="roleChoice guest" href="customer.html"><span aria-hidden="true">🍟</span><span>Customer<small>Order a meal &amp; play while you wait</small></span></a>
+<button class="roleChoice staff" id="chooseStaff"><span aria-hidden="true">🧑‍🍳</span><span>Service staff<small>Cook, pack &amp; serve orders</small></span></button>
+</dialog>
 <footer>Independent fictional restaurant simulation; not affiliated with McDonald's. Prototype timings and colour conventions are design assumptions, not official SOPs. Solo progress stays on this device. <a href="https://github.com/yitch/MockDonalds/blob/main/LICENSE">AGPL-3.0 licence</a>.</footer>
 
 
@@ -5826,7 +5900,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   </section>
  </div>
 </dialog>
-<script>// MockDonald’s 0.0.34 · AGPL-3.0-only
+<script>// MockDonald’s 0.0.35 · AGPL-3.0-only
 "use strict";
 (() => {
   // game/client/dom.js
@@ -6051,7 +6125,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }];
 
   // game/version.js
-  var VERSION = "0.0.34";
+  var VERSION = "0.0.35";
   var MANAGER_PLAYTEST = true;
 
   // game/simulation/regulars.js
@@ -7348,7 +7422,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       const available2 = j.parts.findIndex((p) => p.state === "ready");
       const steps = j.parts.map((p, i) => step(i < (j.prep?.index || 0) ? "Packed" : available2 < 0 ? "Waiting for food" : choices[available2], choices));
       return {
-        name: "Pack #" + j.orderId,
+        name: "Pack #" + j.orderId + (j.table ? " · Table " + j.table : j.live ? " · Pickup" : ""),
         steps: [...steps, step("Hand over order")]
       };
     }
@@ -7499,10 +7573,11 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       name
     };
   }
-  function admit(q, s, variant) {
+  function admit(q, s, variant, table = 0) {
     const orderId = q.nextOrder++;
     (q.waiting ??= []).push({
       orderId,
+      table,
       variant
     });
     const spare = meals(q).find((m) => !m.live && m.parts.every((t) => t.extra || t.state === "waiting") && q.jobs.filter((j) => j.orderId === m.orderId).every((j) => !j.quest && !j.prep && j.owner == null && j.queuedBy == null && !j.closed));
@@ -7533,6 +7608,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
           quest: null
         };
         if (request2) {
+          j.table = request2.table || 0;
           if (type === "fries") j.variant = choice.fries;
           if (type === "hot" || type === "cold") j.variant = drink;
         }
@@ -7598,6 +7674,18 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       p.note = hazard.name + "! −" + Math.round(loss) + " energy. Reset to try again.";
     } else p.note = "Cup overflowed. Reset and pour again.";
     return true;
+  }
+
+  // game/jobs/service.js
+  function handoff(q, ticket, now) {
+    q.served = (q.served || 0) + 1;
+    if (!ticket.table) return;
+    (q.runs ??= []).push({
+      orderId: ticket.orderId,
+      table: ticket.table,
+      departure: now,
+      arrival: now + (ticket.table <= 2 ? 8e3 : 11e3)
+    });
   }
 
   // game/jobs/supplies.js
@@ -8193,7 +8281,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (j.type === "burger" && p.index === 1) p.start = now;
     if (p.index === order.steps.length) {
       if (j.type === "pack") {
-        q.served = (q.served || 0) + 1;
+        handoff(q, j, now);
         record(s, "handoff", {
           orderId: j.orderId
         });
@@ -8585,10 +8673,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (j.type === "fries") return "fries";
     return null;
   }
-  function complete(s, q, j, unit) {
+  function complete(s, q, j, unit, now) {
     if (j.type === "pack") {
       j.parts.forEach((part) => part.state = "packed");
-      q.served = (q.served || 0) + 1;
+      handoff(q, j, now);
       mood(s, 2);
     } else if (counters[j.type]) {
       const slot = meals(q).find((m) => m.orderId === j.orderId)?.parts.find((part) => part.job === j.id);
@@ -8624,7 +8712,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     s.score += j.type === "pack" ? 80 : 35;
     sync(q, s);
   }
-  function relief(s, q, u, players) {
+  function relief(s, q, u, players, now) {
     if (u.energy < 20 || u.rest) {
       u.rest = true;
       u.energy = Math.min(100, u.energy + 5);
@@ -8668,19 +8756,19 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       } else (s.pantry ??= {})[supply] = goods[supply].cap;
       (s.deliveries ??= {})[supply] = (s.deliveries[supply] || 0) + 1;
     } else {
-      complete(s, q, job, u);
+      complete(s, q, job, u, now);
       u.job = null;
     }
     u.work = 0;
     u.supply = null;
   }
-  function runTeam(s, q, players) {
+  function runTeam(s, q, players, now = Date.now()) {
     if (!s.ops || s.done) return;
     syncTeam(s, players);
     while (s.ops.at < Math.floor(s.t)) {
       const at = ++s.ops.at;
       service(s, players, at);
-      for (const unit of s.ops.units) if (!unit.human) relief(s, q, unit, players);
+      for (const unit of s.ops.units) if (!unit.human) relief(s, q, unit, players, now - (Math.floor(s.t) - at) * 1e3);
     }
   }
   function soloTeam(s, q) {
@@ -9206,6 +9294,15 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (multiplayer) drawPartner();
     drawNearbyMeters();
     drawJobAlerts(target);
+    for (const run of runtime.quests.runs || []) {
+      const elapsed = Date.now() + runtime.serverDelta - run.departure;
+      if (elapsed < 0 || elapsed >= run.arrival - run.departure) continue;
+      const f = E.fixtures.find((t) => t.id === "t" + run.table);
+      const phase = elapsed / (run.arrival - run.departure);
+      const x = (9.5 + (f.x + 1 - 9.5) * Math.min(1, phase * 2)) * T;
+      const y = (6.5 + (f.y - 7) * Math.max(0, phase * 2 - 1)) * T;
+      mapLabel("🛎 #" + run.orderId + " → T" + run.table, x, y, "#154d49", "#ffea8c", 11);
+    }
     drawPeopleMeters();
     drawMapMarker(target, objective2);
     c.save();
@@ -9944,6 +10041,22 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   function showLobby() {
     $("welcome").hidden = !!runtime.session;
     $("roomView").hidden = !runtime.session;
+    if (!runtime.session) {
+      const invited = $("host").hidden;
+      const testing = previewLink && !invited;
+      $("rolePick").hidden = invited || testing;
+      $("staffSetup").hidden = !$("rolePick").hidden;
+      $("setupTitle").textContent = invited ? "Join as service staff" : testing ? "Manager playtest" : "Service staff";
+      $("multiTitle").hidden = $("soloRole").hidden = invited;
+      $("soloRole").href = testing ? "/solo?playtest=manager" : "/solo";
+      $("soloRole").textContent = testing ? "Solo manager playtest" : "Play solo";
+      $("pasteInvite").hidden = testing;
+      $("pasteInvite").open = invited;
+      $("linkField").hidden = invited;
+      $("joinBtn").textContent = invited ? "Join as service staff" : "Join";
+      $("pasteInvite").querySelector("summary").hidden = invited;
+      $("backRoles").hidden = invited || testing;
+    }
     if (!lobby.open) lobby.showModal();
   }
   function openTeam() {
@@ -9992,7 +10105,9 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     $("notice").textContent = message;
   }
   function roster() {
-    $("roomTitle").textContent = "Restaurant crew";
+    const role = runtime.s.office?.owner === runtime.me ? "Manager" : "Service staff";
+    $("roomTitle").textContent = role + " · Private room";
+    $("invitations").hidden = !!runtime.me;
     $("roster").replaceChildren();
     for (const m of [{
       p: runtime.s.p,
@@ -10219,7 +10334,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       }).join("");
       if (partial) return '<section class="meal"><div class="mealTop"><strong>#' + m.orderId + "</strong></div>" + rows + "</section>";
       const extras = m.parts.filter((t) => t.extra).map((t) => (t.state === "packed" ? "✓ " : "") + t.name).join(" + ");
-      return '<section class="meal' + (filled === 3 ? " full" : "") + '"><div class="mealTop"><strong>' + (m.live ? "LIVE · " : "") + "#" + m.orderId + "</strong><span>" + (filled === 3 ? "Ready to pack" : filled + " / 3 made") + "</span></div>" + rows + '<div class="addOns">' + extras + '</div><button class="packBtn' + (runtime.orderFocus === "assembly" ? " focus" : "") + '" data-ticket="' + m.id + '" ' + (Q.reserved(m, runtime.me) ? "disabled" : "") + ">" + (Q.reserved(m, runtime.me) ? "Crew packing" : m.parts.every((t) => t.state === "packed") ? "Hand over" : m.prep ? "Resume packing" : "Pack") + " #" + m.orderId + "</button></section>";
+      return '<section class="meal' + (filled === 3 ? " full" : "") + '"><div class="mealTop"><strong>' + (m.live ? (m.table ? "TABLE " + m.table : "PICKUP") + " · " : "") + "#" + m.orderId + "</strong><span>" + (filled === 3 ? "Ready to pack" : filled + " / 3 made") + "</span></div>" + rows + '<div class="addOns">' + extras + '</div><button class="packBtn' + (runtime.orderFocus === "assembly" ? " focus" : "") + '" data-ticket="' + m.id + '" ' + (Q.reserved(m, runtime.me) ? "disabled" : "") + ">" + (Q.reserved(m, runtime.me) ? "Crew packing" : m.parts.every((t) => t.state === "packed") ? "Hand over" : m.prep ? "Resume packing" : "Pack") + " #" + m.orderId + "</button></section>";
     }).join("");
     if (html !== board.dataset.last && !runtime.pointerBusy) {
       $("orderCards").innerHTML = html;
@@ -10658,7 +10773,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       if (step.ms) return box(208, 164, 124, 110, j.prep.start == null ? hot ? "Brew" : "Pour" : level < 0.6 ? "Wait" : level <= 0.88 ? "Stop!" : "Late", true);
     }
     if (j.type === "pack") {
-      if (label === "Hand over order") return box(39, 200, 462, 113, "Hand over", true);
+      if (label === "Hand over order") return box(39, 200, 462, 113, j.table ? "To table " + j.table : "Hand over", true);
       return null;
     }
     if (j.type === "fries") {
@@ -11244,7 +11359,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     $("energyChip").classList.toggle("hurt", !!p.failed && !!Q.hazards[j.type]);
     if (runtime.kitchenKey === key2) return;
     runtime.kitchenKey = key2;
-    $("stationName").textContent = Q.stationNames[j.type];
+    $("stationName").textContent = (runtime.s.office?.owner === runtime.me ? "Manager" : "Service staff") + " · " + Q.stationNames[j.type];
     const refill2 = $("restockBtn");
     refill2.hidden = !stock?.low || running || !!blocked;
     if (!refill2.hidden) {
@@ -11253,11 +11368,11 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     }
     const mismatch = updatePicks(j, order.steps, step);
     const packing = j.type === "pack", pulling = packing && p.index < j.parts.length;
-    $("ticketID").textContent = "Order #" + j.orderId + "   /   " + (j.closed ? packing ? "Served" : "On shelf" : "Step " + (p.index + 1) + " of " + order.steps.length);
+    $("ticketID").textContent = "Order #" + j.orderId + "   /   " + (j.closed ? packing ? j.table ? "Sent to table" : "Served" : "On shelf" : "Step " + (p.index + 1) + " of " + order.steps.length);
     $("orderName").textContent = order.name;
     $("ingredients").textContent = packing ? j.parts.map((t) => t.name).join(" • ") : j.type === "burger" ? order.steps.slice(2, -1).map((t) => t.label).join(" · ") : j.type === "fries" ? "Drain · Salt · " + order.size + " box · Shelf" : j.type === "hot" ? "Cup · Brew · " + (order.name.includes("milk") ? "Milk · " : "") + "Lid · Shelf" : "Cup · " + order.steps[1].label + " · Pour · Lid · Straw";
     $("stamps").innerHTML = order.steps.map((_, i) => '<i class="' + (i < p.index ? "filled" : i === p.index ? "here" : "") + '"></i>').join("");
-    $("instruction").textContent = j.closed ? packing ? "Order served!" : "On shelf · #" + j.orderId : p.failed ? "Reset the station" : running ? p.index === 1 && j.type === "burger" ? "Searing side two" : "Watch the marker" : pulling ? step.label === "Waiting for food" ? "Waiting for food" : "Pull from shelf" : step.field ? {
+    $("instruction").textContent = j.closed ? packing ? j.table ? "On the way to Table " + j.table : "Order called!" : "On shelf · #" + j.orderId : p.failed ? "Reset the station" : running ? p.index === 1 && j.type === "burger" ? "Searing side two" : "Watch the marker" : pulling ? step.label === "Waiting for food" ? "Waiting for food" : "Pull from shelf" : step.field ? {
       size: "Choose a box",
       ice: "Choose ice or no ice",
       drink: "Choose a drink"
@@ -12061,8 +12176,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (layoutMode) return;
     layoutMode = "mobile";
     document.documentElement.dataset.layout = "mobile";
-    $("gameMenu").prepend($("crewPanel"));
-    $("gameMenu").append($("controlHint"), $("desktopVerbs"), $("stats"), document.querySelector("footer"));
+    $("shiftOptions").querySelector("summary").after($("crewPanel"));
+    $("shiftOptions").append($("controlHint"), $("desktopVerbs"), $("stats"), document.querySelector("footer"));
     $("jobBoard").open = false;
     document.documentElement.dataset.menu = "closed";
     document.documentElement.dataset.inspect = "closed";
@@ -12251,6 +12366,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     walkKeys.clear();
   }
   function canWalk() {
+    if ($("practiceRoles")?.open) return false;
     return !$("managerDesk")?.open && !document.hidden && !runtime.s.done && !$("punchCard")?.open && !$("peopleBook")?.open && !social.open && !counter.open && !$("orders")?.open && !$("storeroom")?.open && (!multiplayer || !!runtime.session && !lobby.open) && document.documentElement.dataset.menu !== "open";
   }
   function leaveBoard() {
@@ -12493,7 +12609,11 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
         leaveBoard();
       } else showLobby();
     } catch (e) {
-      $("host").hidden = false;
+      if (body2.op === "join" && $("linkField").hidden) {
+        $("linkField").hidden = $("backRoles").hidden = $("host").hidden = false;
+        $("pasteInvite").querySelector("summary").hidden = false;
+        $("soloRole").hidden = false;
+      }
       $("notice").textContent = e.status ? e.message : "Could not connect. Please try again.";
     } finally {
       $("host").disabled = $("joinBtn").disabled = false;
@@ -12800,6 +12920,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   var note = $("mgrNote");
   var controls = $("mgrButtons");
   var alreadyOffered = /* @__PURE__ */ new Set();
+  var helping = false;
   var draft;
   var page;
   var busy = false;
@@ -12817,7 +12938,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     page = section;
     dialog.dataset.page = page;
     $("mgrTag").textContent = runtime.s.office?.practiceUntil ? "Practice only" : preview() ? "Manager playtest" : "Head office";
-    $("mgrStep").textContent = section === "offer" ? "Confidential" : section === "rota" ? "01 / 02   Staffing" : section === "truck" ? "02 / 02   Delivery" : "Shift report";
+    $("mgrStep").textContent = section === "offer" ? "Confidential" : "Manager · " + { ops: "Desk", rota: "Staffing", truck: "Delivery", report: "Report" }[section];
+    const close = $("officeClose");
+    close.textContent = section === "offer" ? "×" : "Help on floor";
+    close.setAttribute("aria-label", section === "offer" ? "Close letter" : "Help on floor");
     body.replaceChildren();
     const heading = document.createElement("h2");
     heading.id = "officeTitle";
@@ -12850,8 +12974,9 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
   function operations() {
     show("ops", "Shift command");
-    $("mgrStep").textContent = "Shift command";
-    button("Return keys", () => send2({ op: "staff" }));
+    button("Step down", () => {
+      if (confirm("Give up the manager role and return to service staff? To keep the keys, cancel and choose Help on floor.")) send2({ op: "staff" });
+    });
     button("Paperwork", () => {
       if (runtime.s.office.report && !jobsLeft(runtime.s, runtime.quests)) send2({ op: "manage" });
       else begin();
@@ -12877,7 +13002,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     const rows = names2.map((name, i) => `<div class="mgrPerson">${worker(i)}<b>${name}<small>${rates[i]} meals</small></b></div>` + periods.map((p, j) => `<button data-break="${i}-${j}" aria-label="${name} break ${p}"></button>`).join("")).join("");
     body.insertAdjacentHTML("beforeend", `<div class="mgrRota"><b>Relief crew</b>${slots}${rows}
     <b>Covered</b>${periods.map((_, i) => `<output id="block${i}"></output>`).join("")}</div>`);
-    button("Return keys", () => send2({ op: "staff" }));
+    button("Live desk", operations);
     const next2 = button("Plan delivery", logistics, "mgrPrimary");
     function update2() {
       const totals = coverage(rates, draft.breaks);
@@ -12957,12 +13082,11 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     <div class="mgrReceipt"><b>Forecast</b><b>Need</b><b>Planned</b><b>${trial ? "Cases" : "Delivered"}</b>
       ${stock.map((line3, i) => `<b>${goods2[i]}</b><span>${line3.need}</span><span data-met="${line3.balance >= 0}">${line3.need + line3.balance}</span><span>${trial ? desk.report.cases[i] : "+" + line3.received}</span>`).join("")}</div>
     <p class="mgrFine">${trial ? "Practice leaves stock and crew energy unchanged." : "Delivery fills live shelves up to capacity."} Each covered block earns 15 points. Each missing unit costs 6 and each excess case costs 4 from the 55 stock points.</p>`);
-    button("Return keys", () => send2({ op: "staff" }));
     const left = jobsLeft(runtime.s, runtime.quests);
     if (preview() && left) button("Practice", () => send2({ op: "practice" }));
     remainingJobs = left;
     if (!left) button("Next rush", () => send2({ op: "manage" }), "mgrPrimary");
-    else button("Live floor", operations, "mgrPrimary");
+    else button("Live desk", operations, "mgrPrimary");
     note.textContent = left ? "Next plan after " + left + " more crew job" + (left === 1 ? "." : "s.") : "A new brief is ready.";
   }
   async function send2(cmd) {
@@ -13007,6 +13131,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     }
   }
   function enter() {
+    helping = false;
     stopKeys();
     ++runtime.walkToken;
     runtime.gesture = null;
@@ -13020,9 +13145,24 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
   function syncOffice() {
     workerNotice(enter);
+    const manager = ownsDesk();
+    if (!manager) helping = false;
+    const role = manager ? "Manager" : "Service staff";
+    const label = helping ? role + " · Floor" : role;
+    if ($("floorRole").textContent !== label) {
+      $("floorRole").textContent = label;
+    }
+    const title = (multiplayer && !runtime.session || $("practiceRoles")?.open ? "Choose your role" : label) + " · MockDonald’s";
+    if (document.title !== title) document.title = title;
+    if (!multiplayer) $("menuHelp").textContent = runtime.s.ops ? "The shift keeps running while you manage or help on the floor." : "Day 24 min · Shift 8 min. The clock pauses in this menu.";
+    $("floorPlayer").textContent = runtime.s.p.nick || runtime.s.p.name;
+    $("roleStrip").dataset.manager = String(manager);
+    $("menuRole").textContent = helping ? "Manager · Service staff controls" : role;
+    $("boardName").textContent = role + " · Order board";
+    $("backDesk").hidden = !helping || !!runtime.paper || runtime.s.done;
     const available2 = !runtime.s.done && !runtime.paper && (!multiplayer || !!runtime.session) && eligible(runtime.s.p, preview());
     const entry = $("officeButton");
-    entry.hidden = !available2;
+    entry.hidden = !available2 || helping || !manager && runtime.s.office?.owner != null;
     if (!available2) {
       if (dialog.open) dialog.close();
       draft = null;
@@ -13043,6 +13183,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       else if (page === "report" && jobsLeft(runtime.s, runtime.quests) !== remainingJobs) report();
       return;
     }
+    if (manager && !helping && !busy && !runtime.inStation && !document.querySelector("dialog[open]")) return enter();
     if (ownsDesk() || desk?.owner != null || document.querySelector("dialog[open]") || runtime.gesture || runtime.inStation || document.documentElement.dataset.menu === "open" || $("jobBoard").open) return;
     const tag = multiplayer ? runtime.session.room + "-" + runtime.me : String(runtime.s.p.profile);
     const key2 = "mock-offer-" + tag;
@@ -13068,12 +13209,15 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       if (page !== "ops") operations();
       else $("opsCall").scrollIntoView({ block: "nearest" });
     };
-    $("officeButton").onclick = enter;
+    $("backDesk").onclick = $("officeButton").onclick = enter;
     $("officeClose").onclick = () => {
-      if (!busy) dialog.close();
+      if (busy) return;
+      helping = ownsDesk();
+      dialog.close();
+      syncOffice();
     };
     dialog.oncancel = (event) => {
-      if (busy) event.preventDefault();
+      if (busy || ownsDesk()) event.preventDefault();
     };
   }
 
@@ -13102,7 +13246,19 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     }).then((ok) => {
       if (ok) $("notice").textContent = "Previous link revoked. Share the new link.";
     });
-    if (previewLink) $("host").textContent = "Create manager test room";
+    $("chooseStaff").onclick = () => {
+      $("rolePick").hidden = true;
+      $("staffSetup").hidden = false;
+      $("soloRole").focus();
+    };
+    $("backRoles").onclick = () => {
+      $("staffSetup").hidden = true;
+      $("rolePick").hidden = false;
+      $("notice").textContent = "";
+      $("host").hidden = false;
+      $("chooseStaff").focus();
+    };
+    if (previewLink) $("host").textContent = "Host manager playtest";
     $("host").onclick = () => start({
       op: "create",
       ...previewLink ? { preview: true } : {}
@@ -13396,6 +13552,11 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
 
   // game/view.js
+  var practiceRoles = document.getElementById("practiceRoles");
+  if (practiceRoles && !previewLink && !/^\/solo\/?$/.test(location.pathname)) {
+    practiceRoles.showModal();
+    document.getElementById("chooseStaff").onclick = () => practiceRoles.close();
+  }
   bindSession();
   bindDrawing();
   bindPeople();

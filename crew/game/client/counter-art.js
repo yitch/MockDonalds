@@ -53,7 +53,7 @@ function counterTarget(j, step, level) {
     if (step.ms) return box(208, 164, 124, 110, j.prep.start == null ? hot ? 'Brew' : 'Pour' : level < .6 ? 'Wait' : level <= .88 ? 'Stop!' : 'Late', true);
   }
   if (j.type === 'pack') {
-    if (label === 'Hand over order') return box(39, 200, 462, 113, 'Hand over', true);
+    if (label === 'Hand over order') return box(39, 200, 462, 113, j.table ? 'To table ' + j.table : 'Hand over', true);
     return null;
   }
   if (j.type === 'fries') {

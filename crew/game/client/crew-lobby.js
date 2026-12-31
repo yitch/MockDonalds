@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { previewLink } from './manager.js';
 import { store } from './storage.js';
 import { $, c } from './dom.js';
 import { T } from './drawing.js';
@@ -55,6 +56,22 @@ function saveSession() {
 function showLobby() {
   $('welcome').hidden = !!runtime.session;
   $('roomView').hidden = !runtime.session;
+  if (!runtime.session) {
+    const invited = $('host').hidden;
+    const testing = previewLink && !invited;
+    $('rolePick').hidden = invited || testing;
+    $('staffSetup').hidden = !$('rolePick').hidden;
+    $('setupTitle').textContent = invited ? 'Join as service staff' : testing ? 'Manager playtest' : 'Service staff';
+    $('multiTitle').hidden = $('soloRole').hidden = invited;
+    $('soloRole').href = testing ? '/solo?playtest=manager' : '/solo';
+    $('soloRole').textContent = testing ? 'Solo manager playtest' : 'Play solo';
+    $('pasteInvite').hidden = testing;
+    $('pasteInvite').open = invited;
+    $('linkField').hidden = invited;
+    $('joinBtn').textContent = invited ? 'Join as service staff' : 'Join';
+    $('pasteInvite').querySelector('summary').hidden = invited;
+    $('backRoles').hidden = invited || testing;
+  }
   if (!lobby.open) lobby.showModal();
 }
 
@@ -107,7 +124,9 @@ function disconnected(message) {
 }
 
 function roster() {
-  $('roomTitle').textContent = 'Restaurant crew';
+  const role = runtime.s.office?.owner === runtime.me ? 'Manager' : 'Service staff';
+  $('roomTitle').textContent = role + ' · Private room';
+  $('invitations').hidden = !!runtime.me;
   $('roster').replaceChildren();
   for (const m of [{
     p: runtime.s.p,

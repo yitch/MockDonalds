@@ -20,6 +20,7 @@ const body = $('mgrBody');
 const note = $('mgrNote');
 const controls = $('mgrButtons');
 const alreadyOffered = new Set();
+let helping = false;
 let draft, page, busy = false, offerTaken = false, remainingJobs;
 
 function button(text, action, className = '') {
@@ -35,8 +36,11 @@ function show(section, title, hint) {
   page = section;
   dialog.dataset.page = page;
   $('mgrTag').textContent = r.s.office?.practiceUntil ? 'Practice only' : preview() ? 'Manager playtest' : 'Head office';
-  $('mgrStep').textContent = section === 'offer' ? 'Confidential' :
-    section === 'rota' ? '01 / 02   Staffing' : section === 'truck' ? '02 / 02   Delivery' : 'Shift report';
+  $('mgrStep').textContent = section === 'offer' ? 'Confidential' : 'Manager · ' +
+    ({ ops: 'Desk', rota: 'Staffing', truck: 'Delivery', report: 'Report' })[section];
+  const close = $('officeClose');
+  close.textContent = section === 'offer' ? '×' : 'Help on floor';
+  close.setAttribute('aria-label', section === 'offer' ? 'Close letter' : 'Help on floor');
   body.replaceChildren();
   const heading = document.createElement('h2');
   heading.id = 'officeTitle';
@@ -76,8 +80,9 @@ function offer() {
 
 function operations() {
   show('ops', 'Shift command');
-  $('mgrStep').textContent = 'Shift command';
-  button('Return keys', () => send({ op: 'staff' }));
+  button('Step down', () => {
+    if (confirm('Give up the manager role and return to service staff? To keep the keys, cancel and choose Help on floor.')) send({ op: 'staff' });
+  });
   button('Paperwork', () => {
     if (r.s.office.report && !jobsLeft(r.s, r.quests)) send({ op: 'manage' });
     else begin();
@@ -105,7 +110,7 @@ function rota() {
     periods.map((p, j) => `<button data-break="${i}-${j}" aria-label="${name} break ${p}"></button>`).join('')).join('');
   body.insertAdjacentHTML('beforeend', `<div class="mgrRota"><b>Relief crew</b>${slots}${rows}
     <b>Covered</b>${periods.map((_, i) => `<output id="block${i}"></output>`).join('')}</div>`);
-  button('Return keys', () => send({ op: 'staff' }));
+  button('Live desk', operations);
   const next = button('Plan delivery', logistics, 'mgrPrimary');
   function update() {
     const totals = coverage(rates, draft.breaks);
@@ -193,12 +198,11 @@ function report() {
     <div class="mgrReceipt"><b>Forecast</b><b>Need</b><b>Planned</b><b>${trial ? 'Cases' : 'Delivered'}</b>
       ${stock.map((line, i) => `<b>${goods[i]}</b><span>${line.need}</span><span data-met="${line.balance >= 0}">${line.need + line.balance}</span><span>${trial ? desk.report.cases[i] : '+' + line.received}</span>`).join('')}</div>
     <p class="mgrFine">${trial ? 'Practice leaves stock and crew energy unchanged.' : 'Delivery fills live shelves up to capacity.'} Each covered block earns 15 points. Each missing unit costs 6 and each excess case costs 4 from the 55 stock points.</p>`);
-  button('Return keys', () => send({ op: 'staff' }));
   const left = jobsLeft(r.s, r.quests);
   if (preview() && left) button('Practice', () => send({ op: 'practice' }));
   remainingJobs = left;
   if (!left) button('Next rush', () => send({ op: 'manage' }), 'mgrPrimary');
-  else button('Live floor', operations, 'mgrPrimary');
+  else button('Live desk', operations, 'mgrPrimary');
   note.textContent = left ? 'Next plan after ' + left + ' more crew job' + (left === 1 ? '.' : 's.') : 'A new brief is ready.';
 }
 
@@ -245,6 +249,7 @@ async function send(cmd) {
 }
 
 function enter() {
+  helping = false;
   stopKeys();
   ++r.walkToken;
   r.gesture = null;
@@ -259,9 +264,26 @@ function enter() {
 
 export function syncOffice() {
   workerNotice(enter);
+  const manager = ownsDesk();
+  if (!manager) helping = false;
+  const role = manager ? 'Manager' : 'Service staff';
+  const label = helping ? role + ' · Floor' : role;
+  if ($('floorRole').textContent !== label) {
+    $('floorRole').textContent = label;
+  }
+  const title = (multiplayer && !r.session || $('practiceRoles')?.open ? 'Choose your role' : label) + ' · MockDonald’s';
+  if (document.title !== title) document.title = title;
+  if (!multiplayer) $('menuHelp').textContent = r.s.ops ?
+    'The shift keeps running while you manage or help on the floor.' :
+    'Day 24 min · Shift 8 min. The clock pauses in this menu.';
+  $('floorPlayer').textContent = r.s.p.nick || r.s.p.name;
+  $('roleStrip').dataset.manager = String(manager);
+  $('menuRole').textContent = helping ? 'Manager · Service staff controls' : role;
+  $('boardName').textContent = role + ' · Order board';
+  $('backDesk').hidden = !helping || !!r.paper || r.s.done;
   const available = !r.s.done && !r.paper && (!multiplayer || !!r.session) && eligible(r.s.p, preview());
   const entry = $('officeButton');
-  entry.hidden = !available;
+  entry.hidden = !available || helping || (!manager && r.s.office?.owner != null);
   if (!available) {
     if (dialog.open) dialog.close();
     draft = null;
@@ -282,6 +304,7 @@ export function syncOffice() {
     else if (page === 'report' && jobsLeft(r.s, r.quests) !== remainingJobs) report();
     return;
   }
+  if (manager && !helping && !busy && !r.inStation && !document.querySelector('dialog[open]')) return enter();
   if (ownsDesk() || desk?.owner != null || document.querySelector('dialog[open]') || r.gesture ||
       r.inStation || document.documentElement.dataset.menu === 'open' || $('jobBoard').open) return;
   // Reveal after a safe return to the floor, never over a timed station.
@@ -307,7 +330,12 @@ export function bindManager() {
     if (page !== 'ops') operations();
     else $('opsCall').scrollIntoView({ block: 'nearest' });
   };
-  $('officeButton').onclick = enter;
-  $('officeClose').onclick = () => { if (!busy) dialog.close(); };
-  dialog.oncancel = event => { if (busy) event.preventDefault(); };
+  $('backDesk').onclick = $('officeButton').onclick = enter;
+  $('officeClose').onclick = () => {
+    if (busy) return;
+    helping = ownsDesk();
+    dialog.close();
+    syncOffice();
+  };
+  dialog.oncancel = event => { if (busy || ownsDesk()) event.preventDefault(); };
 }

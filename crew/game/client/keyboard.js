@@ -32,6 +32,7 @@ function stopKeys() {
 }
 
 function canWalk() {
+  if ($('practiceRoles')?.open) return false;
   return !$('managerDesk')?.open && !document.hidden && !runtime.s.done && !$('punchCard')?.open && !$('peopleBook')?.open && !social.open && !counter.open && !$('orders')?.open && !$('storeroom')?.open && (!multiplayer || !!runtime.session && !lobby.open) && document.documentElement.dataset.menu !== 'open';
 }
 

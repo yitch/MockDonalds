@@ -95,7 +95,7 @@ console.log('PASS raw room credentials absent from saved state and all polling r
 const order = { ...status, op: 'order', variant: 5 };
 const [first, second] = await Promise.all([send(order), send(order)]);
 assert.deepEqual(first, second);
-assert.deepEqual(Object.keys(first).sort(), ['meal', 'orderId', 'position', 'ready', 'status']);
+assert.deepEqual(Object.keys(first).sort(), ['meal', 'orderId', 'position', 'ready', 'status', 'table']);
 assert.deepEqual(await send({ ...status, customer: '6'.repeat(32) }), { status: 'Welcome' });
 assert(!JSON.stringify(row()).includes(customer));
 assert.equal(Object.keys(JSON.parse(row().state).diners).length, 1);

@@ -131,7 +131,11 @@ async function start(body) {
       leaveBoard();
     } else showLobby();
   } catch (e) {
-    $('host').hidden = false;
+    if (body.op === 'join' && $('linkField').hidden) {
+      $('linkField').hidden = $('backRoles').hidden = $('host').hidden = false;
+      $('pasteInvite').querySelector('summary').hidden = false;
+      $('soloRole').hidden = false;
+    }
     $('notice').textContent = e.status ? e.message : 'Could not connect. Please try again.';
   } finally {
     $('host').disabled = $('joinBtn').disabled = false;

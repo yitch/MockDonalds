@@ -13,8 +13,8 @@ function applyLayout() {
   if (layoutMode) return;
   layoutMode = 'mobile';
   document.documentElement.dataset.layout = 'mobile';
-  $('gameMenu').prepend($('crewPanel'));
-  $('gameMenu').append($('controlHint'), $('desktopVerbs'), $('stats'), document.querySelector('footer'));
+  $('shiftOptions').querySelector('summary').after($('crewPanel'));
+  $('shiftOptions').append($('controlHint'), $('desktopVerbs'), $('stats'), document.querySelector('footer'));
   $('jobBoard').open = false;
   document.documentElement.dataset.menu = 'closed';
   document.documentElement.dataset.inspect = 'closed';

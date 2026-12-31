@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { bindManager } from './client/manager.js';
+import { bindManager, previewLink } from './client/manager.js';
 import { bindSession } from './client/session.js';
 import { bindDrawing } from './client/drawing.js';
 import { bindPeople } from './client/people.js';
@@ -18,6 +18,12 @@ import { bindKeyboard } from './client/keyboard.js';
 import { bindSoloControls } from './client/solo-controls.js';
 import { bindCrewStart } from './client/crew-start.js';
 import { multiplayer } from './client/dom.js';
+
+const practiceRoles = document.getElementById('practiceRoles');
+if (practiceRoles && !previewLink && !/^\/solo\/?$/.test(location.pathname)) {
+  practiceRoles.showModal();
+  document.getElementById('chooseStaff').onclick = () => practiceRoles.close();
+}
 
 bindSession();
 bindDrawing();

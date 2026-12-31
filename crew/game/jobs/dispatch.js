@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { handoff } from './service.js';
 import { E } from '../simulation/index.js';
 import { counters } from './stations.js';
 import { stats } from './progression.js';
@@ -210,10 +211,10 @@ function ingredient(j) {
 
 // NPCs work against the same tickets, shelf quantities and customer order IDs.
 // They yield immediately to people and never earn personal XP for the manager.
-function complete(s, q, j, unit) {
+function complete(s, q, j, unit, now) {
   if (j.type === 'pack') {
     j.parts.forEach(part => part.state = 'packed');
-    q.served = (q.served || 0) + 1;
+    handoff(q, j, now);
     mood(s, 2);
   } else if (counters[j.type]) {
     const slot = meals(q).find(m => m.orderId === j.orderId)?.parts.find(part => part.job === j.id);
@@ -250,7 +251,7 @@ function complete(s, q, j, unit) {
   sync(q, s);
 }
 
-function relief(s, q, u, players) {
+function relief(s, q, u, players, now) {
   if (u.energy < 20 || u.rest) {
     u.rest = true;
     u.energy = Math.min(100, u.energy + 5);
@@ -298,21 +299,21 @@ function relief(s, q, u, players) {
     } else (s.pantry ??= {})[supply] = goods[supply].cap;
     (s.deliveries ??= {})[supply] = (s.deliveries[supply] || 0) + 1;
   } else {
-    complete(s, q, job, u);
+    complete(s, q, job, u, now);
     u.job = null;
   }
   u.work = 0;
   u.supply = null;
 }
 
-export function runTeam(s, q, players) {
+export function runTeam(s, q, players, now = Date.now()) {
   if (!s.ops || s.done) return;
   syncTeam(s, players);
   // Advance once per simulated second, independent of client polling frequency.
   while (s.ops.at < Math.floor(s.t)) {
     const at = ++s.ops.at;
     service(s, players, at);
-    for (const unit of s.ops.units) if (!unit.human) relief(s, q, unit, players);
+    for (const unit of s.ops.units) if (!unit.human) relief(s, q, unit, players, now - (Math.floor(s.t) - at) * 1000);
   }
 }
 

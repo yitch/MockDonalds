@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { handoff } from './service.js';
 import { E } from '../simulation/index.js';
 import { activeJob, record, sync } from './jobs.js';
 import { counters } from './stations.js';
@@ -84,7 +85,7 @@ function cook(q, s, id, choice, now) {
   if (j.type === 'burger' && p.index === 1) p.start = now;
   if (p.index === order.steps.length) {
     if (j.type === 'pack') {
-      q.served = (q.served || 0) + 1;
+      handoff(q, j, now);
       record(s, 'handoff', {
         orderId: j.orderId
       });

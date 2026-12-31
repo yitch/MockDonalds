@@ -19,7 +19,15 @@ export function valid(b) {
   if (exact(b, 'op')) return b.op === 'create';
   if (exact(b, 'op', 'invite')) return b.op === 'join' && id(b.invite);
   if (!id(b?.room)) return false;
-  if (b.op === 'order' || b.op === 'status') return id(b.door) && id(b.customer) && (b.op === 'order' ? exact(b, 'op', 'room', 'door', 'customer', 'variant') && Number.isInteger(b.variant) && b.variant >= 0 && b.variant < 36 : exact(b, 'op', 'room', 'door', 'customer'));
+  if (b.op === 'order' || b.op === 'status') {
+    if (!id(b.door) || !id(b.customer)) return false;
+    const base = ['op', 'room', 'door', 'customer'];
+    if (b.op === 'status') return exact(b, ...base);
+    if (!Number.isInteger(b.variant) || b.variant < 0 || b.variant >= 36) return false;
+    // Existing clients omit the table for counter pickup.
+    return exact(b, ...base, 'variant') || (exact(b, ...base, 'variant', 'table') &&
+      Number.isInteger(b.table) && b.table >= 1 && b.table <= 4);
+  }
   if (b.op === 'poll') return exact(b, 'op', 'room');
   if (!num(b.seq)) return false;
   const fields = (...keys) => exact(b, 'op', 'room', 'seq', ...keys);

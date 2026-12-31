@@ -45,3 +45,11 @@ Taking the keys starts the shift. The clock runs during scheduling and forecasti
 - Flex covers any task. Assigned relief staff have shorter service times on a single post. They move to stations, consume portions, refill empty supplies and hand over actual restaurant orders. Their prep and cleaning steps use simulated durations. They earn team points and advance the delivery cycle without awarding personal XP.
 - `game/client/operations.js` draws the live canvas and crew controls. The shift lead can send a person to a post, but the person controls their own movement. A transfer releases conflicting jobs and pins. Workers finish carrying trays or rubbish before leaving the floor.
 - Fictional difficult guests cause occasional incidents. A player has 20 simulated seconds to speak up or let it go. NPCs speak up automatically. The lead has 30 seconds to listen or spend energy stepping in. Missed calls reduce energy and satisfaction. The manager’s time card counts handled and missed calls.
+
+## Roles and guest orders
+
+The hosted lobby separates solo customer play from staff setup. A staff invitation opens only the join form. The host can open a second, customer-only link under **Invite staff & customers**. Managers accept a promotion and start at the desk. Helping on the floor changes the view and preserves ownership, the live clock and paperwork drafts. Stepping down releases the desk.
+
+The customer entry point bundles only the kiosk, illustrated options, waiting activities and storage helpers. The solo kiosk uses a simulated kitchen. In a room, each of the 36 meal variants uses the same kitchen tickets as staff play. Omitting the table requests pickup. Tables 1–4 use a timed runner after the handoff, with the same logic for a human or NPC packer. The order remains pending in transit. An arrival interrupts local activities on the next status update.
+
+Run the Pages build to regenerate both index.html and customer.html. Keep them together when serving the offline game.

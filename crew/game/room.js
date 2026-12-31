@@ -37,10 +37,11 @@ export function tick(room, now) {
   if (q.started && !s.done && now > room.clock) {
     attach(room, 0);
     E.advance(s, (now - room.clock) / 1000);
-    runTeam(s, q, room.players);
+    runTeam(s, q, room.players, now);
     Q.sync(q, s);
     save(room, 0);
   }
+  if (q.runs) q.runs = q.runs.filter(run => run.arrival > now);
   room.clock = Math.max(room.clock, now);
 }
 // Keep per-player diagnostics, inventories and shift stats out of teammate views.
@@ -87,6 +88,7 @@ export function snapshot(room, i, now) {
         }
         q.jobs = q.jobs.filter(j => allows(unit.post, j));
         q.history = q.history.filter(j => allows(unit.post, j));
+        if (unit.post !== 'floor') delete q.runs;
         delete q.waiting;
         delete s.claims;
         delete s.claimedTarget;

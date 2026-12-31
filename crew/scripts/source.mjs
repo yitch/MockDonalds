@@ -22,7 +22,7 @@ async function bundle(entry) {
 }
 
 function screen(mode) {
-  const styles = ['base', 'layout', mode, 'marker', 'stations', 'stockroom', 'clock', 'people', 'manager'];
+  const styles = ['base', 'layout', mode, 'marker', 'stations', 'stockroom', 'clock', 'people', 'manager', 'roles'];
   const css = styles.map(name => read('game/styles/' + name + '.css')).join('\n');
   return read('game/screen.html')
     .replace(/<!-- (crew|solo) -->([\s\S]*?)<!-- end -->/g, (_, scope, text) => scope === mode ? text : '')
@@ -38,20 +38,30 @@ function hosted(template, script) {
 const play = await bundle('game/view.js');
 const practice = screen('solo');
 emit('play.js', play);
-emit('order.js', await bundle('game/client/diner.js'));
+const diner = await bundle('game/client/diner.js');
+const kiosk = read('game/order.html').replace('{{customerStyles}}', () => read('game/styles/customer.css'));
+emit('order.js', diner);
 emit('crew.html', hosted(screen('crew'), 'play'));
 emit('solo.html', hosted(practice, 'play'));
-emit('order.html', hosted(read('game/order.html'), 'order'));
+emit('order.html', hosted(kiosk, 'order'));
 
 // The single-file build also works offline. Authorize only this exact script.
-if (/<\/script/i.test(play)) throw Error('Unsafe inline script terminator');
-const hash = createHash('sha256').update(play).digest('base64');
-const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-" + hash + "'";
-const standalone = practice
-  .replace('<title>', '<meta http-equiv="Content-Security-Policy" content="' + policy + '">\n<title>')
-  .replace('{{script}}', () => '<script>' + play + '</script>');
+function offline(template, script) {
+  if (/<\/script/i.test(script)) throw Error('Unsafe inline script terminator');
+  const hash = createHash('sha256').update(script).digest('base64');
+  const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-" + hash + "'";
+  return template
+    .replace('<title>', '<meta http-equiv="Content-Security-Policy" content="' + policy + '">\n<title>')
+    .replace('{{script}}', () => '<script>' + script + '</script>');
+}
+const standalone = offline(practice, play);
+const offlineKiosk = offline(kiosk, diner);
 emit('standalone.html', standalone);
-if (process.argv.includes('--pages')) writeFileSync('../index.html', standalone);
+emit('customer.html', offlineKiosk);
+if (process.argv.includes('--pages')) {
+  writeFileSync('../index.html', standalone);
+  writeFileSync('../customer.html', offlineKiosk);
+}
 
 // Only game source and migration files belong in the public licence download.
 const sources = ['client', 'jobs', 'simulation', 'server', 'styles'].flatMap(dir =>

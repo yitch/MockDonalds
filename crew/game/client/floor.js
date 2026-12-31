@@ -93,6 +93,16 @@ function draw() {
   if (multiplayer) drawPartner();
   drawNearbyMeters();
   drawJobAlerts(target);
+  // A runner carries orders from pickup along the aisle to the table marker.
+  for (const run of runtime.quests.runs || []) {
+    const elapsed = Date.now() + runtime.serverDelta - run.departure;
+    if (elapsed < 0 || elapsed >= run.arrival - run.departure) continue;
+    const f = E.fixtures.find(t => t.id === 't' + run.table);
+    const phase = elapsed / (run.arrival - run.departure);
+    const x = (9.5 + (f.x + 1 - 9.5) * Math.min(1, phase * 2)) * T;
+    const y = (6.5 + (f.y - 7) * Math.max(0, phase * 2 - 1)) * T;
+    mapLabel('🛎 #' + run.orderId + ' → T' + run.table, x, y, '#154d49', '#ffea8c', 11);
+  }
   drawPeopleMeters();
   drawMapMarker(target, objective);
   c.save();

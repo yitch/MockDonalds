@@ -1,0 +1,60 @@
+/* A customer ticket, a staff name badge, and the green manager's desk. */
+#practiceRoles {
+  width:min(388px,94vw); max-height:94dvh; padding:20px; text-align:center;
+  color:#39291e; background:#fff9e9; border:3px solid; border-radius:18px
+}
+#practiceRoles::backdrop {background:#14231fed}
+#practiceRoles h1 {font:1000 32px/1 system-ui; color:#bf261b; margin:0 0 10px}
+#rolePick h2,#practiceRoles h2 {font-size:19px; margin:0 0 13px}
+#rolePick p {font-size:14px; margin:14px 0}
+#rolePick .roleChoice,#practiceRoles .roleChoice {
+  display:flex; align-items:center; gap:12px; width:100%; padding:13px 12px; text-align:left;
+  margin:0 0 13px; text-decoration:none; border:2px solid #39291e; border-radius:13px;
+  font:900 21px/1.15 system-ui; box-shadow:0 4px #39291e; cursor:pointer
+}
+.roleChoice.guest {background:#ffcb3d; color:#382714}
+#chooseStaff.roleChoice {background:#263536; color:#fff6d8}
+.roleChoice span:first-child {font-size:30px}
+.roleChoice small {display:block; font:650 13px/1.35 system-ui; margin-top:3px; color:inherit}
+.roleChoice:hover,.roleSolo:hover {filter:brightness(1.09);transform:translateY(-2px)}
+.roleChoice:focus-visible {outline:3px solid #367eac; outline-offset:3px}
+.ticket .roleSolo {display:block; margin:12px auto; padding:10px; font-weight:850; color:white;
+  background:#13564a; border:2px solid #39291e; border-radius:9px; box-shadow:0 3px #39291e; text-decoration:none}
+#multiTitle {border-top:2px dashed #d9cdb2; padding-top:10px; font-weight:750}
+#host {margin-top:9px}
+#backRoles {box-shadow:none; background:none; border:none; font-size:14px; min-height:34px; margin:0; color:#a12a20}
+#lobby summary,#shiftOptions>summary {cursor:pointer; font-weight:750; padding:10px 0}
+#lobby summary[hidden] {display:none}
+#pasteInvite[open] form {margin-top:7px}
+#pasteInvite #linkField[hidden]+button {width:100%; background:#ffc72c}
+#roleStrip {display:flex; flex:none; align-items:center; gap:10px; padding:3px 9px; color:#fff4d5;
+  background:#263536; font:750 14px/1.2 system-ui; min-height:27px}
+#roleStrip b {color:#ffcf52; font-weight:900}
+#floorPlayer {overflow:hidden; white-space:nowrap; text-overflow:ellipsis; flex:1}
+#roleStrip[data-manager=true] {background:#105345}
+#backDesk {padding:5px 12px; font:850 14px system-ui; min-height:32px; color:#39291e; background:#ffcd40; box-shadow:none; border:0}
+#menuRole {display:block; font:900 20px system-ui; color:#203a35; margin-bottom:10px}
+#gameMenu>button {width:100%; min-height:43px; margin:0 0 9px; font-weight:800}
+#gameMenu #xpNote {margin:0 0 10px}
+#shiftOptions {margin-top:6px; border-top:2px dashed #b9a080}
+#managerDesk:not([data-page=offer]) #officeClose {
+  width:auto; padding:5px 10px; color:#362819; background:#ffcf52; font-size:14px; font-weight:850
+}
+#mgrStep {color:#ffefbb}
+@media(max-width:460px) {
+  #managerDesk:not([data-page=offer]) #officeClose {font-size:12px; padding:4px 6px}
+  #managerDesk #mgrLive {font-size:12px; padding-inline:4px}
+  #managerDesk #mgrStep {line-height:1.15}
+  #roleStrip {gap:6px; font-size:13px}
+  #backDesk {font-size:12px; padding:4px 8px}
+}
+@media(max-height:520px) {
+  #roleStrip {padding-block:1px; min-height:22px; font-size:12px}
+  #rolePick .roleChoice,#practiceRoles .roleChoice {padding-block:7px}
+  #staffSetup #multiTitle {display:none}
+  .ticket .roleSolo,#staffSetup h2 {margin:4px auto}
+  #lobby .ticket {padding:9px 14px}
+  #staffSetup label {margin-top:7px; font-size:14px}
+  #staffSetup button,#staffSetup input,#staffSetup summary,#soloRole {padding:6px; min-height:34px}
+  #lobby .ticket h1 {margin:6px auto}
+}

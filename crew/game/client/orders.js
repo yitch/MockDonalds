@@ -47,7 +47,7 @@ function renderOrders() {
     }).join('');
     if (partial) return '<section class="meal"><div class="mealTop"><strong>#' + m.orderId + '</strong></div>' + rows + '</section>';
     const extras = m.parts.filter(t => t.extra).map(t => (t.state === 'packed' ? '✓ ' : '') + t.name).join(' + ');
-    return '<section class="meal' + (filled === 3 ? ' full' : '') + '"><div class="mealTop"><strong>' + (m.live ? 'LIVE · ' : '') + '#' + m.orderId + '</strong><span>' + (filled === 3 ? 'Ready to pack' : filled + ' / 3 made') + '</span></div>' + rows + '<div class="addOns">' + extras + '</div><button class="packBtn' + (runtime.orderFocus === 'assembly' ? ' focus' : '') + '" data-ticket="' + m.id + '" ' + (Q.reserved(m, runtime.me) ? 'disabled' : '') + '>' + (Q.reserved(m, runtime.me) ? 'Crew packing' : m.parts.every(t => t.state === 'packed') ? 'Hand over' : m.prep ? 'Resume packing' : 'Pack') + ' #' + m.orderId + '</button></section>';
+    return '<section class="meal' + (filled === 3 ? ' full' : '') + '"><div class="mealTop"><strong>' + (m.live ? (m.table ? 'TABLE ' + m.table : 'PICKUP') + ' · ' : '') + '#' + m.orderId + '</strong><span>' + (filled === 3 ? 'Ready to pack' : filled + ' / 3 made') + '</span></div>' + rows + '<div class="addOns">' + extras + '</div><button class="packBtn' + (runtime.orderFocus === 'assembly' ? ' focus' : '') + '" data-ticket="' + m.id + '" ' + (Q.reserved(m, runtime.me) ? 'disabled' : '') + '>' + (Q.reserved(m, runtime.me) ? 'Crew packing' : m.parts.every(t => t.state === 'packed') ? 'Hand over' : m.prep ? 'Resume packing' : 'Pack') + ' #' + m.orderId + '</button></section>';
   }).join('');
   if (html !== board.dataset.last && !runtime.pointerBusy) {
     $('orderCards').innerHTML = html;

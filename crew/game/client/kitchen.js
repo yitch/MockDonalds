@@ -177,7 +177,7 @@ function updateStation() {
   $('energyChip').classList.toggle('hurt', !!p.failed && !!Q.hazards[j.type]);
   if (runtime.kitchenKey === key) return;
   runtime.kitchenKey = key;
-  $('stationName').textContent = Q.stationNames[j.type];
+  $('stationName').textContent = (runtime.s.office?.owner === runtime.me ? 'Manager' : 'Service staff') + ' · ' + Q.stationNames[j.type];
   const refill = $('restockBtn');
   refill.hidden = !stock?.low || running || !!blocked;
   if (!refill.hidden) {
@@ -187,11 +187,11 @@ function updateStation() {
   const mismatch = updatePicks(j, order.steps, step);
   const packing = j.type === 'pack',
     pulling = packing && p.index < j.parts.length;
-  $('ticketID').textContent = 'Order #' + j.orderId + '   /   ' + (j.closed ? packing ? 'Served' : 'On shelf' : 'Step ' + (p.index + 1) + ' of ' + order.steps.length);
+  $('ticketID').textContent = 'Order #' + j.orderId + '   /   ' + (j.closed ? packing ? (j.table ? 'Sent to table' : 'Served') : 'On shelf' : 'Step ' + (p.index + 1) + ' of ' + order.steps.length);
   $('orderName').textContent = order.name;
   $('ingredients').textContent = packing ? j.parts.map(t => t.name).join(' • ') : j.type === 'burger' ? order.steps.slice(2, -1).map(t => t.label).join(' · ') : j.type === 'fries' ? 'Drain · Salt · ' + order.size + ' box · Shelf' : j.type === 'hot' ? 'Cup · Brew · ' + (order.name.includes('milk') ? 'Milk · ' : '') + 'Lid · Shelf' : 'Cup · ' + order.steps[1].label + ' · Pour · Lid · Straw';
   $('stamps').innerHTML = order.steps.map((_, i) => '<i class="' + (i < p.index ? 'filled' : i === p.index ? 'here' : '') + '"></i>').join('');
-  $('instruction').textContent = j.closed ? packing ? 'Order served!' : 'On shelf · #' + j.orderId : p.failed ? 'Reset the station' : running ? p.index === 1 && j.type === 'burger' ? 'Searing side two' : 'Watch the marker' : pulling ? step.label === 'Waiting for food' ? 'Waiting for food' : 'Pull from shelf' : step.field ? {
+  $('instruction').textContent = j.closed ? packing ? (j.table ? 'On the way to Table ' + j.table : 'Order called!') : 'On shelf · #' + j.orderId : p.failed ? 'Reset the station' : running ? p.index === 1 && j.type === 'burger' ? 'Searing side two' : 'Watch the marker' : pulling ? step.label === 'Waiting for food' ? 'Waiting for food' : 'Pull from shelf' : step.field ? {
     size: 'Choose a box',
     ice: 'Choose ice or no ice',
     drink: 'Choose a drink'
