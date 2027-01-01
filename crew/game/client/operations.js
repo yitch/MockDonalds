@@ -35,7 +35,7 @@ export function buildOperations(body, action) {
     const y = (ev.clientY - rect.top) / rect.height * E.HEIGHT;
     const person = crew().find(u => Math.hypot(x-u.x-.5, y-u.y-.5) < .7);
     if (person) return selectCrew(person.seat);
-    const f = E.fixtures.find(f => E.distanceTo(f, Math.floor(x), Math.floor(y)) === 0);
+    const f = E.sites(r.s).find(f => E.distanceTo(f, Math.floor(x), Math.floor(y)) === 0);
     if (f && Object.hasOwn(posts, f.id)) assign(f.id);
     else if (y >= 5 || f?.id === 'inside') assign('floor');
   };
@@ -66,7 +66,7 @@ export function drawOperations() {
   const x = (unit.x + .5) * 50, y = (unit.y + .5) * 50;
   const job = r.quests.jobs.find(j => j.id === unit.job && !j.closed);
   const target = unit.supply ? 'stock' : job?.target || unit.post;
-  const f = E.fixtures.find(f => f.id === target);
+  const f = E.sites(r.s).find(f => f.id === target);
   ctx.save();
   ctx.lineWidth = 6;
   if (f) {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { wet, seated } from '../simulation/dining.js';
 import { E } from '../simulation/index.js';
 import { counters, stationNames, templates } from './stations.js';
 import { finish } from './assignment.js';
@@ -15,10 +16,10 @@ function objective(q, s) {
     item
   });
   if (counters[a.type]) return action(station, 'Enter ' + stationNames[a.type].toLowerCase(), 'kitchen');
-  if (!s.tray.source && a.type === "table" && s.customers.some(c => c.table === a.target)) return action(a.target, "Customer seated — wait or do another task", "wait");
+  if (!s.tray.source && a.type === "table" && (seated(s,a.target) || s.customers.some(c => c.table === a.target))) return action(a.target, "Customer seated — wait or do another task", "wait");
   // If another action has already resolved the selected job, acknowledge current state without inventing an event.
   if (!s.tray.source && a.type === "table" && s.tables[a.target] === 0) return action(a.target, "Table already clean — close this assignment", "resolve");
-  if (step.task === "mop" && !s.spill || step.task === "toilet" && !s.toilet || step.task === "inside" && !s.inside) return action(station, "Already clean — acknowledge", "resolve");
+  if (step.task === "mop" && !wet(s,station) || step.task === "toilet" && !s.toilet || step.task === "inside" && !s.inside) return action(station, "Already clean — acknowledge", "resolve");
   if (step.task === "remove" && s.binBusy) return action(null, "Teammate is changing the liner", "wait");
   if (step.task === "remove" && !s.binLined) return action(station, "Bin already empty — continue", "resolve");
   if (step.task === "remove" && s.bin < 80) return action(station, "Bin not full — wait for more rubbish", "wait");
@@ -126,7 +127,7 @@ function resolve(q, s) {
 
 function route(s, E, target) {
   if (!target) return [];
-  const f = E.fixtures.find(f => f.id === target);
+  const f = E.sites(s).find(f => f.id === target);
   if (!f) return [];
   const queue = [[s.p.x, s.p.y, []]],
     seen = new Set([s.p.x + "," + s.p.y]);

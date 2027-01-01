@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { visit } from './visitors.js';
 import { reply, error, denied, busy } from './http.js';
 import { quota } from './limits.js';
 import { digest, loadRoom } from './credentials.js';
@@ -21,6 +22,12 @@ export async function diner({
     if (!row) return denied();
     const world = await loadRoom(row);
     if (world.doorHash !== doorHash) return denied();
+    if (b.op === 'visit') {
+      tick(world,now);
+      const floor = await visit(world,b,key,row,query,now);
+      if (floor) return floor;
+      continue;
+    }
     const {
         q,
         s

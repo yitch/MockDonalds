@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-Q/7QDf05osI7ooIsG2jQqvlr5e2GIbe2nIGw4wjP8Eo='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-e4fwiATb0z5ehuWLah3hlSzDiSygyNoCufSx9fDGC6M='">
 <title>MockDonald's · First Shift</title>
 <style>* {
   box-sizing: border-box;
@@ -5431,7 +5431,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 <main>
 <header>
 <div>
-<small>DEVELOPMENT BUILD / 0.0.35</small>
+<small>DEVELOPMENT BUILD / 0.0.36</small>
 <h1>MockDonald's · First Shift</h1>
 </div>
 <span>Lobby crew · Singapore <span id="modeBadge">Controls</span>
@@ -5449,7 +5449,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 </div>
 <nav id="mobileBar" aria-label="Game controls">
 
-<div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.35</small>
+<div id="barBrand">MockDonald's<small>FIRST SHIFT · v0.0.36</small>
 
 
 </div>
@@ -5670,7 +5670,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 <details id="shiftOptions">
 <summary>Shift details &amp; settings</summary>
 
-<p id="menuHelp">v0.0.35 · Day 24 min · Shift 8 min. The clock pauses in this menu.</p>
+<p id="menuHelp">v0.0.36 · Day 24 min · Shift 8 min. The clock pauses in this menu.</p>
 <a class="coopEntry" href="https://mockdonalds-crew-yitch.cream-bean-3690.chatgpt.site/" target="_blank" rel="noopener noreferrer">Open online lobby</a>
 
 
@@ -5707,7 +5707,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 <dialog id="practiceRoles" aria-labelledby="practiceTitle">
 <h1 id="practiceTitle">MockDonald’s</h1>
 <h2>Choose your role</h2>
-<a class="roleChoice guest" href="customer.html"><span aria-hidden="true">🍟</span><span>Customer<small>Order a meal &amp; play while you wait</small></span></a>
+<a class="roleChoice guest" href="customer.html"><span aria-hidden="true">🍟</span><span>Customer<small>Walk, order &amp; make a mess</small></span></a>
 <button class="roleChoice staff" id="chooseStaff"><span aria-hidden="true">🧑‍🍳</span><span>Service staff<small>Cook, pack &amp; serve orders</small></span></button>
 </dialog>
 <footer>Independent fictional restaurant simulation; not affiliated with McDonald's. Prototype timings and colour conventions are design assumptions, not official SOPs. Solo progress stays on this device. <a href="https://github.com/yitch/MockDonalds/blob/main/LICENSE">AGPL-3.0 licence</a>.</footer>
@@ -5900,7 +5900,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   </section>
  </div>
 </dialog>
-<script>// MockDonald’s 0.0.35 · AGPL-3.0-only
+<script>// MockDonald’s 0.0.36 · AGPL-3.0-only
 "use strict";
 (() => {
   // game/client/dom.js
@@ -6124,8 +6124,28 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     style: "loose"
   }];
 
+  // game/simulation/dining.js
+  var tables = fixtures.filter((f) => f.kind === "table");
+  var sites = (s) => s?.puddles?.length ? fixtures.concat(s.puddles) : fixtures;
+  var wet = (s, id) => id === "spill" ? !!s.spill : !!s.puddles?.some((p) => p.id === id);
+  function dry(s, id) {
+    if (id === "spill") s.spill = 0;
+    else s.puddles = s.puddles.filter((p) => p.id !== id);
+  }
+  function seated(s, id) {
+    return s.visitors?.some((v) => "t" + v.seat === id);
+  }
+  var occupied = (s, x, y) => s.visitors?.some((v) => !v.seat && v.x === x && v.y === y);
+  function obstruct(s, worker2, x, y, now) {
+    const stop = worker2.obstacle;
+    delete worker2.obstacle;
+    if (!occupied(s, x, y) || stop?.x === x && stop.y === y && now < stop.until) return false;
+    worker2.obstacle = { x, y, until: now + 3400 };
+    return true;
+  }
+
   // game/version.js
-  var VERSION = "0.0.35";
+  var VERSION = "0.0.36";
   var MANAGER_PLAYTEST = true;
 
   // game/simulation/regulars.js
@@ -6262,7 +6282,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     return Object.keys(s.tables).filter((id) => s.tables[id] === 0 && !reservedArea(s, id) && !s.customers.some((g) => g.table === id));
   }
   function reservedArea(s, id) {
-    return (s.claims ? s.claims.includes(id) : s.claimedTarget === id) || s.savedTargets?.includes(id) || s.tray?.source === id || s.otherTrays?.includes(id);
+    return seated(s, id) || (s.claims ? s.claims.includes(id) : s.claimedTarget === id) || s.savedTargets?.includes(id) || s.tray?.source === id || s.otherTrays?.includes(id);
   }
   function chooseSeat(s, i) {
     const a = s.people[i], r = regulars[i], options = freeSeats(s);
@@ -6414,7 +6434,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 
   // game/simulation/world.js
   function create(seed = 42, profile = 0) {
-    const person = profiles[profile] || profiles[0];
+    const person2 = profiles[profile] || profiles[0];
     const s = {
       version: VERSION,
       seed,
@@ -6425,7 +6445,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
         dir: "down",
         energy: 100,
         dirty: false,
-        ...person,
+        ...person2,
         profile,
         equipped: "none",
         hands: [null, null],
@@ -6568,9 +6588,9 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     lobbyTick(s, 0);
     return s;
   }
-  var site = (id) => fixtures.find((f) => f.id === id);
+  var site = (id, s) => sites(s).find((f) => f.id === id);
   var adjacent = (s, id) => {
-    let f = site(id);
+    let f = site(id, s);
     return f && distanceTo(f, s.p.x, s.p.y) <= 1;
   };
   function emit(s, type, detail) {
@@ -6590,7 +6610,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     s.p.energy = Math.max(0, s.p.energy - cost);
     for (let at = Math.floor(s.t) + 1; at <= end; at++) {
       s.t = at;
-      const target = 100 - Object.values(s.tables).filter(Boolean).length * 7 - (s.spill ? 15 : 0) - (s.bin >= 80 ? 10 : 0) - (s.toilet ? 8 : 0);
+      const target = 100 - Object.values(s.tables).filter(Boolean).length * 7 - (s.spill ? 15 : 0) - Math.min(24, (s.puddles?.length || 0) * 5) - (s.bin >= 80 ? 10 : 0) - (s.toilet ? 8 : 0);
       s.satisfaction += (target - s.satisfaction) / 35;
       buddyTick(s, at);
       lobbyTick(s, at);
@@ -6906,6 +6926,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       if (distanceTo(site(id), n.x, n.y) <= 1) return true;
       const next2 = crewRoute(s, n.x, n.y, id)[0];
       if (next2) {
+        if (obstruct(s, n, next2[0], next2[1], at * 1e3)) return false;
         [n.x, n.y] = next2;
         n.energy = Math.max(0, n.energy - 0.35);
         emit(s, "npc_move", {
@@ -7009,10 +7030,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   // game/simulation/tasks.js
   function act(s, id) {
     if (s.done || !adjacent(s, id)) return reject(s, "Walk next to the task first.");
-    let p = s.p, f = site(id), a = "", sec = 0, e = 0;
+    let p = s.p, f = site(id, s), a = "", sec = 0, e = 0;
     if (p.energy < 3 && id !== "wash") return reject(s, "Too tired — take a breather.");
     if (f.kind === "table") {
-      if (s.customers.some((c2) => c2.table === id)) return reject(s, "A customer is still using this table.");
+      if (seated(s, id) || s.customers.some((c2) => c2.table === id)) return reject(s, "A customer is still using this table.");
       if (!s.tables[id]) return reject(s, "Table is already clean.");
       if (s.tables[id] === 2 && p.equipped === "blue" && !s.wiped?.[id]) {
         if (p.dirty) return reject(s, "Wash hands before wiping a table.");
@@ -7067,12 +7088,12 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       sec = 7;
       e = 0.9;
       s.completed++;
-    } else if (id === "spill") {
-      if (!s.spill) return reject(s, "Floor is already clean.");
+    } else if (f.kind === "spill") {
+      if (!wet(s, id)) return reject(s, "Floor is already clean.");
       if (p.equipped !== "mop") return reject(s, "Equip the mop.");
       if (!toolReady(s, "mop")) return false;
       useTool(s, heldGear(s, "mop"));
-      s.spill = 0;
+      dry(s, id);
       a = "mop";
       sec = 8;
       e = 1.1;
@@ -7253,6 +7274,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     refill,
     supplyNames,
     fixtures,
+    sites,
     itemNames,
     adjacent,
     valid,
@@ -7475,6 +7497,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
   function needs(s) {
     const jobs = Object.entries(s.tables).filter(([id, v]) => v && !s.customers.some((c2) => c2.table === id)).map(([id]) => ["table", id]);
+    for (const f of s.puddles || []) jobs.push(["spill", f.id]);
     if (s.spill) jobs.push(["spill", "spill"]);
     if (s.bin >= 80 || !s.binLined || s.p.inv.bag) jobs.push(["bin", "bin"]);
     if (s.toilet) jobs.push(["toilet", "toilet"]);
@@ -7504,8 +7527,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       }
       if (!counters[j.type] && !keys.has(j.key) && j.owner == null) {
         const unfinished = j.quest && !j.quest.done && (j.quest.step > 0 || s.tray.source === j.target || j.type === "bin" && s.p.inv.bag);
-        const occupied = j.type === "table" && s.customers.some((c2) => c2.table === j.target) && s.tables[j.target] > 0;
-        if (!unfinished && !occupied) {
+        const occupied2 = j.type === "table" && s.customers.some((c2) => c2.table === j.target) && s.tables[j.target] > 0;
+        if (!unfinished && !occupied2) {
           j.closed = true;
           j.outcome = "resolved";
           j.closedAt = s.t;
@@ -7866,9 +7889,9 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       item
     });
     if (counters[a.type]) return action(station, "Enter " + stationNames[a.type].toLowerCase(), "kitchen");
-    if (!s.tray.source && a.type === "table" && s.customers.some((c2) => c2.table === a.target)) return action(a.target, "Customer seated — wait or do another task", "wait");
+    if (!s.tray.source && a.type === "table" && (seated(s, a.target) || s.customers.some((c2) => c2.table === a.target))) return action(a.target, "Customer seated — wait or do another task", "wait");
     if (!s.tray.source && a.type === "table" && s.tables[a.target] === 0) return action(a.target, "Table already clean — close this assignment", "resolve");
-    if (step.task === "mop" && !s.spill || step.task === "toilet" && !s.toilet || step.task === "inside" && !s.inside) return action(station, "Already clean — acknowledge", "resolve");
+    if (step.task === "mop" && !wet(s, station) || step.task === "toilet" && !s.toilet || step.task === "inside" && !s.inside) return action(station, "Already clean — acknowledge", "resolve");
     if (step.task === "remove" && s.binBusy) return action(null, "Teammate is changing the liner", "wait");
     if (step.task === "remove" && !s.binLined) return action(station, "Bin already empty — continue", "resolve");
     if (step.task === "remove" && s.bin < 80) return action(station, "Bin not full — wait for more rubbish", "wait");
@@ -7972,7 +7995,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
   function route(s, E2, target) {
     if (!target) return [];
-    const f = E2.fixtures.find((f2) => f2.id === target);
+    const f = E2.sites(s).find((f2) => f2.id === target);
     if (!f) return [];
     const queue = [[s.p.x, s.p.y, []]], seen = /* @__PURE__ */ new Set([s.p.x + "," + s.p.y]);
     for (let i = 0; i < queue.length; i++) {
@@ -8157,7 +8180,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (!E.act(s, id)) return false;
     q.started = true;
     if (!j || dumping) return true;
-    const complete2 = j.type === "table" ? s.tables[target] === 0 : j.type === "spill" ? !s.spill : j.type === "toilet" ? !s.toilet : j.type === "shelf" ? !s.inside : j.type === "bin" && s.binLined && s.bin < 80;
+    const complete2 = j.type === "table" ? s.tables[target] === 0 : j.type === "spill" ? !wet(s, target) : j.type === "toilet" ? !s.toilet : j.type === "shelf" ? !s.inside : j.type === "bin" && s.binLined && s.bin < 80;
     if (complete2) {
       const a = j.quest ??= {
         jobId: j.id,
@@ -8175,7 +8198,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
         sim_seconds: s.t
       });
       finish(q, s, a);
-      s.message = (j.type === "table" ? "Table " + target.slice(1) : E.fixtures.find((f) => f.id === target).label) + " complete · +" + j.points + " pts";
+      s.message = (j.type === "table" ? "Table " + target.slice(1) : j.type === "spill" ? "Spill" : E.fixtures.find((f) => f.id === target).label) + " complete · +" + j.points + " pts";
     }
     return true;
   }
@@ -8662,7 +8685,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     if (!j || j.closed || j.owner != null || j.queuedBy != null || j.id === q.active?.jobId || !allows(unit.post, j) || players.some((p) => p?.tray?.source === j.target)) return false;
     if (j.type === "pack") return j.parts.every((p) => p.state !== "waiting");
     if (j.type === "bin") return s.binLined && s.bin >= 80 && (s.stock.liner > 0 || s.supplies.reserve.liner > 0);
-    if (j.type === "table") return s.tables[j.target] && !s.customers.some((c2) => c2.table === j.target) && (s.tables[j.target] !== 2 || s.binLined && s.bin <= 92);
+    if (j.type === "table") return s.tables[j.target] && !seated(s, j.target) && !s.customers.some((c2) => c2.table === j.target) && (s.tables[j.target] !== 2 || s.binLined && s.bin <= 92);
     return true;
   }
   function ingredient(j) {
@@ -8698,7 +8721,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     } else if (j.type === "bin") {
       s.bin = 0;
       s.stock.liner--;
-    } else if (j.type === "spill") s.spill = 0;
+    } else if (j.type === "spill") dry(s, j.target);
     else if (j.type === "shelf") s.inside = 0;
     else if (j.type === "toilet") s.toilet = 0;
     else return;
@@ -8741,6 +8764,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     const target = supply ? "stock" : job.target;
     const step = route({ ...s, p: u }, E, target)[0];
     if (step) {
+      if (obstruct(s, u, step[0], step[1], now)) return;
       [u.x, u.y] = step;
       return;
     }
@@ -9040,6 +9064,76 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     c.fillText(text, xx, yy);
   }
 
+  // game/client/dining-art.js
+  function person(c2, p, x, y, size, self = false, staff = false) {
+    c2.save();
+    c2.translate(x, y);
+    c2.scale(size / 40, size / 40);
+    const box = (a, b, w, h, color) => {
+      c2.fillStyle = color;
+      c2.fillRect(a, b, w, h);
+    };
+    const ink = "#382634", skin = staff ? "#a95d39" : "#edaa73";
+    c2.fillStyle = self ? "#ffcb36" : "#502b3b40";
+    c2.beginPath();
+    c2.ellipse(20, 32, 18, 6, 0, 0, 7);
+    c2.fill();
+    if (self) {
+      c2.strokeStyle = ink;
+      c2.lineWidth = 2;
+      c2.stroke();
+    }
+    if (p.seat) c2.translate(0, 3);
+    box(10, 25, 20, p.seat ? 5 : 9, ink);
+    if (!p.seat) {
+      box(17, 30, 6, 5, "#c48851");
+      box(9, 32, 8, 2, "#fff4ca");
+      box(23, 32, 8, 2, "#fff4ca");
+    }
+    box(7, 17, 26, 10, ink);
+    box(10, 14, 20, 15, ink);
+    box(9, 19, 22, 6, skin);
+    box(12, 17, 16, 10, staff ? "#ffbe32" : "#874fde");
+    box(12, 25, 16, 2, staff ? "#c56923" : "#552a96");
+    box(16, 19, 8, 3, staff ? "#fff5cd" : "#e5c6ff");
+    box(9, 5, 22, 12, ink);
+    box(12, 2, 16, 18, ink);
+    box(7, 9, 26, 6, skin);
+    if (p.dir !== "up") {
+      box(11, 8, 18, 8, skin);
+      box(14, 16, 12, 2, skin);
+      const shift = p.dir === "left" ? -3 : p.dir === "right" ? 3 : 0;
+      box(14 + shift, 10, 3, 4, ink);
+      box(23 + shift, 10, 3, 4, ink);
+      box(18 + shift, 15, 4, 1, "#a34742");
+      box(11, 7, 6, 3, ink);
+    }
+    if (staff) {
+      box(9, 2, 22, 5, "#be3222");
+      box(7, 6, 26, 3, "#ec4f2e");
+      box(18, 3, 4, 3, "#ffd758");
+    } else {
+      box(13, 0, 11, 4, ink);
+      box(15, 2, 8, 2, "#704241");
+    }
+    if (self || p.wave) {
+      c2.fillStyle = ink;
+      c2.beginPath();
+      c2.roundRect(1, -17, 38, 16, 5);
+      c2.fill();
+      c2.fillStyle = "#ffdf64";
+      c2.font = "900 12px system-ui";
+      c2.textAlign = "center";
+      c2.fillText(p.wave ? "👋" : "YOU", 20, -5);
+      c2.beginPath();
+      c2.moveTo(17, -3);
+      c2.lineTo(20, 1);
+      c2.lineTo(23, -3);
+      c2.fill();
+    }
+    c2.restore();
+  }
+
   // game/client/fixtures.js
   function drawFixture(f) {
     const x = f.x * T, y = f.y * T, w = (f.w || 1) * T, r = (a, b, d, e, col) => rect(x + a, y + b, d, e, col), outline = "#44372d", steel = "#adbec7", shine = "#f3f8fa";
@@ -9056,7 +9150,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       r(a + 1, b + 6, 4, 2, "#fff");
     };
     if (f.kind === "spill") {
-      if (runtime.s.spill) {
+      if (f.id !== "spill" || runtime.s.spill) {
         ellipse(x + 16, y + 17, 14, 8, "#398ca8", "#226a86");
         ellipse(x + 12, y + 14, 8, 4, "#7dd6eb");
         line2(x + 9, y + 13, x + 14, y + 12, "#effcff", 2);
@@ -9228,10 +9322,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     }
     lightFloor();
     const objective2 = toolHint() || Q.objective(runtime.quests, runtime.s);
-    const target = objective2?.station ? E.fixtures.find((f) => f.id === objective2.station) : null;
+    const target = objective2?.station ? E.sites(runtime.s).find((f) => f.id === objective2.station) : null;
     mapLabel("KITCHEN", E.WIDTH * T / 2, 12, "#33434c", "#fff", 12);
     mapLabel("DINING", E.WIDTH * T / 2, 4 * T + 21, "#a12319", "#fff", 12);
-    for (const f of E.fixtures) {
+    for (const f of E.sites(runtime.s)) {
       if (f === target) {
         c.save();
         c.shadowColor = "#f5a91b";
@@ -9241,6 +9335,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       }
       drawFixture(f);
       const x = f.x * T + (f.w || 1) * T / 2, y = f.y * T;
+      if (f.kind === "spill") continue;
       mapLabel({
         stock: "Supplies",
         wash: "Handwash",
@@ -9249,7 +9344,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
         cart: "Cart"
       }[f.id] || f.label, x, y + T - 1, "#fff8e5", "#322a22", 10);
     }
-    for (const f of E.fixtures.filter((f2) => E.adjacent(runtime.s, f2.id))) {
+    for (const f of E.sites(runtime.s).filter((f2) => E.adjacent(runtime.s, f2.id))) {
       if (f === target) continue;
       c.strokeStyle = "#b9703288";
       c.lineWidth = 1.5;
@@ -9284,6 +9379,11 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       c.stroke();
     }
     drawRegulars();
+    for (const v of runtime.s.visitors || []) {
+      const x = v.x * T, y = v.y * T;
+      person(c, { ...v, wave: false }, x, y, T);
+      mapLabel(v.wave ? "👋" : v.seat ? "Guest · T" + v.seat : "Guest", x + 16, y - 2, "#533286", "#fff", 10);
+    }
     sprite(10 * T, 2 * T, "#ba835f", "#30383d", "#24282e", "down", 28);
     for (const u of runtime.s.relief || runtime.s.ops?.units || []) {
       if (u.human) continue;
@@ -9322,7 +9422,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       utility: 100 * runtime.s.supplies.detergent.amount / runtime.s.supplies.detergent.capacity
     };
     for (const [id, value] of Object.entries(bars)) {
-      const f = E.fixtures.find((f2) => f2.id === id);
+      const f = E.sites(runtime.s).find((f2) => f2.id === id);
       if (E.distanceTo(f, runtime.s.p.x, runtime.s.p.y) > 2) continue;
       const x = f.x * T + (f.w || 1) * T / 2, y = f.y * T + 1;
       worldBar(x, y, value, id === "bin" ? value >= 80 ? "#e13b31" : "#efa941" : value < 20 ? "#e13b31" : "#51c779", Math.max(28, (f.w || 1) * T - 6));
@@ -9373,8 +9473,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   function drawJobAlerts(target) {
     for (const j of Q.open(runtime.quests, runtime.s)) {
       if (Q.counters[j.type] && !j.prep) continue;
-      const f = E.fixtures.find((f2) => f2.id === j.target);
-      if (!f || f.id === target?.id || j.type === "spill" && !runtime.s.spill) continue;
+      const f = E.sites(runtime.s).find((f2) => f2.id === j.target);
+      if (!f || f.id === target?.id || j.target === "spill" && !runtime.s.spill) continue;
       const x = f.x * T + (f.w || 1) * T / 2, y = f.y * T - 9, u = urgency(j), p = remainingPercent(j, runtime.s.t), width = Math.max(32, (f.w || 1) * T - 6);
       worldBar(x, y, p, u === "late" || u === "urgent" ? "#e13b31" : u === "soon" ? "#f5a52d" : "#43bfeb", width, "timer");
       if (j.id === runtime.quests.active?.jobId || u === "late") mapLabel(u === "late" ? "LATE" : timeLabel(j), x, y - 3, "#27333a", "#fff", 9);
@@ -10383,9 +10483,9 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   function renderStack() {
     const active = Q.activeJob(runtime.quests), working = active && !active.closed;
     const line3 = Q.line(runtime.quests, runtime.me), n = Q.availableTables(runtime.quests, runtime.s).length;
-    const tables = $("allTables"), toggle = $("stackMode");
-    tables.hidden = !n || !working && n < 2;
-    tables.textContent = (working ? "Add " : "Clean ") + n + (n === 1 ? " table" : " tables");
+    const tables2 = $("allTables"), toggle = $("stackMode");
+    tables2.hidden = !n || !working && n < 2;
+    tables2.textContent = (working ? "Add " : "Clean ") + n + (n === 1 ? " table" : " tables");
     toggle.textContent = stacking ? working ? "Done" : "Cancel" : "Stack jobs";
     toggle.setAttribute("aria-pressed", String(stacking));
     const hint = $("stackHint");
@@ -10506,10 +10606,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 
   // game/client/interaction.js
   function near() {
-    const p = runtime.s.p, nearby = E.fixtures.filter((f) => E.adjacent(runtime.s, f.id) && f.id !== "pickup" && stationAllowed(runtime.s.lane, f.id));
+    const p = runtime.s.p, nearby = E.sites(runtime.s).filter((f) => E.adjacent(runtime.s, f.id) && f.id !== "pickup" && stationAllowed(runtime.s.lane, f.id));
     const score = (f) => {
       if (f.id === "bin" && p.inv.trayDirty || f.id === "trayReturn" && p.inv.trayEmpty || f.id === "waste" && p.inv.bag) return 6;
-      if (f.kind === "table" && runtime.s.tables[f.id] && p.equipped === "blue" || f.id === "spill" && p.inv.mop || f.id === "wash" && p.dirty || f.id === "bin" && !runtime.s.binLined && p.inv.liner) return 5;
+      if (f.kind === "table" && runtime.s.tables[f.id] && p.equipped === "blue" || f.kind === "spill" && p.inv.mop || f.id === "wash" && p.dirty || f.id === "bin" && !runtime.s.binLined && p.inv.liner) return 5;
       if (f.id === runtime.quests.active?.target && !runtime.quests.active.done) return 4;
       if (f.kind === "rack" || f.kind === "table" && runtime.s.tables[f.id]) return 3;
       if (f.id === "trayReturn" && !runtime.s.tray.source) return 0;
@@ -10537,7 +10637,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
   function interact(id) {
     if (runtime.s.done) return;
-    const f = id ? E.fixtures.find((t) => t.id === id) : near();
+    const f = id ? E.sites(runtime.s).find((t) => t.id === id) : near();
     if (!f || !E.adjacent(runtime.s, f.id)) {
       runtime.feedback = {
         kind: "blocked",
@@ -10697,7 +10797,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
           return;
         }
       }
-      const f = E.fixtures.find((f2) => E.distanceTo(f2, x, y) === 0);
+      const f = E.sites(runtime.s).find((f2) => E.distanceTo(f2, x, y) === 0);
       if (f) {
         if (!stationAllowed(runtime.s.lane, f.id)) return;
         if (Object.values(Q.counters).includes(f.id)) {
@@ -11551,7 +11651,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   function renderQuest() {
     const a = runtime.quests.active, o = Q.objective(runtime.quests, runtime.s), b = $("questAction");
     $("dismissHint").hidden = true;
-    const target = a && E.fixtures.find((f2) => f2.id === a.target);
+    const target = a && E.sites(runtime.s).find((f2) => f2.id === a.target);
     $("questCounter").textContent = "ASSIGNMENT · " + runtime.quests.completed + " completed";
     $("questTitle").textContent = a ? a.type === "table" ? "Clean " + target.label : Q.templates[a.type].title : "All clear for now";
     $("questHistory").textContent = runtime.quests.history.length ? "Last completed: " + Q.templates[runtime.quests.history.at(-1).type].title : "Shift " + runtime.s.shiftNumber + " of " + Math.ceil(runtime.s.day / E.SHIFT_LENGTH);
@@ -11595,7 +11695,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     const local = near(), touch = document.documentElement.dataset.input === "touch";
     const hand = runtime.s.p.equipped === "none" ? "Empty hands" : E.itemNames[runtime.s.p.equipped];
     if (hintTool && hintTool.kind !== "wait") {
-      const h = hintTool, station = E.fixtures.find((f2) => f2.id === h.station);
+      const h = hintTool, station = E.sites(runtime.s).find((f2) => f2.id === h.station);
       const here = station && E.adjacent(runtime.s, h.station);
       $("objectiveTag").textContent = "TOOL HINT";
       $("dismissHint").hidden = false;
@@ -11619,7 +11719,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       return;
     }
     $("objectiveTag").textContent = "Pinned · " + shortJob(job);
-    const f = E.fixtures.find((f2) => f2.id === o.station), nearby = !f || E.adjacent(runtime.s, f.id), route2 = Q.route(runtime.s, E, o.station);
+    const f = E.sites(runtime.s).find((f2) => f2.id === o.station), nearby = !f || E.adjacent(runtime.s, f.id), route2 = Q.route(runtime.s, E, o.station);
     const d = describeObjective(o, f, route2, nearby, document.documentElement.dataset.input === "touch");
     $("objectiveHeadline").textContent = d.headline;
     let hint = d.hint;
@@ -11649,7 +11749,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       return;
     }
     if (h?.station && h.kind !== "wait") {
-      const target = E.fixtures.find((f) => f.id === h.station);
+      const target = E.sites(runtime.s).find((f) => f.id === h.station);
       clickWalk(target.x, target.y, target);
       return;
     }
@@ -11759,7 +11859,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     $("tasks").innerHTML = Object.entries(runtime.s.tables).map(([k, v]) => "<div>Table " + k.slice(1) + ": " + ["clean", "needs wiping", "tray & crumbs"][v] + "</div>").join("") + "<div>Toilet: " + (runtime.s.toilet ? "needs cleaning" : "clean") + "</div><div>Bin: " + (runtime.s.binLined ? runtime.s.bin + "% full" : "needs new liner") + "</div><div>Hands: " + (runtime.s.p.dirty ? "wash required" : "clean") + "</div>";
     $("report").innerHTML = "Walking: " + (runtime.s.steps * 0.6).toFixed(1) + " metres / " + (runtime.s.steps * 0.6).toFixed(1) + " seconds<br>Events recorded: " + runtime.s.events.length + "<br>Day: " + clockLabel(runtime.s.day - runtime.s.t) + " remaining · Shift " + runtime.s.shiftNumber + ": " + clockLabel(runtime.s.shift - runtime.s.t) + " remaining<br>NPC customers present: " + runtime.s.customers.length;
     $("tasks").hidden = !!runtime.s.lane && runtime.s.lane !== "floor";
-    const nearby = E.fixtures.filter((f) => E.adjacent(runtime.s, f.id) && stationAllowed(runtime.s.lane, f.id));
+    const nearby = E.sites(runtime.s).filter((f) => E.adjacent(runtime.s, f.id) && stationAllowed(runtime.s.lane, f.id));
     $("interact").textContent = near() ? "Interact · " + near().label : "Interact";
     $("interact").disabled = !near() || runtime.s.done;
     $("nearActions").innerHTML = nearby.map((f) => '<button data-station="' + f.id + '">' + actionLabel(f) + "</button>").join("");
@@ -11919,10 +12019,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     return rem <= 0 ? "late" : rem <= 20 ? "urgent" : rem <= 45 ? "soon" : "normal";
   }
   function jobName(j) {
-    const f = E.fixtures.find((f2) => f2.id === j.target);
+    const f = E.sites(runtime.s).find((f2) => f2.id === j.target);
     return {
-      table: "Clean " + f.label,
-      spill: "Mop floor spill",
+      table: "Clean " + f?.label,
+      spill: "Mop " + (f?.label || "floor spill"),
       bin: "Empty lobby bin",
       toilet: "Clean restroom",
       shelf: "Wipe service shelf"
@@ -12070,8 +12170,8 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     $("yourName").textContent = name;
     $("nameLabel").textContent = nick ? "Edit name · " + nick : "Set your name";
     const tag = $("youTag").style;
-    const occupied = [], pad = 3;
-    const block = (x2, y2, w2, h2) => occupied.push([x2, y2, w2, h2]);
+    const occupied2 = [], pad = 3;
+    const block = (x2, y2, w2, h2) => occupied2.push([x2, y2, w2, h2]);
     const signs = E.fixtures.map((f) => {
       const width = Math.max(26, (f.w || 1) * 32 - 6) * scale;
       return [x + (f.x + (f.w || 1) / 2 - runtime.s.p.x - 0.5) * 32 * scale - width / 2, y + ((f.y - runtime.s.p.y) * 32 + 4) * scale, width, 13 * scale];
@@ -12080,7 +12180,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       const score = ([l, t]) => signs.reduce((sum2, [i, j, u, v]) => sum2 + Math.max(0, Math.min(i + u, l + width) - Math.max(i, l)) * Math.max(0, Math.min(j + v, t + height) - Math.max(j, t)), 0);
       return options.filter((o) => free(o, width, height)).sort((a, b) => score(a) - score(b))[0];
     }
-    const free = ([l, t], a, b) => l >= pad && t >= pad && l + a <= w - pad && t + b <= h - pad && occupied.every(([i, j, u, v]) => l + a + 2 < i || l > i + u + 2 || t + b + 2 < j || t > j + v + 2);
+    const free = ([l, t], a, b) => l >= pad && t >= pad && l + a <= w - pad && t + b <= h - pad && occupied2.every(([i, j, u, v]) => l + a + 2 < i || l > i + u + 2 || t + b + 2 < j || t > j + v + 2);
     const own = [parseFloat(tag.left), parseFloat(tag.top), parseFloat(tag.width), parseFloat(tag.height)];
     block(...own);
     if (runtime.goalBox) block(x + runtime.goalBox.l * scale, y + runtime.goalBox.t * scale, (runtime.goalBox.r - runtime.goalBox.l) * scale, (runtime.goalBox.b - runtime.goalBox.t) * scale);
@@ -12350,7 +12450,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
 
   // game/client/keyboard.js
   var walkKeys = /* @__PURE__ */ new Map();
-  var directions = {
+  var directions2 = {
     arrowup: [0, -1],
     w: [0, -1],
     arrowdown: [0, 1],
@@ -12404,7 +12504,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       }
       if (document.documentElement.dataset.menu === "open") return;
       const key2 = e.key.toLowerCase(), code = e.code || key2;
-      const direction = Object.hasOwn(directions, key2) ? directions[key2] : /^Key[WASD]$/.test(code) ? directions[code.slice(3).toLowerCase()] : null;
+      const direction = Object.hasOwn(directions2, key2) ? directions2[key2] : /^Key[WASD]$/.test(code) ? directions2[code.slice(3).toLowerCase()] : null;
       if (direction) {
         e.preventDefault();
         if (e.repeat || walkKeys.has(code) || !canWalk()) return;
@@ -12476,6 +12576,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
   }
   function actionLabel(f) {
     if (f.id === "stock" && runtime.s.mess) return "Return cartons";
+    if (f.kind === "spill") return "Mop spill";
     if (f.kind === "rack") return "Tools · " + f.label;
     if (f.id === "utility") return "Wash tool";
     if (f.kind === "table" && runtime.s.tray.source === f.id) return "Tray in use";
@@ -12765,9 +12866,9 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       const rect2 = ev.currentTarget.getBoundingClientRect();
       const x = (ev.clientX - rect2.left) / rect2.width * E.WIDTH;
       const y = (ev.clientY - rect2.top) / rect2.height * E.HEIGHT;
-      const person = crew().find((u) => Math.hypot(x - u.x - 0.5, y - u.y - 0.5) < 0.7);
-      if (person) return selectCrew(person.seat);
-      const f = E.fixtures.find((f2) => E.distanceTo(f2, Math.floor(x), Math.floor(y)) === 0);
+      const person2 = crew().find((u) => Math.hypot(x - u.x - 0.5, y - u.y - 0.5) < 0.7);
+      if (person2) return selectCrew(person2.seat);
+      const f = E.sites(runtime.s).find((f2) => E.distanceTo(f2, Math.floor(x), Math.floor(y)) === 0);
       if (f && Object.hasOwn(posts, f.id)) assign(f.id);
       else if (y >= 5 || f?.id === "inside") assign("floor");
     };
@@ -12793,7 +12894,7 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
     const x = (unit.x + 0.5) * 50, y = (unit.y + 0.5) * 50;
     const job = runtime.quests.jobs.find((j) => j.id === unit.job && !j.closed);
     const target = unit.supply ? "stock" : job?.target || unit.post;
-    const f = E.fixtures.find((f2) => f2.id === target);
+    const f = E.sites(runtime.s).find((f2) => f2.id === target);
     ctx.save();
     ctx.lineWidth = 6;
     if (f) {
@@ -12859,10 +12960,10 @@ html[data-layout=mobile] #stock .itemSlot.questTool {
       el.querySelector("small").textContent = posts[u.post] + " / " + duty;
       el.querySelector("progress").value = u.energy;
     }
-    const person = team.find((u) => u.key === selected);
+    const person2 = team.find((u) => u.key === selected);
     for (const el of $("opsPosts").children) {
       const post = el.dataset.post;
-      el.setAttribute("aria-pressed", post === person.post);
+      el.setAttribute("aria-pressed", post === person2.post);
       const count = post === "assembly" ? ready : jobs.filter((j) => postFor(j) === post).length;
       el.querySelector("b").textContent = post === "flex" ? "∞" : count;
       el.dataset.wait = count > 0 && !team.some((u) => u.post === post || u.post === "flex");

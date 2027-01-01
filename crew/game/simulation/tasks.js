@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { wet, dry, seated } from './dining.js';
 import { adjacent, emit, site } from './world.js';
 import { ergonomic, reject } from './movement.js';
 import { consume, heldGear, toolReady, useTool, washTool } from './hygiene.js';
@@ -9,13 +10,13 @@ import { taskLabels } from './map.js';
 function act(s, id) {
   if (s.done || !adjacent(s, id)) return reject(s, 'Walk next to the task first.');
   let p = s.p,
-    f = site(id),
+    f = site(id,s),
     a = '',
     sec = 0,
     e = 0;
   if (p.energy < 3 && id !== 'wash') return reject(s, 'Too tired — take a breather.');
   if (f.kind === 'table') {
-    if (s.customers.some(c => c.table === id)) return reject(s, 'A customer is still using this table.');
+    if (seated(s,id) || s.customers.some(c => c.table === id)) return reject(s, 'A customer is still using this table.');
     if (!s.tables[id]) return reject(s, 'Table is already clean.');
     if (s.tables[id] === 2 && p.equipped === 'blue' && !s.wiped?.[id]) {
       if (p.dirty) return reject(s, 'Wash hands before wiping a table.');
@@ -70,12 +71,12 @@ function act(s, id) {
     sec = 7;
     e = .9;
     s.completed++;
-  } else if (id === 'spill') {
-    if (!s.spill) return reject(s, 'Floor is already clean.');
+  } else if (f.kind === 'spill') {
+    if (!wet(s,id)) return reject(s, 'Floor is already clean.');
     if (p.equipped !== 'mop') return reject(s, 'Equip the mop.');
     if (!toolReady(s, 'mop')) return false;
     useTool(s, heldGear(s, 'mop'));
-    s.spill = 0;
+    dry(s,id);
     a = 'mop';
     sec = 8;
     e = 1.1;

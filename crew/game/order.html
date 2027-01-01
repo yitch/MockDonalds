@@ -6,6 +6,23 @@
 <header><strong>MockDonald’s</strong><span class="role">Customer</span></header>
 <div id="awning"></div>
 <div id="status"><b id="venue"></b><span id="stars"></span></div>
+<section id="diningRoom" hidden>
+<div class="roomScene">
+<div class="roomTitle"><b id="seatStatus">Dining room</b><small>Move with WASD, arrows or a tap</small></div>
+<canvas id="diningMap" width="1040" height="560" aria-label="Dining floor. Tap a table to walk over and sit. Purple is you. Yellow is staff."></canvas>
+<div id="seatRow"><b>Find a seat</b><button data-seat="1">T1</button><button data-seat="2">T2</button><button data-seat="3">T3</button><button data-seat="4">T4</button></div>
+</div>
+<div class="floorControls">
+<p id="floorHint" role="status">You’re in purple. Tap a table to sit or walk into the crew’s path.</p>
+<div class="guestActions">
+<button id="sit" data-guest="sit">Sit down</button><button data-guest="wave">👋 Wave</button>
+<button id="crumbs" data-guest="crumbs" disabled>🍪 Leave crumbs</button><button data-guest="spill">🥤 Spill drink</button>
+</div>
+<button id="floorOrder" class="primary">Order food</button>
+</div>
+</section>
+<div id="customerPlay">
+<button id="floorLink" hidden>Walk around</button>
 <section id="order" hidden>
 <div class="steps" id="tray" aria-label="Your tray"></div>
 <div id="kiosk"></div>
@@ -22,6 +39,7 @@
 <div id="meal"></div>
 <button id="collect" class="primary"></button>
 </section>
+</div>
 <p id="note" role="status">Connecting to the restaurant…</p>
 <footer>Game orders only · No payments</footer>
 </main>{{script}}</body></html>

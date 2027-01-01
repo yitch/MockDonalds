@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { person } from './dining-art.js';
 import { T, ellipse, line, rect } from './drawing.js';
 import { drawMapMarker, lightFloor, playerRing } from './marker.js';
 import { toolHint } from './interaction.js';
@@ -23,10 +24,10 @@ function draw() {
   }
   lightFloor();
   const objective = toolHint() || Q.objective(runtime.quests, runtime.s);
-  const target = objective?.station ? E.fixtures.find(f => f.id === objective.station) : null;
+  const target = objective?.station ? E.sites(runtime.s).find(f => f.id === objective.station) : null;
   mapLabel('KITCHEN', E.WIDTH * T / 2, 12, '#33434c', '#fff', 12);
   mapLabel('DINING', E.WIDTH * T / 2, 4 * T + 21, '#a12319', '#fff', 12);
-  for (const f of E.fixtures) {
+  for (const f of E.sites(runtime.s)) {
     if (f === target) {
       c.save();
       c.shadowColor = '#f5a91b';
@@ -37,6 +38,7 @@ function draw() {
     drawFixture(f);
     const x = f.x * T + (f.w || 1) * T / 2,
       y = f.y * T;
+    if (f.kind === 'spill') continue;
     mapLabel({
       stock: 'Supplies',
       wash: 'Handwash',
@@ -45,7 +47,7 @@ function draw() {
       cart: 'Cart'
     }[f.id] || f.label, x, y + T - 1, '#fff8e5', '#322a22', 10);
   }
-  for (const f of E.fixtures.filter(f => E.adjacent(runtime.s, f.id))) {
+  for (const f of E.sites(runtime.s).filter(f => E.adjacent(runtime.s, f.id))) {
     if (f === target) continue;
     c.strokeStyle = '#b9703288';
     c.lineWidth = 1.5;
@@ -83,6 +85,11 @@ function draw() {
     c.stroke();
   }
   drawRegulars();
+  for (const v of runtime.s.visitors || []) {
+    const x=v.x*T, y=v.y*T;
+    person(c,{...v,wave:false},x,y,T);
+    mapLabel(v.wave ? '👋' : v.seat ? 'Guest · T'+v.seat : 'Guest', x+16,y-2,'#533286','#fff',10);
+  }
   sprite(10 * T, 2 * T, '#ba835f', '#30383d', '#24282e', 'down', 28);
   for (const u of runtime.s.relief || runtime.s.ops?.units || []) {
     if (u.human) continue;
@@ -123,7 +130,7 @@ function drawNearbyMeters() {
     utility: 100 * runtime.s.supplies.detergent.amount / runtime.s.supplies.detergent.capacity
   };
   for (const [id, value] of Object.entries(bars)) {
-    const f = E.fixtures.find(f => f.id === id);
+    const f = E.sites(runtime.s).find(f => f.id === id);
     if (E.distanceTo(f, runtime.s.p.x, runtime.s.p.y) > 2) continue;
     const x = f.x * T + (f.w || 1) * T / 2,
       y = f.y * T + 1;
@@ -183,8 +190,8 @@ function worldBar(x, y, p, color, width = 36, style = 'segments') {
 function drawJobAlerts(target) {
   for (const j of Q.open(runtime.quests, runtime.s)) {
     if (Q.counters[j.type] && !j.prep) continue;
-    const f = E.fixtures.find(f => f.id === j.target);
-    if (!f || f.id === target?.id || j.type === 'spill' && !runtime.s.spill) continue;
+    const f = E.sites(runtime.s).find(f => f.id === j.target);
+    if (!f || f.id === target?.id || j.target === 'spill' && !runtime.s.spill) continue;
     const x = f.x * T + (f.w || 1) * T / 2,
       y = f.y * T - 9,
       u = urgency(j),

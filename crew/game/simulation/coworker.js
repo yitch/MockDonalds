@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { obstruct } from './dining.js';
 import { emit, site } from './world.js';
 import { distanceTo } from './map.js';
 import { valid } from './movement.js';
@@ -69,6 +70,7 @@ function buddyTick(s, at) {
     if (distanceTo(site(id), n.x, n.y) <= 1) return true;
     const next = crewRoute(s, n.x, n.y, id)[0];
     if (next) {
+      if (obstruct(s,n,next[0],next[1],at*1000)) return false;
       [n.x, n.y] = next;
       n.energy = Math.max(0, n.energy - .35);
       emit(s, 'npc_move', {

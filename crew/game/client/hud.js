@@ -83,7 +83,7 @@ function render() {
   $('tasks').innerHTML = Object.entries(runtime.s.tables).map(([k, v]) => '<div>Table ' + k.slice(1) + ': ' + ['clean', 'needs wiping', 'tray & crumbs'][v] + '</div>').join('') + '<div>Toilet: ' + (runtime.s.toilet ? 'needs cleaning' : 'clean') + '</div><div>Bin: ' + (runtime.s.binLined ? runtime.s.bin + '% full' : 'needs new liner') + '</div><div>Hands: ' + (runtime.s.p.dirty ? 'wash required' : 'clean') + '</div>';
   $('report').innerHTML = 'Walking: ' + (runtime.s.steps * .6).toFixed(1) + ' metres / ' + (runtime.s.steps * .6).toFixed(1) + ' seconds<br>Events recorded: ' + runtime.s.events.length + '<br>Day: ' + clockLabel(runtime.s.day - runtime.s.t) + ' remaining · Shift ' + runtime.s.shiftNumber + ': ' + clockLabel(runtime.s.shift - runtime.s.t) + ' remaining<br>NPC customers present: ' + runtime.s.customers.length;
   $('tasks').hidden = !!runtime.s.lane && runtime.s.lane !== 'floor';
-  const nearby = E.fixtures.filter(f => E.adjacent(runtime.s, f.id) && stationAllowed(runtime.s.lane, f.id));
+  const nearby = E.sites(runtime.s).filter(f => E.adjacent(runtime.s, f.id) && stationAllowed(runtime.s.lane, f.id));
   $('interact').textContent = near() ? 'Interact · ' + near().label : 'Interact';
   $('interact').disabled = !near() || runtime.s.done;
   $('nearActions').innerHTML = nearby.map(f => '<button data-station="' + f.id + '">' + actionLabel(f) + '</button>').join('');

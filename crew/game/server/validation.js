@@ -7,7 +7,9 @@ import { E, Q } from '../engine.js';
 const exact = (o, ...keys) => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).length === keys.length && keys.every(k => Object.hasOwn(o, k));
 const id = x => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x);
 const num = n => Number.isSafeInteger(n) && n > 0 && n < 1e7;
-const station = id => E.fixtures.some(f => f.id === id);
+const station = id => typeof id === 'string' && (
+  /^wet-(?:[3-9]|1[0-5])-(?:[6-9]|1[01])$/.test(id) || E.fixtures.some(f => f.id === id)
+);
 const actions = ['act', 'collect', 'place', 'refill', 'washTool', 'wait', 'equip', 'resolve', 'rest', 'kitchen'];
 const gear = ['blue', 'green', 'red', 'mop', 'liner'];
 export function valid(b) {
@@ -19,9 +21,11 @@ export function valid(b) {
   if (exact(b, 'op')) return b.op === 'create';
   if (exact(b, 'op', 'invite')) return b.op === 'join' && id(b.invite);
   if (!id(b?.room)) return false;
-  if (b.op === 'order' || b.op === 'status') {
+  if (b.op === 'order' || b.op === 'status' || b.op === 'visit') {
     if (!id(b.door) || !id(b.customer)) return false;
     const base = ['op', 'room', 'door', 'customer'];
+    if (b.op === 'visit') return exact(b, ...base, 'action') &&
+      ['look','left','right','up','down','sit','wave','spill','crumbs'].includes(b.action);
     if (b.op === 'status') return exact(b, ...base);
     if (!Number.isInteger(b.variant) || b.variant < 0 || b.variant >= 36) return false;
     // Existing clients omit the table for counter pickup.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { sites } from './dining.js';
 import { DAY_LENGTH, SHIFT_LENGTH, distanceTo, fixtures, itemNames, profiles, WIDTH, HEIGHT } from './map.js';
 import { create, adjacent } from './world.js';
 import { regulars, population, greet, recall } from './regulars.js';
@@ -37,6 +38,7 @@ export const E = Object.freeze({
   refill,
   supplyNames,
   fixtures,
+  sites,
   itemNames,
   adjacent,
   valid,

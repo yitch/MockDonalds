@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { refreshVisitors } from './server/visitors.js';
 import { runTeam, startTeam, syncTeam, allows, postFor } from './jobs/dispatch.js';
 import { eligible, isPreviewHost, releaseDesk } from './jobs/management.js';
 import { E, Q } from './engine.js';
@@ -7,6 +8,7 @@ import { VERSION } from './version.js';
 export { create, join, release } from './server/players.js';
 export { act } from './server/actions.js';
 export function tick(room, now) {
+  refreshVisitors(room,now);
   const owner = room.s.office?.owner;
   if (owner != null && !isPreviewHost(room, owner) &&
       (room.s.office.practiceUntil || !eligible(room.players[owner].p))) {

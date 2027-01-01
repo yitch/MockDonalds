@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import assert from 'node:assert/strict';
+import { sql, now, setClock, send } from './helpers.mjs';
+import { chair, pathTo, arrival, play, walkable } from '../simulation/dining.js';
+import { E, Q } from '../engine.js';
+const host=await send({op:'create'}), room=host.room;
+let seq=0;
+const clock=(ms=150)=>setClock(now+ms);
+const staff=async (op,args={})=>{
+  clock(300);
+  return send({room,op,...(op==='poll'?{}:{seq:++seq}),...args},host.token);
+};
+const {door}=await staff('doors');
+const guest={op:'visit',room,door,customer:'2'.repeat(32)};
+const visit=async (action,customer=guest.customer)=>{
+  clock();
+  return send({...guest,customer,action});
+};
+const view=await visit('look');
+assert.equal(view.me.x,14);
+assert.equal((await visit('up')).me.y,6);
+assert.equal((await visit('down')).me.y,7);
+assert.equal((await visit('down')).me.y,7);
+assert.equal((await visit('up')).me.y,6);
+assert(!view.s && !view.q && !view.players && !view.token);
+await send({...guest,action:'manage'},'',{},400);
+await send({...guest,action:'left',x:0},'',{},400);
+await send({...guest,door:'0'.repeat(32),action:'look'},'',{},403);
+assert.equal((await visit('wave')).me.wave,true);
+const crew=await staff('poll');
+assert.equal(crew.s.visitors[0].wave,true);
+assert(!JSON.stringify(crew).includes(guest.customer));
+for(let i=1;i<=4;i++){
+  const p=arrival(),dest=chair(i);
+  for (const a of pathTo(p,dest.x,dest.y)) {
+    play({},p,a,now,[]);
+    assert(walkable(p.x,p.y));
+  }
+  play({},p,'sit',now,[]);
+  assert.equal(p.seat,i);
+}
+console.log('PASS all four seats, guest boundary, wave, anonymous crew and restricted commands');
+for(let x=14;x>4;x--) await visit('left');
+const step=()=>staff('step',{x:1,y:0});
+const blocked=await step();
+assert(!blocked.ok && blocked.s.p.x===3);
+assert.match(blocked.feedback,/Customer/);
+assert.equal((await step()).s.p.x,4);
+console.log('PASS guests obstruct a real staff step, with a bounded squeeze-through on retry');
+const wet=await visit('spill');
+assert.equal(wet.puddles.length,1);
+assert.equal((await visit('right')).me.x,5);
+assert.equal((await visit('spill')).puddles.length,1);
+const floor=await staff('poll');
+const puddle=floor.q.jobs.find(j=>j.target==='wet-4-6');
+assert(puddle && !puddle.closed);
+const {s,q}=floor;
+assert(Q.route(s,E,puddle.target).length===0);
+assert(E.move(s,-1,0,false));
+assert(E.collect(s,'mop','cart'));
+assert(E.equip(s,'mop'));
+assert(Q.work(q,s,puddle.target));
+assert.equal(s.puddles.length,0);
+assert.equal(s.spill,1);
+assert(puddle.closed);
+console.log('PASS dynamic mop job at exact tile, cooldown and independent cleanup of the original spill');
+clock(8200);
+const seat=chair(4), p=(await visit('look')).me;
+for(const d of pathTo(p,seat.x,seat.y)) await visit(d);
+assert.equal((await visit('sit')).me.seat,4);
+const other='3'.repeat(32);
+for(const d of pathTo(arrival(),seat.x,seat.y)) await visit(d,other);
+assert.equal((await visit('sit',other)).me.seat,0);
+assert.equal((await visit('crumbs')).tables.t4,1);
+const table=await staff('poll');
+assert(table.q.jobs.some(j=>j.target==='t4' && !j.closed));
+assert.equal((await visit('sit')).me.seat,0);
+assert.equal((await visit('sit',other)).me.seat,4);
+clock(20100);
+assert.deepEqual((await staff('poll')).s.visitors,[]);
+await visit('look');
+await staff('doors');
+assert(!(await staff('poll')).s.visitors?.length);
+await send({...guest,action:'spill'},'',{},403);
+console.log('PASS table cleaning jobs, exclusive guest seats, idle expiry and counter revocation');
+sql.close();

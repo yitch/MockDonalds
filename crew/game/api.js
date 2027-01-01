@@ -22,7 +22,7 @@ export async function api(req, db, now = Date.now()) {
   const command = await parse(req);
   if (!valid(command)) return error(400, 'Invalid command.');
 
-  const customer = ['order', 'status'].includes(command.op);
+  const customer = ['order', 'status', 'visit'].includes(command.op);
   if (!burst((customer ? 'customers:' : 'staff:') + ip, now, customer ? 360 : 100)) return busy();
   const query = (sql, ...params) => db.prepare(sql).bind(...params);
   const context = { db, query, ip, now };

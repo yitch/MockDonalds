@@ -16,10 +16,10 @@ import { E, Q } from '../engine.js';
 // Prefer a usable fixture, even if a different job is pinned.
 function near() {
   const p = runtime.s.p,
-    nearby = E.fixtures.filter(f => E.adjacent(runtime.s, f.id) && f.id !== 'pickup' && stationAllowed(runtime.s.lane, f.id));
+    nearby = E.sites(runtime.s).filter(f => E.adjacent(runtime.s, f.id) && f.id !== 'pickup' && stationAllowed(runtime.s.lane, f.id));
   const score = f => {
     if (f.id === 'bin' && p.inv.trayDirty || f.id === 'trayReturn' && p.inv.trayEmpty || f.id === 'waste' && p.inv.bag) return 6;
-    if (f.kind === 'table' && runtime.s.tables[f.id] && p.equipped === 'blue' || f.id === 'spill' && p.inv.mop || f.id === 'wash' && p.dirty || f.id === 'bin' && !runtime.s.binLined && p.inv.liner) return 5;
+    if (f.kind === 'table' && runtime.s.tables[f.id] && p.equipped === 'blue' || f.kind === 'spill' && p.inv.mop || f.id === 'wash' && p.dirty || f.id === 'bin' && !runtime.s.binLined && p.inv.liner) return 5;
     if (f.id === runtime.quests.active?.target && !runtime.quests.active.done) return 4;
     if (f.kind === 'rack' || f.kind === 'table' && runtime.s.tables[f.id]) return 3;
     if (f.id === 'trayReturn' && !runtime.s.tray.source) return 0;
@@ -50,7 +50,7 @@ function pickTool(item, rack) {
 
 function interact(id) {
   if (runtime.s.done) return;
-  const f = id ? E.fixtures.find(t => t.id === id) : near();
+  const f = id ? E.sites(runtime.s).find(t => t.id === id) : near();
   if (!f || !E.adjacent(runtime.s, f.id)) {
     runtime.feedback = {
       kind: 'blocked',

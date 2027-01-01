@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { seated } from './dining.js';
 import { emit } from './world.js';
 
 // Inspired by Park et al., Generative Agents (2023), arXiv:2304.03442.
@@ -146,7 +147,7 @@ function freeSeats(s) {
 }
 
 function reservedArea(s, id) {
-  return (s.claims ? s.claims.includes(id) : s.claimedTarget === id) || s.savedTargets?.includes(id) || s.tray?.source === id || s.otherTrays?.includes(id);
+  return seated(s,id) || (s.claims ? s.claims.includes(id) : s.claimedTarget === id) || s.savedTargets?.includes(id) || s.tray?.source === id || s.otherTrays?.includes(id);
 }
 
 function chooseSeat(s, i) {

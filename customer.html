@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-F/jVq7fSrZ7+uFphtSEzg4FD+/xRM/hWHu8MsUc25HU='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-763k3HE/EzzOpOtNi34fERZWkcSSoVmKEfhQNORaur8='">
 <title>Customer · MockDonald’s</title>
 <style>:root{font:16px/1.35 system-ui,sans-serif;color:#35231b;background:#f1cf96;--ink:#35231b;--red:#bb3525;--green:#145949;--gold:#ffd054}
 *{box-sizing:border-box} [hidden]{display:none!important}
@@ -111,11 +111,85 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
   .film{height:148px}
   .gameHead{font-size:17px}
 }
+
+/* Dining floor */
+main.roaming{width:min(100%,650px)}
+#floorLink{display:block;margin:9px auto 0;color:#175345;background:#e1f2db;padding:5px 18px;font-size:14px;min-height:36px}
+.roomTitle,#seatRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.roomTitle b{font-size:20px;color:var(--green)}
+.roomTitle small{font-size:13px;font-weight:650}
+#diningMap{display:block;width:100%;margin:10px 0;border-radius:12px;outline:2px solid var(--ink);touch-action:none;cursor:pointer;background:#ffd994}
+#seatRow button{flex:1;font-size:15px;min-height:39px;padding:4px}
+#seatRow b{margin-right:6px;font-size:14px}
+#floorHint{display:grid;place-items:center;min-height:40px;margin:9px 0;font-weight:700;color:#604325}
+.guestActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.guestActions button{font-size:15px;padding:6px}
+.guestActions button:disabled{opacity:.55}
+.guestActions button:nth-child(n+3){background:#ffe2b2}
+#floorOrder{font-size:17px}
+@media(max-width:470px){
+ .roomTitle b{font-size:17px}.roomTitle small{max-width:51%;font-size:11px}
+ .guestActions button{font-size:13px}
+ #seatRow b{font-size:12px}
+}
+@media(max-height:570px){
+ #floorLink{font-size:13px;min-height:30px;margin-top:4px;box-shadow:none}
+ #floorHint{font-size:12px;margin:3px 0;min-height:34px}
+ #seatRow button,.guestActions button{min-height:33px}
+ #diningMap{margin:6px 0}
+ #floorOrder{font-size:14px}
+ .roomTitle b{font-size:16px}
+}
+@media(max-height:570px) and (min-width:610px){
+ main.roaming{width:min(98vw,800px)}
+ #diningRoom{display:grid;grid-template-columns:55% 1fr;gap:14px;align-items:center}
+ .roomScene{max-width:calc((100dvh - 158px)*1.85);width:100%;justify-self:center}
+ .guestActions button{font-size:13px;min-height:44px}
+ #floorLink{position:absolute;top:1px;left:50%;transform:translateX(-50%);padding:2px 8px}
+ main{position:relative}
+ #activity .film{height:clamp(108px,41dvh,175px)}
+}
+#seatRow button:disabled{background:#e3d7c8;color:#685c53;text-decoration:line-through}
+@media(min-height:571px) and (max-height:820px) {
+  main.roaming{width:min(100%,650px);border-radius:16px}
+  .roaming #awning,.roaming footer{display:none}
+  .roaming header{padding:6px 15px;font-size:19px}
+  .roaming #status{padding-block:3px}
+  .roaming #diningRoom{padding-block:8px 12px}
+  #diningMap{max-width:calc((100dvh - 378px)*1.85);margin:8px auto}
+  .roaming #floorHint{margin:4px auto}
+  .roaming #floorOrder{margin-top:10px}
+  #floorLink{min-height:30px;margin-top:5px}
+}
+@media(max-height:510px) and (max-width:609px){
+  #seatRow b,.roomTitle small{display:none}
+  #diningMap{max-width:calc((100dvh - 317px)*1.85);margin:6px auto}
+  #floorLink{position:absolute;left:50%;transform:translateX(-50%);top:4px;padding:2px 6px}
+  #customerPlay{position:relative}
+  #customerPlay #order,#customerPlay #wait,#customerPlay #done{padding-top:39px}
+}
 </style></head>
 <body><main>
 <header><strong>MockDonald’s</strong><span class="role">Customer</span></header>
 <div id="awning"></div>
 <div id="status"><b id="venue"></b><span id="stars"></span></div>
+<section id="diningRoom" hidden>
+<div class="roomScene">
+<div class="roomTitle"><b id="seatStatus">Dining room</b><small>Move with WASD, arrows or a tap</small></div>
+<canvas id="diningMap" width="1040" height="560" aria-label="Dining floor. Tap a table to walk over and sit. Purple is you. Yellow is staff."></canvas>
+<div id="seatRow"><b>Find a seat</b><button data-seat="1">T1</button><button data-seat="2">T2</button><button data-seat="3">T3</button><button data-seat="4">T4</button></div>
+</div>
+<div class="floorControls">
+<p id="floorHint" role="status">You’re in purple. Tap a table to sit or walk into the crew’s path.</p>
+<div class="guestActions">
+<button id="sit" data-guest="sit">Sit down</button><button data-guest="wave">👋 Wave</button>
+<button id="crumbs" data-guest="crumbs" disabled>🍪 Leave crumbs</button><button data-guest="spill">🥤 Spill drink</button>
+</div>
+<button id="floorOrder" class="primary">Order food</button>
+</div>
+</section>
+<div id="customerPlay">
+<button id="floorLink" hidden>Walk around</button>
 <section id="order" hidden>
 <div class="steps" id="tray" aria-label="Your tray"></div>
 <div id="kiosk"></div>
@@ -132,11 +206,584 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
 <div id="meal"></div>
 <button id="collect" class="primary"></button>
 </section>
+</div>
 <p id="note" role="status">Connecting to the restaurant…</p>
 <footer>Game orders only · No payments</footer>
-</main><script>// MockDonald’s 0.0.35 · AGPL-3.0-only
+</main><script>// MockDonald’s 0.0.36 · AGPL-3.0-only
 "use strict";
 (() => {
+  // game/simulation/map.js
+  var DAY_LENGTH = 24 * 60;
+  var SHIFT_LENGTH = 8 * 60;
+  var fixtures = [{
+    id: "stock",
+    x: 1,
+    y: 1,
+    w: 2,
+    label: "Supply shelves",
+    kind: "rack"
+  }, {
+    id: "cart",
+    x: 1,
+    y: 6,
+    w: 2,
+    label: "Cleaning cart",
+    kind: "rack"
+  }, {
+    id: "trayReturn",
+    x: 14,
+    y: 8,
+    w: 2,
+    label: "Tray return",
+    kind: "trayrack"
+  }, {
+    id: "wash",
+    x: 4,
+    y: 1,
+    label: "Handwash basin",
+    kind: "sink"
+  }, {
+    id: "utility",
+    x: 1,
+    y: 3,
+    label: "Mop sink",
+    kind: "sink"
+  }, {
+    id: "waste",
+    x: 16,
+    y: 1,
+    label: "Waste bay",
+    kind: "bin"
+  }, {
+    id: "office",
+    x: 10,
+    y: 1,
+    w: 2,
+    label: "Clock out",
+    kind: "desk"
+  }, {
+    id: "grill",
+    x: 4,
+    y: 3,
+    w: 2,
+    label: "Burgers",
+    kind: "grill"
+  }, {
+    id: "assembly",
+    x: 7,
+    y: 3,
+    w: 2,
+    label: "Assembly",
+    kind: "prep"
+  }, {
+    id: "fryer",
+    x: 9,
+    y: 3,
+    w: 2,
+    label: "Fries",
+    kind: "fryer"
+  }, {
+    id: "drinks",
+    x: 12,
+    y: 3,
+    w: 2,
+    label: "Drinks",
+    kind: "drink"
+  }, {
+    id: "pickup",
+    x: 9,
+    y: 5,
+    w: 2,
+    label: "Pickup",
+    kind: "counter"
+  }, {
+    id: "inside",
+    x: 7,
+    y: 1,
+    w: 2,
+    label: "Service shelf",
+    kind: "shelf"
+  }, {
+    id: "spill",
+    x: 9,
+    y: 8,
+    label: "Spill",
+    kind: "spill"
+  }, {
+    id: "toilet",
+    x: 1,
+    y: 9,
+    label: "Toilet",
+    kind: "toilet"
+  }, {
+    id: "t1",
+    x: 5,
+    y: 7,
+    w: 2,
+    label: "Table 1",
+    kind: "table"
+  }, {
+    id: "t2",
+    x: 11,
+    y: 7,
+    w: 2,
+    label: "Table 2",
+    kind: "table"
+  }, {
+    id: "t3",
+    x: 5,
+    y: 10,
+    w: 2,
+    label: "Table 3",
+    kind: "table"
+  }, {
+    id: "t4",
+    x: 11,
+    y: 10,
+    w: 2,
+    label: "Table 4",
+    kind: "table"
+  }, {
+    id: "bin",
+    x: 16,
+    y: 8,
+    label: "Lobby bin",
+    kind: "bin"
+  }];
+  var distanceTo = (f, x, y) => Math.max(f.x - x, 0, x - (f.x + (f.w || 1) - 1)) + Math.max(f.y - y, 0, y - (f.y + (f.h || 1) - 1));
+
+  // game/simulation/dining.js
+  var tables = fixtures.filter((f) => f.kind === "table");
+  var directions = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+  var arrival = () => ({ x: 14, y: 6, dir: "left", seat: 0 });
+  function chair(n) {
+    const t = tables[n - 1];
+    return { x: t.x + (n % 2 ? 0 : 1), y: t.y + 1 };
+  }
+  function walkable(x, y) {
+    return x >= 3 && x <= 15 && y >= 6 && y <= 11 && !fixtures.some((f) => f.kind !== "spill" && distanceTo(f, x, y) === 0);
+  }
+  function pathTo(start, x, y) {
+    const queue = [{ ...start, path: [] }], seen = /* @__PURE__ */ new Set();
+    for (const p of queue) {
+      if (p.x === x && p.y === y) return p.path;
+      for (const [direction, [dx, dy]] of Object.entries(directions)) {
+        const a = p.x + dx, b = p.y + dy, key = b * 18 + a;
+        if (walkable(a, b) && !seen.has(key)) {
+          seen.add(key);
+          queue.push({ x: a, y: b, path: [...p.path, direction] });
+        }
+      }
+    }
+    return null;
+  }
+  var sites = (s) => s?.puddles?.length ? fixtures.concat(s.puddles) : fixtures;
+  var wet = (s, id) => id === "spill" ? !!s.spill : !!s.puddles?.some((p) => p.id === id);
+  var occupied = (s, x, y) => s.visitors?.some((v) => !v.seat && v.x === x && v.y === y);
+  function obstruct(s, worker, x, y, now) {
+    const stop = worker.obstacle;
+    delete worker.obstacle;
+    if (!occupied(s, x, y) || stop?.x === x && stop.y === y && now < stop.until) return false;
+    worker.obstacle = { x, y, until: now + 3400 };
+    return true;
+  }
+  function spillLabel(x, y) {
+    const landmarks = fixtures.filter((f) => ["table", "trayrack", "counter"].includes(f.kind));
+    const closest = landmarks.sort((a, b) => distanceTo(a, x, y) - distanceTo(b, x, y))[0];
+    return "Spill by " + closest.label;
+  }
+  function play(s, p, action, now, others) {
+    if (Object.hasOwn(directions, action)) {
+      const [dx, dy] = directions[action];
+      if (!walkable(p.x + dx, p.y + dy)) return "Stay in the dining room.";
+      const stood = p.seat;
+      p.seat = 0;
+      p.x += dx;
+      p.y += dy;
+      p.dir = action;
+      return stood ? "You left Table " + stood + "." : "";
+    }
+    if (action === "sit") {
+      if (p.seat) {
+        p.seat = 0;
+        return "Standing up.";
+      }
+      const n = tables.findIndex((_, i) => distanceTo(chair(i + 1), p.x, p.y) === 0) + 1;
+      if (!n) return "Tap a table to walk over and sit.";
+      if (others.some((o) => o.seat === n)) return "Seat taken. Try another table.";
+      p.seat = n;
+      p.dir = "up";
+      return "Seated at Table " + n + ".";
+    }
+    if (action === "wave") {
+      p.wave = now + 3200;
+      return "You waved at the crew!";
+    }
+    if (action === "look") return "";
+    if (s.done) return "This shift has ended.";
+    if (p.cool > now) return "Wait " + Math.ceil((p.cool - now) / 1e3) + "s before another mess.";
+    if (action === "crumbs") {
+      if (!p.seat) return "Sit at a table first.";
+      const id = "t" + p.seat;
+      if (s.tables[id]) return "This table already needs cleaning.";
+      s.tables[id] = 1;
+      if (s.wiped) delete s.wiped[id];
+      p.cool = now + 8e3;
+      return "Crumbs everywhere! Stand up so staff can wipe the table.";
+    }
+    if (action === "spill") {
+      const { x, y } = p, spots = s.puddles ??= [];
+      if (sites(s).some((f) => f.kind === "spill" && f.x === x && f.y === y && wet(s, f.id))) return "Already wet here. Try a dry tile.";
+      if (spots.length >= 6) return "Let the crew catch up with the spills.";
+      if (x === 9 && y === 8) s.spill = 1;
+      else spots.push({ x, y, id: "wet-" + x + "-" + y, kind: "spill", label: spillLabel(x, y) });
+      p.cool = now + 8e3;
+      return "Drink spilled! The crew needs a mop.";
+    }
+    return "";
+  }
+  function visible(p, now) {
+    const { x, y, seat, dir } = p;
+    return { x, y, seat, dir, wave: p.wave > now };
+  }
+
+  // game/client/dining-art.js
+  function person(c, p, x, y, size, self = false, staff = false) {
+    c.save();
+    c.translate(x, y);
+    c.scale(size / 40, size / 40);
+    const box = (a, b, w, h, color) => {
+      c.fillStyle = color;
+      c.fillRect(a, b, w, h);
+    };
+    const ink = "#382634", skin = staff ? "#a95d39" : "#edaa73";
+    c.fillStyle = self ? "#ffcb36" : "#502b3b40";
+    c.beginPath();
+    c.ellipse(20, 32, 18, 6, 0, 0, 7);
+    c.fill();
+    if (self) {
+      c.strokeStyle = ink;
+      c.lineWidth = 2;
+      c.stroke();
+    }
+    if (p.seat) c.translate(0, 3);
+    box(10, 25, 20, p.seat ? 5 : 9, ink);
+    if (!p.seat) {
+      box(17, 30, 6, 5, "#c48851");
+      box(9, 32, 8, 2, "#fff4ca");
+      box(23, 32, 8, 2, "#fff4ca");
+    }
+    box(7, 17, 26, 10, ink);
+    box(10, 14, 20, 15, ink);
+    box(9, 19, 22, 6, skin);
+    box(12, 17, 16, 10, staff ? "#ffbe32" : "#874fde");
+    box(12, 25, 16, 2, staff ? "#c56923" : "#552a96");
+    box(16, 19, 8, 3, staff ? "#fff5cd" : "#e5c6ff");
+    box(9, 5, 22, 12, ink);
+    box(12, 2, 16, 18, ink);
+    box(7, 9, 26, 6, skin);
+    if (p.dir !== "up") {
+      box(11, 8, 18, 8, skin);
+      box(14, 16, 12, 2, skin);
+      const shift = p.dir === "left" ? -3 : p.dir === "right" ? 3 : 0;
+      box(14 + shift, 10, 3, 4, ink);
+      box(23 + shift, 10, 3, 4, ink);
+      box(18 + shift, 15, 4, 1, "#a34742");
+      box(11, 7, 6, 3, ink);
+    }
+    if (staff) {
+      box(9, 2, 22, 5, "#be3222");
+      box(7, 6, 26, 3, "#ec4f2e");
+      box(18, 3, 4, 3, "#ffd758");
+    } else {
+      box(13, 0, 11, 4, ink);
+      box(15, 2, 8, 2, "#704241");
+    }
+    if (self || p.wave) {
+      c.fillStyle = ink;
+      c.beginPath();
+      c.roundRect(1, -17, 38, 16, 5);
+      c.fill();
+      c.fillStyle = "#ffdf64";
+      c.font = "900 12px system-ui";
+      c.textAlign = "center";
+      c.fillText(p.wave ? "👋" : "YOU", 20, -5);
+      c.beginPath();
+      c.moveTo(17, -3);
+      c.lineTo(20, 1);
+      c.lineTo(23, -3);
+      c.fill();
+    }
+    c.restore();
+  }
+  function paintRoom(canvas, state, route) {
+    const c = canvas.getContext("2d"), ink = "#442a25";
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    const box = (x, y, w, h, color, r = 0) => {
+      c.fillStyle = color;
+      c.beginPath();
+      c.roundRect(x, y, w, h, r);
+      c.fill();
+    };
+    const text = (str, x, y, color, size = 13) => {
+      c.textAlign = "center";
+      c.font = "900 " + size + "px system-ui";
+      c.fillStyle = color;
+      c.fillText(str, x, y);
+    };
+    const dot = (x, y, r, col) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.arc(x, y, r, 0, 7);
+      c.fill();
+    };
+    box(0, 0, 520, 280, "#d6a567");
+    for (let y = 1; y < 7; y++) for (let x = 0; x < 13; x++) {
+      box(x * 40, y * 40, 39, 39, (y + x) % 2 ? "#f9dfaa" : "#f6d098");
+      box(x * 40, y * 40, 39, 2, "#fff0bd");
+    }
+    box(0, 0, 520, 40, "#90503a");
+    box(0, 0, 520, 34, "#c84028");
+    box(0, 28, 520, 4, "#ffb834");
+    for (let n = 0; n < 26; n++) box(20 * n, 0, 20, 7, n % 2 ? "#ffc24a" : "#fff5d3");
+    box(237, 2, 86, 36, ink, 5);
+    box(240, 5, 80, 28, "#23584c", 3);
+    text("PICKUP", 280, 24, "#fff3bd", 15);
+    for (const x of [22, 105, 397, 485]) {
+      box(x - 10, 19, 20, 15, ink, 3);
+      box(x - 8, 21, 16, 9, "#ffdc82");
+      for (const d of [-8, 0, 8]) dot(x + d, 14 + Math.abs(d) * 0.5, 7, d ? "#2c7455" : "#77a947");
+    }
+    box(440, 120, 80, 40, ink, 6);
+    box(442, 122, 76, 34, "#76868b", 5);
+    box(449, 127, 62, 11, ink, 3);
+    text("TRAYS", 480, 152, "#fff9da");
+    let px = state.me.x, py = state.me.y;
+    for (const d of route) if (Object.hasOwn(directions, d)) {
+      px += directions[d][0];
+      py += directions[d][1];
+      dot((px - 3) * 40 + 20, (py - 5) * 40 + 20, 5, "#753cad");
+    }
+    for (const [i, t] of tables.entries()) {
+      const x = (t.x - 3) * 40, y = (t.y - 5) * 40, n = i + 1;
+      const taken = state.others.some((p) => p.seat === n);
+      const seat = chair(n), sx = (seat.x - 3) * 40;
+      box(sx + 5, y + 38, 30, 30, ink, 7);
+      box(sx + 8, y + 41, 24, 23, taken ? "#953e31" : "#4c9278", 5);
+      box(sx + 8, y + 58, 24, 6, taken ? "#cf483b" : "#1d5a4c", 3);
+      box(x - 2, y + 5, 84, 38, ink, 7);
+      box(x, y + 5, 80, 34, "#b66431", 5);
+      box(x, y, 80, 34, ink, 6);
+      box(x + 2, y + 2, 76, 30, "#ffb847", 5);
+      box(x + 5, y + 4, 69, 3, "#ffde86", 2);
+      box(x + 23, y + 7, 34, 23, state.me.seat === n ? "#753cad" : ink, 5);
+      text("T" + n, x + 40, y + 24, "#fff7cf", 16);
+      if (state.tables[t.id]) {
+        for (let j = 0; j < 8; j++) dot(x + 6 + j * 11 % 15, y + 10 + j * 7 % 19, 2, "#904628");
+        if (state.tables[t.id] === 2) text("🥤", x + 66, y + 24, ink, 15);
+      } else {
+        box(x + 60, y + 13, 12, 13, "#fff3cd", 2);
+        box(x + 63, y + 16, 6, 2, "#b44225");
+      }
+      if (state.regulars.includes(n)) person(c, { dir: "down", seat: n }, x, y - 37, 38);
+    }
+    for (const f of [...state.puddles, ...state.spill ? [{ x: 9, y: 8 }] : []]) {
+      const x = (f.x - 3) * 40, y = (f.y - 5) * 40;
+      box(x + 1, y + 10, 38, 22, "#21677b", 12);
+      box(x + 3, y + 11, 34, 18, "#5bc7dd", 10);
+      dot(x + 8, y + 11, 6, "#5bc7dd");
+      dot(x + 31, y + 5, 3, "#308cae");
+      box(x + 7, y + 14, 11, 3, "white", 2);
+    }
+    const draw = (p, self, staff) => person(c, p, (p.x - 3) * 40, (p.y - 5) * 40, 40, self, staff);
+    for (const p of state.staff) draw(p, false, true);
+    for (const p of state.others) draw(p, false, false);
+    draw(state.me, true, false);
+    if (state.puddles.some((f) => f.x === state.me.x && f.y === state.me.y) || state.spill && state.me.x === 9 && state.me.y === 8) {
+      const x = (state.me.x - 3) * 40, y = (state.me.y - 5) * 40;
+      for (const [dx, dy] of [[3, 21], [36, 26], [39, 17]]) {
+        dot(x + dx, y + dy, 4, "#21677b");
+        dot(x + dx, y + dy, 2.5, "#70eeff");
+      }
+    }
+  }
+
+  // game/client/dining-room.js
+  var $ = (id) => document.getElementById(id);
+  var keys = { a: "left", d: "right", w: "up", s: "down", arrowleft: "left", arrowright: "right", arrowup: "up", arrowdown: "down" };
+  var home = () => ({ me: arrival(), others: [], tables: { t1: 0, t2: 0, t3: 0, t4: 0 }, spill: 0, puddles: [], regulars: [1], staff: [{ x: 3, y: 6, dir: "right" }] });
+  function soloCrew(state, now) {
+    const worker = state.staff[0];
+    const dirty = tables.find((t, i) => state.tables[t.id] && state.me.seat !== i + 1);
+    const hazard = state.puddles[0] || (state.spill ? { x: 9, y: 8 } : null);
+    const goal = hazard || (dirty ? chair(tables.indexOf(dirty) + 1) : { x: worker.west ? 3 : 15, y: 6 });
+    const step2 = pathTo(worker, goal.x, goal.y)?.[0];
+    if (step2) {
+      const [dx, dy] = directions[step2];
+      worker.cleaning = 0;
+      if (obstruct({ visitors: [state.me] }, worker, worker.x + dx, worker.y + dy, now)) return "You blocked the crew! They’ll squeeze past.";
+      worker.dir = step2;
+      worker.x += dx;
+      worker.y += dy;
+    } else if (!dirty && !hazard) worker.west = !worker.west;
+    else if ((worker.cleaning = (worker.cleaning || 0) + 1) >= 5) {
+      worker.cleaning = 0;
+      if (hazard) {
+        if (state.puddles.length) state.puddles.shift();
+        else state.spill = 0;
+      } else state.tables[dirty.id] = 0;
+      return hazard ? "The crew mopped the spill." : "The crew wiped " + dirty.label + ".";
+    }
+  }
+  function diningRoom(solo, session2, onClose) {
+    const canvas = $("diningMap"), panel = $("diningRoom"), hint = $("floorHint");
+    const player = arrival();
+    let state = solo ? home() : null, route = [], inFlight = false, next = 0, poll = 0, stopped = false, visiting = false;
+    const note = (msg) => {
+      if (msg) hint.textContent = msg;
+    };
+    function draw() {
+      if (!state || !visiting) return;
+      paintRoom(canvas, state, route);
+      const p = state.me;
+      $("seatStatus").textContent = p.seat ? "Table " + p.seat : "Dining room";
+      $("sit").textContent = p.seat ? "Stand up" : "Sit down";
+      $("crumbs").disabled = !p.seat;
+      for (const el of $("seatRow").querySelectorAll("[data-seat]")) {
+        const n = Number(el.dataset.seat);
+        el.disabled = state.others.some((v) => v.seat === n);
+        el.setAttribute("aria-pressed", String(n === p.seat));
+      }
+    }
+    async function send(action) {
+      inFlight = true;
+      try {
+        if (solo) {
+          note(play(state, player, action, Date.now(), []));
+          state.me = visible(player, Date.now());
+        } else {
+          const response = await fetch("/crew", {
+            method: "POST",
+            credentials: "omit",
+            redirect: "error",
+            cache: "no-store",
+            signal: AbortSignal.timeout(6e3),
+            headers: { "x-crew": "1", "content-type": "application/json" },
+            body: JSON.stringify({ op: "visit", room: session2.room, customer: session2.customer, door: session2.door, action })
+          });
+          if (response.status === 403) {
+            stop();
+            onClose();
+            return;
+          }
+          if (!response.ok) {
+            route = [];
+            note(response.status === 409 ? "Busy dining room. Try again shortly." : "Slow down a moment.");
+            return;
+          }
+          state = await response.json();
+          note(state.message);
+        }
+      } catch {
+        route = [];
+        note("Reconnecting to the dining room…");
+      } finally {
+        inFlight = false;
+        next = Date.now() + (solo ? 138 : 128);
+        poll = Date.now() + (visiting ? 1350 : 7200);
+        draw();
+      }
+    }
+    const loop = setInterval(() => {
+      if (stopped || inFlight || document.hidden || Date.now() < next) return;
+      if (visiting && route.length) send(route.shift());
+      else if (!solo && Date.now() >= poll) send("look");
+    }, 40);
+    const crew = solo && setInterval(() => {
+      if (document.hidden) return;
+      state.me = visible(player, Date.now());
+      state.staff[0].wave = state.me.wave;
+      note(soloCrew(state, Date.now()));
+      draw();
+    }, 780);
+    function stop() {
+      stopped = true;
+      clearInterval(loop);
+      clearInterval(crew);
+      show(false);
+    }
+    function show(open) {
+      visiting = open && !stopped;
+      panel.hidden = !visiting;
+      $("customerPlay").hidden = visiting;
+      $("floorLink").hidden = visiting || stopped;
+      $("stars").hidden = visiting;
+      document.querySelector("main").classList.toggle("roaming", visiting);
+      route = [];
+      poll = 0;
+      draw();
+    }
+    function queue(action) {
+      if (!visiting || !state) return;
+      route = [action];
+    }
+    function target(x, y) {
+      if (!state) return;
+      if (y === 5 && (x === 9 || x === 10)) return show(false);
+      const n = tables.findIndex((t) => y === t.y && x >= t.x && x < t.x + 2) + 1;
+      if (n) {
+        if (state.me.seat === n) return queue("sit");
+        if (state.others.some((v) => v.seat === n)) return note("Seat taken. Pick another table.");
+        ({ x, y } = chair(n));
+      }
+      const path = pathTo(state.me, x, y);
+      if (!path) return note("Tap a free floor tile or a table.");
+      route = path;
+      if (n) route.push("sit");
+      note(n ? "Walking to Table " + n + "…" : "Tap a table to sit, or wave to the crew.");
+      draw();
+    }
+    for (const el of panel.querySelectorAll("[data-guest]")) el.onclick = () => queue(el.dataset.guest);
+    $("sit").onclick = () => {
+      if (!state || state.me.seat) return queue("sit");
+      const free = tables.map((t, i) => ({ t, n: i + 1, ...chair(i + 1) })).filter((t) => !state.others.some((v) => v.seat === t.n));
+      const score = (t) => pathTo(state.me, t.x, t.y).length + (state.tables[t.t.id] ? 20 : 0);
+      const closest = free.sort((a, b) => score(a) - score(b))[0];
+      if (closest) target(closest.t.x, closest.t.y);
+      else note("All seats taken. Try again soon.");
+    };
+    for (const el of panel.querySelectorAll("[data-seat]")) el.onclick = () => {
+      const t = tables[Number(el.dataset.seat) - 1];
+      target(t.x, t.y);
+    };
+    let press;
+    canvas.onpointerdown = (e) => {
+      press = [e.clientX, e.clientY];
+      canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointercancel = () => {
+      press = null;
+    };
+    canvas.onpointerup = (e) => {
+      if (!press) return;
+      const dx = e.clientX - press[0], dy = e.clientY - press[1], r = canvas.getBoundingClientRect();
+      press = null;
+      if (Math.hypot(dx, dy) > 16) return queue(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? "right" : "left" : dy > 0 ? "down" : "up");
+      target(3 + Math.floor((e.clientX - r.left) * 13 / r.width), 5 + Math.floor((e.clientY - r.top) * 7 / r.height));
+    };
+    document.addEventListener("keydown", (e) => {
+      if (!visiting || e.altKey || e.metaKey || e.ctrlKey) return;
+      const action = keys[e.key.toLowerCase()];
+      if (action) {
+        e.preventDefault();
+        queue(action);
+      }
+    });
+    $("floorLink").onclick = () => show(true);
+    $("floorOrder").onclick = () => show(false);
+    return { show, stop, seat: () => state?.me.seat || 0 };
+  }
+
   // game/client/storage.js
   var isId = (id) => typeof id === "string" && /^[a-f0-9]{32}$/.test(id);
   var dinerKey = "mock-diner-tab";
@@ -174,16 +821,16 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
       forgetCustomer();
       return null;
     }
-    const [, room, door] = match;
-    const key = "diner-" + room;
-    let customer = saved?.room === room ? saved.customer : null;
+    const [, room2, door] = match;
+    const key = "diner-" + room2;
+    let customer = saved?.room === room2 ? saved.customer : null;
     try {
       customer ||= localStorage.getItem(key);
       localStorage.removeItem(key);
     } catch {
     }
     if (!isId(customer)) customer = crypto.randomUUID().replaceAll("-", "");
-    const session2 = { room, door, customer, until: Date.now() + lifetime };
+    const session2 = { room: room2, door, customer, until: Date.now() + lifetime };
     store(dinerKey, session2);
     return session2;
   }
@@ -257,9 +904,9 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
     function game(title, html) {
       clear();
       panel.innerHTML = `<div class="gameHead"><strong>${title}</strong><button class="small">All activities</button></div>${html}`;
-      panel.querySelector("button").onclick = home;
+      panel.querySelector("button").onclick = home2;
     }
-    function home() {
+    function home2() {
       clear();
       panel.innerHTML = `<h2>While you wait</h2><p>We’ll interrupt when your food arrives.</p>
       <div class="games">
@@ -312,7 +959,7 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
     }
     function rush() {
       game("Fry rush", '<p>Tap the fries. Leave the onions.</p><div class="tiles"><button></button><button></button><button></button></div><p class="score" role="status"></p>');
-      const keys = [...panel.querySelectorAll(".tiles button")];
+      const keys2 = [...panel.querySelectorAll(".tiles button")];
       const score = panel.querySelector(".score");
       let round = 0, hits = 0;
       function wave() {
@@ -325,12 +972,12 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
         }
         const target = Math.floor(Math.random() * 3);
         score.textContent = "Round " + round + " / 10 · " + hits + " caught";
-        keys.forEach((key, i) => {
+        keys2.forEach((key, i) => {
           key.disabled = false;
           key.textContent = i === target ? "🍟" : "🧅";
           key.onclick = () => {
             if (i === target) hits++;
-            keys.forEach((b) => b.disabled = true);
+            keys2.forEach((b) => b.disabled = true);
             key.textContent = i === target ? "✓" : "✕";
             clearTimeout(timer2);
             timer2 = setTimeout(wave, 250);
@@ -383,14 +1030,14 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
         };
       });
     }
-    return { home, clear };
+    return { home: home2, clear };
   }
 
   // game/client/diner.js
-  var $ = (id) => document.getElementById(id);
+  var $2 = (id) => document.getElementById(id);
   var walkIn = !location.hash && (new URLSearchParams(location.search).get("solo") === "1" || location.pathname.endsWith("/customer.html"));
   var session = walkIn ? null : customerSession();
-  var activities = pastimes($("activity"));
+  var activities = pastimes($2("activity"));
   var titles = ["Pick your burger", "Size up your fries", "Choose a drink", "How will you get it?"];
   var categories = ["Burger", "Fries", "Drink"];
   var localKey = "mock-walk-in";
@@ -405,10 +1052,23 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
   var variant = () => picks[0] * 18 + picks[1] * 6 + picks[2];
   var describe = (i, n) => options[i][n].slice(0, 2).join(" · ");
   var stars = () => picks.filter((n, i) => n === craving[i]).length;
-  $("venue").textContent = walkIn ? "Solo · Simulated kitchen" : "Live kitchen";
+  $2("venue").textContent = walkIn ? "Solo · Simulated kitchen" : "Live kitchen";
+  var entered = false;
+  var disconnected = false;
+  var room = walkIn || session ? diningRoom(walkIn, session, closed) : null;
+  function closed() {
+    disconnected = true;
+    clearTimeout(timer);
+    forgetCustomer();
+    activities.clear();
+    room.stop();
+    view(null);
+    $2("note").textContent = "Counter closed. Ask for a new customer link.";
+  }
   function view(id) {
-    for (const name of ["order", "wait", "done"]) $(name).hidden = name !== id;
-    $("note").textContent = "";
+    if (id) $2("floorOrder").textContent = id === "order" ? "Order food" : id === "done" ? "View my meal" : "Waiting games";
+    for (const name of ["order", "wait", "done"]) $2(name).hidden = name !== id;
+    $2("note").textContent = "";
   }
   function newOrder() {
     clearTimeout(timer);
@@ -416,24 +1076,28 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
     active = null;
     picks = [];
     craving = options.map((row) => Math.floor(Math.random() * row.length));
-    chosenTable = 0;
+    chosenTable = room.seat();
     step = 0;
+    if (!entered) {
+      entered = true;
+      room.show(true);
+    } else room.show(false);
     drawMenu();
   }
   function drawMenu() {
     const points = stars();
-    $("stars").textContent = "★".repeat(points) + "☆".repeat(3 - points);
-    $("tray").innerHTML = categories.map((name, i) => {
+    $2("stars").textContent = "★".repeat(points) + "☆".repeat(3 - points);
+    $2("tray").innerHTML = categories.map((name, i) => {
       const item = options[i][picks[i]];
       return `<button ${i > picks.length ? "disabled" : ""} aria-current="${step === i}">
       ${item ? item[2] : "<i>" + (i + 1) + "</i>"}<span>${item ? item[0] : name}<small>${item ? item[1] : ""}</small></span>
     </button>`;
     }).join("");
-    [...$("tray").children].forEach((b, i) => b.onclick = () => {
+    [...$2("tray").children].forEach((b, i) => b.onclick = () => {
       step = i;
       drawMenu();
     });
-    const panel = $("kiosk");
+    const panel = $2("kiosk");
     panel.innerHTML = "<h1>" + titles[step] + "</h1>";
     if (step < 3) {
       panel.insertAdjacentHTML("beforeend", `<p class="crave">★ Match for a star or pick your favourite</p>
@@ -442,6 +1106,7 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
       [...panel.querySelectorAll("button")].forEach((b, i) => b.onclick = () => {
         picks[step] = i;
         step = picks.length;
+        if (step === 3 && room.seat()) chosenTable = room.seat();
         drawMenu();
       });
       return;
@@ -460,11 +1125,11 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
       chosenTable ||= 1;
       drawMenu();
     };
-    [...$("tables").children].forEach((b, i) => b.onclick = () => {
+    [...$2("tables").children].forEach((b, i) => b.onclick = () => {
       chosenTable = i + 1;
       drawMenu();
     });
-    $("submitOrder").onclick = () => {
+    $2("submitOrder").onclick = () => {
       if (walkIn) {
         localOrder = { at: Date.now(), orderId: 100 + Math.floor(Math.random() * 899), table: chosenTable, picks };
         store(localKey, localOrder);
@@ -474,23 +1139,28 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
   }
   function receipt(r) {
     clearTimeout(timer);
+    if (!entered) {
+      entered = true;
+      room.show(false);
+    }
     const done = r.status === "Served" || r.status === "Delivered";
     if (done) {
+      room.show(false);
       activities.clear();
       view("done");
       document.title = r.table ? "Delivered · Table " + r.table : "Order #" + r.orderId + " called!";
-      $("arrival").innerHTML = (r.table ? table : bell) + "<h1></h1><b></b>";
-      $("arrival").querySelector("h1").textContent = r.table ? "Delivered to Table " + r.table + "!" : "#" + r.orderId + ", you’re up!";
-      $("arrival").querySelector("b").textContent = r.table ? "Order #" + r.orderId + " is on your table." : "Your tray is at the pickup counter.";
-      $("meal").textContent = r.meal;
-      $("collect").textContent = r.table ? "Enjoy my meal" : "Collect my meal";
-      $("collect").onclick = () => {
+      $2("arrival").innerHTML = (r.table ? table : bell) + "<h1></h1><b></b>";
+      $2("arrival").querySelector("h1").textContent = r.table ? "Delivered to Table " + r.table + "!" : "#" + r.orderId + ", you’re up!";
+      $2("arrival").querySelector("b").textContent = r.table ? "Order #" + r.orderId + " is on your table." : "Your tray is at the pickup counter.";
+      $2("meal").textContent = r.meal;
+      $2("collect").textContent = r.table ? "Enjoy my meal" : "Collect my meal";
+      $2("collect").onclick = () => {
         if (walkIn) store(localKey, null);
-        $("arrival").querySelector("svg").remove();
-        $("collect").textContent = "Order again";
-        $("arrival").querySelector("h1").textContent = "Enjoy your meal!";
-        $("arrival").querySelector("b").textContent = "Order #" + r.orderId + " complete";
-        $("collect").onclick = () => {
+        $2("arrival").querySelector("svg").remove();
+        $2("collect").textContent = "Order again";
+        $2("arrival").querySelector("h1").textContent = "Enjoy your meal!";
+        $2("arrival").querySelector("b").textContent = "Order #" + r.orderId + " complete";
+        $2("collect").onclick = () => {
           document.title = "Customer · MockDonald’s";
           newOrder();
         };
@@ -500,19 +1170,20 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
     const first = active !== r.orderId;
     active = r.orderId;
     view("wait");
-    $("number").textContent = "#" + r.orderId;
-    $("progress").textContent = { Queued: "In line", Cooking: "In the kitchen", Packing: "Packing your tray", Delivering: "On the way!" }[r.status];
+    $2("number").textContent = "#" + r.orderId;
+    $2("progress").textContent = { Queued: "In line", Cooking: "In the kitchen", Packing: "Packing your tray", Delivering: "On the way!" }[r.status];
     const service = r.table ? "Table " + r.table : "Counter pickup";
-    $("detail").textContent = service + " · " + (r.position ? "Queue position " + r.position : r.status === "Delivering" ? "Arriving in " + r.remaining + "s" : r.ready + " of 3 prepared");
-    $("meter").value = r.status === "Delivering" ? 4.7 : r.position ? 0.25 : 1 + r.ready;
+    $2("detail").textContent = service + " · " + (r.position ? "Queue position " + r.position : r.status === "Delivering" ? "Arriving in " + r.remaining + "s" : r.ready + " of 3 prepared");
+    $2("meter").value = r.status === "Delivering" ? 4.7 : r.position ? 0.25 : 1 + r.ready;
+    $2("floorOrder").textContent = "#" + r.orderId + " · " + $2("progress").textContent + " · Games";
     if (first) activities.home();
   }
   async function request(order = false) {
-    if (busy || !session) return;
+    if (busy || !session || disconnected) return;
     busy = true;
     clearTimeout(timer);
-    $("order").inert = true;
-    if (order) $("note").textContent = "Sending your order…";
+    $2("order").inert = true;
+    if (order) $2("note").textContent = "Sending your order…";
     try {
       const res = await fetch("/crew", {
         method: "POST",
@@ -529,49 +1200,48 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
         signal: AbortSignal.timeout(8e3)
       });
       const r = await res.json();
+      if (disconnected) return;
       if (res.status === 403) {
-        forgetCustomer();
-        activities.clear();
-        view(null);
-        $("note").textContent = "Counter closed. Ask for a new customer link.";
+        closed();
         return;
       }
       if (!res.ok) {
-        $("note").textContent = r.error || "Counter busy. Try again shortly.";
+        $2("note").textContent = r.error || "Counter busy. Try again shortly.";
         if (!order) timer = setTimeout(request, 6500);
         return;
       }
       if (r.status === "Welcome") {
-        if ($("order").hidden) newOrder();
-        else $("note").textContent = "Order not received. Please try again.";
+        if ($2("order").hidden) newOrder();
+        else $2("note").textContent = "Order not received. Please try again.";
         return;
       }
       receipt(r);
-      if (!$("wait").hidden) {
+      if (!$2("wait").hidden) {
         const delay = r.status === "Delivering" ? Math.min(2800, r.remaining * 1e3) : 3800 + Math.random() * 1100;
         timer = setTimeout(request, delay);
       }
     } catch {
-      $("note").textContent = "Reconnecting to the kitchen…";
+      if (disconnected) return;
+      $2("note").textContent = "Reconnecting to the kitchen…";
       timer = setTimeout(request, 5e3);
     } finally {
       busy = false;
-      $("order").inert = false;
+      $2("order").inert = false;
     }
   }
   function simulate() {
     const sec = Math.floor((Date.now() - localOrder.at) / 1e3);
     const destination = localOrder.table;
-    const arrival = 35 + (destination > 2 ? 11 : 8);
-    const status = sec < 27 ? "Cooking" : sec < 35 ? "Packing" : !destination ? "Served" : sec < arrival ? "Delivering" : "Delivered";
+    const arrival2 = 35 + (destination > 2 ? 11 : 8);
+    const status = sec < 27 ? "Cooking" : sec < 35 ? "Packing" : !destination ? "Served" : sec < arrival2 ? "Delivering" : "Delivered";
     receipt({
       ...localOrder,
       status,
       ready: Math.min(3, Math.floor(sec / 9)),
-      remaining: arrival - sec,
+      remaining: arrival2 - sec,
       meal: localOrder.picks.map((n, i) => describe(i, n)).join(" / ")
     });
-    if (!$("wait").hidden) timer = setTimeout(simulate, 1e3);
+    if (!$2("wait").hidden) timer = setTimeout(simulate, 1e3);
   }
   if (walkIn) {
     try {
@@ -581,6 +1251,6 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
     if (Number.isSafeInteger(localOrder?.at) && Date.now() >= localOrder.at && Date.now() - localOrder.at < 36e5 && Number.isInteger(localOrder.orderId) && Number.isInteger(localOrder.table) && localOrder.table >= 0 && localOrder.table <= 4 && Array.isArray(localOrder.picks) && localOrder.picks.length === 3 && localOrder.picks.every((n, i) => Number.isInteger(n) && !!options[i][n])) simulate();
     else newOrder();
   } else if (session) request();
-  else $("note").textContent = "Use a customer invite from your host to join a live restaurant.";
+  else $2("note").textContent = "Use a customer invite from your host to join a live restaurant.";
 })();
 </script></body></html>

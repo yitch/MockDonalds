@@ -107,3 +107,60 @@ footer{font-size:12px;text-align:center;margin:3px 0 12px;color:#856345}
   .film{height:148px}
   .gameHead{font-size:17px}
 }
+
+/* Dining floor */
+main.roaming{width:min(100%,650px)}
+#floorLink{display:block;margin:9px auto 0;color:#175345;background:#e1f2db;padding:5px 18px;font-size:14px;min-height:36px}
+.roomTitle,#seatRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.roomTitle b{font-size:20px;color:var(--green)}
+.roomTitle small{font-size:13px;font-weight:650}
+#diningMap{display:block;width:100%;margin:10px 0;border-radius:12px;outline:2px solid var(--ink);touch-action:none;cursor:pointer;background:#ffd994}
+#seatRow button{flex:1;font-size:15px;min-height:39px;padding:4px}
+#seatRow b{margin-right:6px;font-size:14px}
+#floorHint{display:grid;place-items:center;min-height:40px;margin:9px 0;font-weight:700;color:#604325}
+.guestActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.guestActions button{font-size:15px;padding:6px}
+.guestActions button:disabled{opacity:.55}
+.guestActions button:nth-child(n+3){background:#ffe2b2}
+#floorOrder{font-size:17px}
+@media(max-width:470px){
+ .roomTitle b{font-size:17px}.roomTitle small{max-width:51%;font-size:11px}
+ .guestActions button{font-size:13px}
+ #seatRow b{font-size:12px}
+}
+@media(max-height:570px){
+ #floorLink{font-size:13px;min-height:30px;margin-top:4px;box-shadow:none}
+ #floorHint{font-size:12px;margin:3px 0;min-height:34px}
+ #seatRow button,.guestActions button{min-height:33px}
+ #diningMap{margin:6px 0}
+ #floorOrder{font-size:14px}
+ .roomTitle b{font-size:16px}
+}
+@media(max-height:570px) and (min-width:610px){
+ main.roaming{width:min(98vw,800px)}
+ #diningRoom{display:grid;grid-template-columns:55% 1fr;gap:14px;align-items:center}
+ .roomScene{max-width:calc((100dvh - 158px)*1.85);width:100%;justify-self:center}
+ .guestActions button{font-size:13px;min-height:44px}
+ #floorLink{position:absolute;top:1px;left:50%;transform:translateX(-50%);padding:2px 8px}
+ main{position:relative}
+ #activity .film{height:clamp(108px,41dvh,175px)}
+}
+#seatRow button:disabled{background:#e3d7c8;color:#685c53;text-decoration:line-through}
+@media(min-height:571px) and (max-height:820px) {
+  main.roaming{width:min(100%,650px);border-radius:16px}
+  .roaming #awning,.roaming footer{display:none}
+  .roaming header{padding:6px 15px;font-size:19px}
+  .roaming #status{padding-block:3px}
+  .roaming #diningRoom{padding-block:8px 12px}
+  #diningMap{max-width:calc((100dvh - 378px)*1.85);margin:8px auto}
+  .roaming #floorHint{margin:4px auto}
+  .roaming #floorOrder{margin-top:10px}
+  #floorLink{min-height:30px;margin-top:5px}
+}
+@media(max-height:510px) and (max-width:609px){
+  #seatRow b,.roomTitle small{display:none}
+  #diningMap{max-width:calc((100dvh - 317px)*1.85);margin:6px auto}
+  #floorLink{position:absolute;left:50%;transform:translateX(-50%);top:4px;padding:2px 6px}
+  #customerPlay{position:relative}
+  #customerPlay #order,#customerPlay #wait,#customerPlay #done{padding-top:39px}
+}

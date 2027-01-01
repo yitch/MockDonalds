@@ -28,6 +28,7 @@ function newState() {
 
 function needs(s) {
   const jobs = Object.entries(s.tables).filter(([id, v]) => v && !s.customers.some(c => c.table === id)).map(([id]) => ["table", id]);
+  for (const f of s.puddles || []) jobs.push(['spill',f.id]);
   if (s.spill) jobs.push(["spill", "spill"]);
   if (s.bin >= 80 || !s.binLined || s.p.inv.bag) jobs.push(["bin", "bin"]);
   if (s.toilet) jobs.push(["toilet", "toilet"]);

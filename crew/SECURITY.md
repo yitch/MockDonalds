@@ -33,4 +33,8 @@ Guest incidents use preset fictional situations. They never quote or identify on
 
 ## Customer play
 
-Customer links open a separate client. Waiting activities use built-in artwork, emoji and animation. They do not connect to a video service, share scores or collect payment details. The server accepts only a bounded meal choice and an optional integer table number from 1 to 4. It derives the destination, handoff and arrival for the receipt from stored tickets and server time. A customer link grants no crew or desk permissions. Table numbers are delivery labels shared by diners, not reservations or identities.
+Customer links open a separate client. Waiting activities use built-in artwork, emoji and animation. They do not connect to a video service, share scores or collect payment details. The server accepts only a bounded meal choice and an optional integer table number from 1 to 4. It derives the destination, handoff and arrival for the receipt from stored tickets and server time. A customer link grants no crew or desk permissions. The delivery label is independent of the temporary seat on the floor.
+
+### Guest movement
+
+A visit requires a current customer link and uses one fixed action per request. The server owns coordinates, seats, mess creation and deadlines. A guest receives anonymous visible sprites, table cleanliness and spill locations. Staff session data and customer receipt keys stay private. Movement uses the room revision check. Presence expires after 20 seconds without a visit update and resets when the host rotates the customer link. A room supports up to 128 active guest entries, with one player seat per table. The eight-second mess cooldown applies to a guest session. The server also bounds the number of additional puddles at six. These are gameplay limits, not a guarantee against coordinated disruption.

@@ -45,6 +45,7 @@ function move(dx, dy) {
 
 function actionLabel(f) {
   if (f.id === 'stock' && runtime.s.mess) return 'Return cartons';
+  if (f.kind === 'spill') return 'Mop spill';
   if (f.kind === 'rack') return 'Tools · ' + f.label;
   if (f.id === 'utility') return 'Wash tool';
   if (f.kind === 'table' && runtime.s.tray.source === f.id) return 'Tray in use';

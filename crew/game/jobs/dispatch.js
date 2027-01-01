@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { dry, seated, obstruct } from '../simulation/dining.js';
 import { handoff } from './service.js';
 import { E } from '../simulation/index.js';
 import { counters } from './stations.js';
@@ -195,7 +196,7 @@ function available(s, q, j, unit, players) {
       !allows(unit.post, j) || players.some(p => p?.tray?.source === j.target)) return false;
   if (j.type === 'pack') return j.parts.every(p => p.state !== 'waiting');
   if (j.type === 'bin') return s.binLined && s.bin >= 80 && (s.stock.liner > 0 || s.supplies.reserve.liner > 0);
-  if (j.type === 'table') return s.tables[j.target] && !s.customers.some(c => c.table === j.target) &&
+  if (j.type === 'table') return s.tables[j.target] && !seated(s,j.target) && !s.customers.some(c => c.table === j.target) &&
     (s.tables[j.target] !== 2 || s.binLined && s.bin <= 92);
   return true;
 }
@@ -236,7 +237,7 @@ function complete(s, q, j, unit, now) {
   } else if (j.type === 'bin') {
     s.bin = 0;
     s.stock.liner--;
-  } else if (j.type === 'spill') s.spill = 0;
+  } else if (j.type === 'spill') dry(s,j.target);
   else if (j.type === 'shelf') s.inside = 0;
   else if (j.type === 'toilet') s.toilet = 0;
   else return;
@@ -283,6 +284,7 @@ function relief(s, q, u, players, now) {
   const target = supply ? 'stock' : job.target;
   const step = route({ ...s, p: u }, E, target)[0];
   if (step) {
+    if (obstruct(s,u,step[0],step[1],now)) return;
     [u.x, u.y] = step;
     return;
   }

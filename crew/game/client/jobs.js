@@ -20,7 +20,7 @@ function renderQuest() {
     o = Q.objective(runtime.quests, runtime.s),
     b = $('questAction');
   $('dismissHint').hidden = true;
-  const target = a && E.fixtures.find(f => f.id === a.target);
+  const target = a && E.sites(runtime.s).find(f => f.id === a.target);
   $('questCounter').textContent = 'ASSIGNMENT · ' + runtime.quests.completed + ' completed';
   $('questTitle').textContent = a ? a.type === 'table' ? 'Clean ' + target.label : Q.templates[a.type].title : 'All clear for now';
   $('questHistory').textContent = runtime.quests.history.length ? 'Last completed: ' + Q.templates[runtime.quests.history.at(-1).type].title : 'Shift ' + runtime.s.shiftNumber + ' of ' + Math.ceil(runtime.s.day / E.SHIFT_LENGTH);
@@ -70,7 +70,7 @@ function renderQuest() {
   const hand = runtime.s.p.equipped === 'none' ? 'Empty hands' : E.itemNames[runtime.s.p.equipped];
   if (hintTool && hintTool.kind !== 'wait') {
     const h = hintTool,
-      station = E.fixtures.find(f => f.id === h.station);
+      station = E.sites(runtime.s).find(f => f.id === h.station);
     const here = station && E.adjacent(runtime.s, h.station);
     $('objectiveTag').textContent = 'TOOL HINT';
     $('dismissHint').hidden = false;
@@ -94,7 +94,7 @@ function renderQuest() {
     return;
   }
   $('objectiveTag').textContent = 'Pinned · ' + shortJob(job);
-  const f = E.fixtures.find(f => f.id === o.station),
+  const f = E.sites(runtime.s).find(f => f.id === o.station),
     nearby = !f || E.adjacent(runtime.s, f.id),
     route = Q.route(runtime.s, E, o.station);
   const d = describeObjective(o, f, route, nearby, document.documentElement.dataset.input === 'touch');
@@ -128,7 +128,7 @@ function activateObjective() {
     return;
   }
   if (h?.station && h.kind !== 'wait') {
-    const target = E.fixtures.find(f => f.id === h.station);
+    const target = E.sites(runtime.s).find(f => f.id === h.station);
     clickWalk(target.x, target.y, target);
     return;
   }

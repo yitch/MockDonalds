@@ -24,7 +24,7 @@ function drawFixture(f) {
     r(a + 1, b + 6, 4, 2, '#fff');
   };
   if (f.kind === 'spill') {
-    if (runtime.s.spill) {
+    if (f.id !== 'spill' || runtime.s.spill) {
       ellipse(x + 16, y + 17, 14, 8, '#398ca8', '#226a86');
       ellipse(x + 12, y + 14, 8, 4, '#7dd6eb');
       line(x + 9, y + 13, x + 14, y + 12, '#effcff', 2);

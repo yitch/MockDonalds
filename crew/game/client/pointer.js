@@ -137,7 +137,7 @@ export function bindPointer() {
         return;
       }
     }
-    const f = E.fixtures.find(f => E.distanceTo(f, x, y) === 0);
+    const f = E.sites(runtime.s).find(f => E.distanceTo(f, x, y) === 0);
     if (f) {
       if (!stationAllowed(runtime.s.lane, f.id)) return;
       if (Object.values(Q.counters).includes(f.id)) {

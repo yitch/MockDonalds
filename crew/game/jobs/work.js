@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { wet } from '../simulation/dining.js';
 import { E } from '../simulation/index.js';
 import { counters, templates } from './stations.js';
 import { reserved } from './queue.js';
@@ -17,7 +18,7 @@ function work(q, s, id, seat = 0) {
   if (!E.act(s, id)) return false;
   q.started = true;
   if (!j || dumping) return true;
-  const complete = j.type === 'table' ? s.tables[target] === 0 : j.type === 'spill' ? !s.spill : j.type === 'toilet' ? !s.toilet : j.type === 'shelf' ? !s.inside : j.type === 'bin' && s.binLined && s.bin < 80;
+  const complete = j.type === 'table' ? s.tables[target] === 0 : j.type === 'spill' ? !wet(s,target) : j.type === 'toilet' ? !s.toilet : j.type === 'shelf' ? !s.inside : j.type === 'bin' && s.binLined && s.bin < 80;
   if (complete) {
     const a = j.quest ??= {
       jobId: j.id,
@@ -35,7 +36,7 @@ function work(q, s, id, seat = 0) {
       sim_seconds: s.t
     });
     finish(q, s, a);
-    s.message = (j.type === 'table' ? 'Table ' + target.slice(1) : E.fixtures.find(f => f.id === target).label) + ' complete · +' + j.points + ' pts';
+    s.message = (j.type === 'table' ? 'Table ' + target.slice(1) : j.type === 'spill' ? 'Spill' : E.fixtures.find(f => f.id === target).label) + ' complete · +' + j.points + ' pts';
   }
   return true;
 }

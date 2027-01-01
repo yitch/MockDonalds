@@ -10,7 +10,7 @@ function advance(s, seconds, cost = 0) {
   // Process long actions and variably spaced polls in the same order as short steps.
   for (let at = Math.floor(s.t) + 1; at <= end; at++) {
     s.t = at;
-    const target = 100 - Object.values(s.tables).filter(Boolean).length * 7 - (s.spill ? 15 : 0) - (s.bin >= 80 ? 10 : 0) - (s.toilet ? 8 : 0);
+    const target = 100 - Object.values(s.tables).filter(Boolean).length * 7 - (s.spill ? 15 : 0) - Math.min(24, (s.puddles?.length || 0) * 5) - (s.bin >= 80 ? 10 : 0) - (s.toilet ? 8 : 0);
     s.satisfaction += (target - s.satisfaction) / 35;
     buddyTick(s, at);
     lobbyTick(s, at);

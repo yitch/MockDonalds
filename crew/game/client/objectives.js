@@ -70,10 +70,10 @@ function urgency(j) {
 }
 
 function jobName(j) {
-  const f = E.fixtures.find(f => f.id === j.target);
+  const f = E.sites(runtime.s).find(f => f.id === j.target);
   return {
-    table: 'Clean ' + f.label,
-    spill: 'Mop floor spill',
+    table: 'Clean ' + f?.label,
+    spill: 'Mop ' + (f?.label || 'floor spill'),
     bin: 'Empty lobby bin',
     toilet: 'Clean restroom',
     shelf: 'Wipe service shelf'

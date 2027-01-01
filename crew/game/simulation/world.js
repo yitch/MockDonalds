@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { sites } from './dining.js';
 import { VERSION } from '../version.js';
 import { DAY_LENGTH, SHIFT_LENGTH, distanceTo, fixtures, profiles } from './map.js';
 import { lobbyTick, population } from './regulars.js';
@@ -159,10 +160,10 @@ function create(seed = 42, profile = 0) {
   return s;
 }
 
-const site = id => fixtures.find(f => f.id === id);
+const site = (id,s) => sites(s).find(f => f.id === id);
 
 const adjacent = (s, id) => {
-  let f = site(id);
+  let f = site(id,s);
   return f && distanceTo(f, s.p.x, s.p.y) <= 1;
 };
 

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { diningRoom } from './dining-room.js';
 import { customerSession, forgetCustomer, store } from './storage.js';
 import { options, bell, table } from './diner-art.js';
 import { pastimes } from './pastimes.js';
@@ -17,7 +18,20 @@ const describe = (i, n) => options[i][n].slice(0,2).join(' · ');
 const stars = () => picks.filter((n,i) => n === craving[i]).length;
 $('venue').textContent = walkIn ? 'Solo · Simulated kitchen' : 'Live kitchen';
 
+let entered=false, disconnected=false;
+const room=walkIn || session ? diningRoom(walkIn,session,closed) : null;
+function closed() {
+  disconnected=true;
+  clearTimeout(timer);
+  forgetCustomer();
+  activities.clear();
+  room.stop();
+  view(null);
+  $('note').textContent='Counter closed. Ask for a new customer link.';
+}
+
 function view(id) {
+  if (id) $('floorOrder').textContent=id==='order' ? 'Order food' : id==='done' ? 'View my meal' : 'Waiting games';
   for (const name of ['order','wait','done']) $(name).hidden = name !== id;
   $('note').textContent = '';
 }
@@ -27,8 +41,10 @@ function newOrder() {
   active = null;
   picks = [];
   craving = options.map(row => Math.floor(Math.random()*row.length));
-  chosenTable = 0;
+  chosenTable = room.seat();
   step = 0;
+  if (!entered) {entered=true;room.show(true)}
+  else room.show(false);
   drawMenu();
 }
 function drawMenu() {
@@ -51,6 +67,7 @@ function drawMenu() {
     [...panel.querySelectorAll('button')].forEach((b,i) => b.onclick = () => {
       picks[step] = i;
       step = picks.length;
+      if (step===3 && room.seat()) chosenTable=room.seat();
       drawMenu();
     });
     return;
@@ -75,8 +92,10 @@ function drawMenu() {
 
 function receipt(r) {
   clearTimeout(timer);
+  if (!entered) { entered=true; room.show(false); }
   const done = r.status === 'Served' || r.status === 'Delivered';
   if (done) {
+    room.show(false);
     activities.clear();
     view('done');
     document.title = r.table ? 'Delivered · Table ' + r.table : 'Order #' + r.orderId + ' called!';
@@ -104,12 +123,13 @@ function receipt(r) {
   $('detail').textContent = service + ' · ' + (r.position ? 'Queue position ' + r.position :
     r.status === 'Delivering' ? 'Arriving in ' + r.remaining + 's' : r.ready + ' of 3 prepared');
   $('meter').value = r.status === 'Delivering' ? 4.7 : r.position ? .25 : 1 + r.ready;
+  $('floorOrder').textContent='#'+r.orderId+' · '+$('progress').textContent+' · Games';
   if (first) activities.home();
 }
 
 // Live diners can read their own receipt only. Polling never rebuilds a game in progress.
 async function request(order = false) {
-  if (busy || !session) return;
+  if (busy || !session || disconnected) return;
   busy = true;
   clearTimeout(timer);
   $('order').inert = true;
@@ -123,11 +143,9 @@ async function request(order = false) {
       signal:AbortSignal.timeout(8000)
     });
     const r = await res.json();
+    if (disconnected) return;
     if (res.status === 403) {
-      forgetCustomer();
-      activities.clear();
-      view(null);
-      $('note').textContent = 'Counter closed. Ask for a new customer link.';
+      closed();
       return;
     }
     if (!res.ok) {
@@ -146,6 +164,7 @@ async function request(order = false) {
       timer = setTimeout(request,delay);
     }
   } catch {
+    if (disconnected) return;
     $('note').textContent = 'Reconnecting to the kitchen…';
     timer = setTimeout(request,5000);
   } finally {

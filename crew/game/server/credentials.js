@@ -16,6 +16,8 @@ export async function loadRoom(row) {
 }
 export async function toggleDoor(room) {
   const secret = room.doorHash ? null : random(16);
+  delete room.visits;
+  delete room.s.visitors;
   room.doorHash = secret ? await digest(secret) : null;
   room.doorId = secret ? random(8) : null;
   return {
